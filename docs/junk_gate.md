@@ -508,6 +508,15 @@ laptop at full heat for a meaningful sample, and the 27B model would not fit bes
 other work without swapping. The runner's setups are unchanged, including `gemma4:26b` and `d3:9b`
 partly in system memory. The trial does not change the gate's verdicts.
 
+## Budget note, 2026-11-28, before the confirmation samples
+
+The screen flags 126 of the 613 gated cells (`metrics/junk_gate.json`, `e3273ea`). Their samples
+of 40 drawn usages need about 5,040 judgements, about 10.10 dollars with adjudication, just over
+the 9.92 dollars left of the 30-dollar cap (20.08 spent). The overall cap rises to 36 dollars
+(the author, 2026-11-28), so the pre-registered cell rule (40 usages per cell, failing at 9) is
+kept for every flagged cell. Each run's cap is still set from its worst case, so the total stays
+within it.
+
 ## Note, 2026-11-28: a possible check of the call by the author
 
 The fresh 30 are the only blind test of the judges, and at 30 records a weak one. A further check
