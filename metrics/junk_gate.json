@@ -1,7 +1,7 @@
 {
  "records": {
   "behind_drawn_usages": 445687,
-  "called_junk": 23976,
+  "called_junk": 11459,
   "labelled_sample": 3980,
   "labelled_sample_junk": 100,
   "enrichment": 600,
@@ -10,278 +10,298 @@
  },
  "usages": {
   "drawn": 1055201,
-  "from_records_called_junk": 39392,
+  "from_records_called_junk": 20928,
   "with_ocr_score": 1040634
  },
- "classifier": {
+ "predictor": {
+  "rule": "junk when both decision models call it junk",
+  "models": {
+   "screen": "d3-2b-16k",
+   "confirm": "pplx-decider-flash:4b"
+  },
   "sensitivity": {
-   "count": 79,
+   "count": 87,
    "of": 100,
-   "share": 0.79,
+   "share": 0.87,
    "interval": [
-    0.7002,
-    0.8583
+    0.7902,
+    0.9224
    ]
   },
   "specificity": {
-   "count": 3750,
+   "count": 3835,
    "of": 3880,
-   "share": 0.9665,
+   "share": 0.9884,
    "interval": [
-    0.9604,
-    0.9717
+    0.9845,
+    0.9913
    ]
   },
   "bar": {
    "sensitivity": 0.7,
    "specificity": 0.97
   },
-  "meets_bar": false,
-  "cut_offs_by_fold": {
-   "0": 0.25834279661456233,
-   "1": 0.2319995473192076,
-   "2": 0.22348215302048757,
-   "3": 0.21165482202432795,
-   "4": 0.26864236197940855
+  "meets_bar": true,
+  "cut_offs": {
+   "screen": {
+    "by_fold": {
+     "0": 0.26488912587887053,
+     "1": 0.24009569780172393,
+     "2": 0.2702145944925077,
+     "3": 0.24009569780172393,
+     "4": 0.26309229116255445
+    },
+    "final": 0.25637518738818305
+   },
+   "confirm": {
+    "by_fold": {
+     "0": 0.09173731248085172,
+     "1": 0.07918375731759365,
+     "2": 0.10229857717713876,
+     "3": 0.08525115875296609,
+     "4": 0.09514409035111672
+    },
+    "final": 0.09173731248085172
+   }
   },
-  "final_cut_off": 0.2660054246269056,
+  "confirmed_records": 24969,
   "false_alarms_by_decade": {
    "1950": {
-    "count": 31,
+    "count": 12,
     "of": 467,
-    "share": 0.0664,
+    "share": 0.0257,
     "interval": [
-     0.0472,
-     0.0927
+     0.0148,
+     0.0444
     ]
    },
    "1960": {
-    "count": 30,
+    "count": 12,
     "of": 474,
-    "share": 0.0633,
+    "share": 0.0253,
     "interval": [
-     0.0447,
-     0.0889
+     0.0145,
+     0.0437
     ]
    },
    "1970": {
-    "count": 14,
+    "count": 2,
     "of": 484,
-    "share": 0.0289,
+    "share": 0.0041,
     "interval": [
-     0.0173,
-     0.048
+     0.0011,
+     0.0149
     ]
    },
    "1980": {
-    "count": 16,
+    "count": 4,
     "of": 488,
-    "share": 0.0328,
+    "share": 0.0082,
     "interval": [
-     0.0203,
-     0.0526
+     0.0032,
+     0.0209
     ]
    },
    "1990": {
-    "count": 15,
+    "count": 4,
     "of": 481,
-    "share": 0.0312,
+    "share": 0.0083,
     "interval": [
-     0.019,
-     0.0508
+     0.0032,
+     0.0212
     ]
    },
    "2000": {
-    "count": 7,
+    "count": 9,
     "of": 493,
-    "share": 0.0142,
+    "share": 0.0183,
     "interval": [
-     0.0069,
-     0.029
+     0.0096,
+     0.0343
     ]
    },
    "2010": {
-    "count": 12,
+    "count": 1,
     "of": 495,
-    "share": 0.0242,
+    "share": 0.002,
     "interval": [
-     0.0139,
-     0.0419
+     0.0004,
+     0.0114
     ]
    },
    "2020": {
-    "count": 5,
+    "count": 1,
     "of": 498,
-    "share": 0.01,
+    "share": 0.002,
     "interval": [
-     0.0043,
-     0.0233
+     0.0004,
+     0.0113
     ]
    }
   },
   "false_alarms_by_field": {
    "ai": {
-    "count": 2,
+    "count": 0,
     "of": 509,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0075
+    ]
+   },
+   "cogpsych": {
+    "count": 2,
+    "of": 365,
+    "share": 0.0055,
+    "interval": [
+     0.0015,
+     0.0198
+    ]
+   },
+   "communication": {
+    "count": 4,
+    "of": 212,
+    "share": 0.0189,
+    "interval": [
+     0.0074,
+     0.0475
+    ]
+   },
+   "compsci": {
+    "count": 1,
+    "of": 609,
+    "share": 0.0016,
+    "interval": [
+     0.0003,
+     0.0092
+    ]
+   },
+   "hci": {
+    "count": 3,
+    "of": 336,
+    "share": 0.0089,
+    "interval": [
+     0.003,
+     0.0259
+    ]
+   },
+   "histphilsci": {
+    "count": 9,
+    "of": 244,
+    "share": 0.0369,
+    "interval": [
+     0.0195,
+     0.0686
+    ]
+   },
+   "linguistics": {
+    "count": 7,
+    "of": 225,
+    "share": 0.0311,
+    "interval": [
+     0.0152,
+     0.0628
+    ]
+   },
+   "neuroscience": {
+    "count": 2,
+    "of": 511,
     "share": 0.0039,
     "interval": [
      0.0011,
      0.0142
     ]
    },
-   "cogpsych": {
-    "count": 3,
-    "of": 365,
-    "share": 0.0082,
-    "interval": [
-     0.0028,
-     0.0239
-    ]
-   },
-   "communication": {
-    "count": 9,
-    "of": 212,
-    "share": 0.0425,
-    "interval": [
-     0.0225,
-     0.0787
-    ]
-   },
-   "compsci": {
-    "count": 14,
-    "of": 609,
-    "share": 0.023,
-    "interval": [
-     0.0137,
-     0.0382
-    ]
-   },
-   "hci": {
-    "count": 5,
-    "of": 336,
-    "share": 0.0149,
-    "interval": [
-     0.0064,
-     0.0344
-    ]
-   },
-   "histphilsci": {
-    "count": 30,
-    "of": 244,
-    "share": 0.123,
-    "interval": [
-     0.0875,
-     0.1701
-    ]
-   },
-   "linguistics": {
-    "count": 12,
-    "of": 225,
-    "share": 0.0533,
-    "interval": [
-     0.0308,
-     0.0909
-    ]
-   },
-   "neuroscience": {
-    "count": 10,
-    "of": 511,
-    "share": 0.0196,
-    "interval": [
-     0.0107,
-     0.0356
-    ]
-   },
    "philosophy": {
-    "count": 16,
+    "count": 5,
     "of": 331,
-    "share": 0.0483,
+    "share": 0.0151,
     "interval": [
-     0.03,
-     0.0771
+     0.0065,
+     0.0349
     ]
    },
    "psychology": {
-    "count": 10,
+    "count": 9,
     "of": 440,
-    "share": 0.0227,
+    "share": 0.0205,
     "interval": [
-     0.0124,
-     0.0413
+     0.0108,
+     0.0384
     ]
    },
    "sociology": {
-    "count": 20,
+    "count": 4,
     "of": 311,
-    "share": 0.0643,
+    "share": 0.0129,
     "interval": [
-     0.042,
-     0.0972
+     0.005,
+     0.0326
     ]
    }
   },
   "correction_by_decade": {
    "1950": {
-    "mean": -0.042,
+    "mean": -0.002,
     "interval": [
-     -0.0662,
-     -0.0178
+     -0.0216,
+     0.0176
     ],
     "items": 500
    },
    "1960": {
-    "mean": -0.038,
+    "mean": -0.006,
     "interval": [
-     -0.0629,
-     -0.0131
+     -0.024,
+     0.012
     ],
     "items": 500
    },
    "1970": {
-    "mean": -0.022,
+    "mean": 0.0,
     "interval": [
-     -0.0381,
-     -0.0059
+     -0.0078,
+     0.0078
     ],
     "items": 500
    },
    "1980": {
-    "mean": -0.02,
+    "mean": 0.0,
     "interval": [
-     -0.0375,
-     -0.0025
+     -0.0111,
+     0.0111
     ],
     "items": 500
    },
    "1990": {
-    "mean": -0.012,
+    "mean": -0.002,
     "interval": [
-     -0.0304,
-     0.0064
+     -0.0124,
+     0.0084
     ],
     "items": 500
    },
    "2000": {
-    "mean": -0.008,
+    "mean": -0.012,
     "interval": [
-     -0.0204,
-     0.0044
+     -0.0256,
+     0.0016
     ],
     "items": 500
    },
    "2010": {
-    "mean": -0.016,
+    "mean": 0.006,
     "interval": [
-     -0.0306,
-     -0.0014
+     -0.0028,
+     0.0148
     ],
     "items": 500
    },
    "2020": {
-    "mean": -0.004,
+    "mean": 0.002,
     "interval": [
-     -0.0151,
-     0.0071
+     -0.0048,
+     0.0088
     ],
     "items": 500
    }
@@ -302,1158 +322,899 @@
  "cells": {
   "cells": 788,
   "gated": 613,
-  "flagged": 163,
+  "flagged": 126,
   "decade_rates": {
-   "1950": 0.1137,
-   "1960": 0.0922,
-   "1970": 0.0575,
-   "1980": 0.0482,
-   "1990": 0.0474,
-   "2000": 0.0318,
-   "2010": 0.0222,
-   "2020": 0.0155
+   "1950": 0.0605,
+   "1960": 0.0504,
+   "1970": 0.0309,
+   "1980": 0.0293,
+   "1990": 0.0317,
+   "2000": 0.0164,
+   "2010": 0.0083,
+   "2020": 0.0048
   },
   "flagged_cells": [
    {
     "word": "agency",
     "decade": 1950,
     "drawn": 236,
-    "predicted_junk": 53,
-    "tail_probability": 9.85e-07
-   },
-   {
-    "word": "agency",
-    "decade": 1960,
-    "drawn": 393,
-    "predicted_junk": 54,
-    "tail_probability": 0.00215
+    "predicted_junk": 24,
+    "tail_probability": 0.00926
    },
    {
     "word": "agency",
     "decade": 1970,
     "drawn": 430,
-    "predicted_junk": 62,
-    "tail_probability": 3.83e-11
-   },
-   {
-    "word": "agency",
-    "decade": 1980,
-    "drawn": 596,
-    "predicted_junk": 57,
-    "tail_probability": 1.02e-06
-   },
-   {
-    "word": "agency",
-    "decade": 1990,
-    "drawn": 811,
-    "predicted_junk": 67,
-    "tail_probability": 1.12e-05
+    "predicted_junk": 33,
+    "tail_probability": 2.4e-06
    },
    {
     "word": "agency",
     "decade": 2000,
     "drawn": 914,
-    "predicted_junk": 62,
-    "tail_probability": 3.85e-08
-   },
-   {
-    "word": "agency",
-    "decade": 2010,
-    "drawn": 1266,
-    "predicted_junk": 46,
-    "tail_probability": 0.00109
-   },
-   {
-    "word": "agency",
-    "decade": 2020,
-    "drawn": 1694,
-    "predicted_junk": 42,
-    "tail_probability": 0.00248
-   },
-   {
-    "word": "held-out:02b12c17f936",
-    "decade": 1960,
-    "drawn": 337,
-    "predicted_junk": 49,
-    "tail_probability": 0.00103
+    "predicted_junk": 30,
+    "tail_probability": 0.000368
    },
    {
     "word": "held-out:02b12c17f936",
     "decade": 1970,
     "drawn": 464,
-    "predicted_junk": 56,
-    "tail_probability": 1.8e-07
+    "predicted_junk": 28,
+    "tail_probability": 0.000741
    },
    {
     "word": "held-out:02b12c17f936",
     "decade": 1980,
     "drawn": 556,
-    "predicted_junk": 66,
-    "tail_probability": 2.78e-11
+    "predicted_junk": 29,
+    "tail_probability": 0.00236
    },
    {
     "word": "held-out:02b12c17f936",
     "decade": 1990,
     "drawn": 704,
-    "predicted_junk": 68,
-    "tail_probability": 3.93e-08
+    "predicted_junk": 41,
+    "tail_probability": 0.000195
    },
    {
     "word": "held-out:02b12c17f936",
     "decade": 2000,
     "drawn": 890,
-    "predicted_junk": 72,
-    "tail_probability": 1.42e-12
+    "predicted_junk": 39,
+    "tail_probability": 6.44e-08
    },
    {
     "word": "held-out:02b12c17f936",
     "decade": 2010,
     "drawn": 861,
-    "predicted_junk": 63,
-    "tail_probability": 6.67e-16
+    "predicted_junk": 25,
+    "tail_probability": 1.32e-07
    },
    {
     "word": "held-out:02b12c17f936",
     "decade": 2020,
     "drawn": 1001,
-    "predicted_junk": 53,
-    "tail_probability": 3.41e-14
+    "predicted_junk": 16,
+    "tail_probability": 3.98e-05
+   },
+   {
+    "word": "held-out:07afa72fe9fc",
+    "decade": 2000,
+    "drawn": 1742,
+    "predicted_junk": 43,
+    "tail_probability": 0.00661
+   },
+   {
+    "word": "artificial intelligence",
+    "decade": 1990,
+    "drawn": 503,
+    "predicted_junk": 27,
+    "tail_probability": 0.00636
    },
    {
     "word": "held-out:10c5166f4af0",
     "decade": 1990,
     "drawn": 154,
-    "predicted_junk": 24,
-    "tail_probability": 3.11e-07
+    "predicted_junk": 12,
+    "tail_probability": 0.0039
    },
    {
-    "word": "held-out:10c5166f4af0",
-    "decade": 2000,
-    "drawn": 155,
-    "predicted_junk": 14,
-    "tail_probability": 0.000464
+    "word": "cognition",
+    "decade": 1970,
+    "drawn": 260,
+    "predicted_junk": 17,
+    "tail_probability": 0.00334
    },
    {
-    "word": "held-out:10c5166f4af0",
-    "decade": 2010,
-    "drawn": 138,
-    "predicted_junk": 14,
-    "tail_probability": 2.89e-06
+    "word": "cognition",
+    "decade": 1990,
+    "drawn": 823,
+    "predicted_junk": 48,
+    "tail_probability": 5.77e-05
+   },
+   {
+    "word": "computation",
+    "decade": 1950,
+    "drawn": 171,
+    "predicted_junk": 21,
+    "tail_probability": 0.00165
    },
    {
     "word": "computation",
     "decade": 1960,
     "drawn": 435,
-    "predicted_junk": 57,
-    "tail_probability": 0.00469
+    "predicted_junk": 53,
+    "tail_probability": 4.19e-09
    },
    {
     "word": "consciousness",
     "decade": 1980,
     "drawn": 692,
-    "predicted_junk": 57,
-    "tail_probability": 7.73e-05
+    "predicted_junk": 38,
+    "tail_probability": 0.000215
    },
    {
     "word": "consciousness",
     "decade": 1990,
     "drawn": 844,
-    "predicted_junk": 56,
-    "tail_probability": 0.00824
+    "predicted_junk": 51,
+    "tail_probability": 1.39e-05
    },
    {
     "word": "consciousness",
     "decade": 2000,
     "drawn": 983,
-    "predicted_junk": 52,
-    "tail_probability": 0.000329
-   },
-   {
-    "word": "consciousness",
-    "decade": 2020,
-    "drawn": 1334,
-    "predicted_junk": 39,
-    "tail_probability": 0.000174
+    "predicted_junk": 44,
+    "tail_probability": 5.27e-09
    },
    {
     "word": "held-out:15a9a9ab2b92",
     "decade": 1970,
     "drawn": 601,
-    "predicted_junk": 54,
-    "tail_probability": 0.000927
+    "predicted_junk": 33,
+    "tail_probability": 0.00133
    },
    {
     "word": "held-out:15a9a9ab2b92",
     "decade": 1980,
     "drawn": 1372,
-    "predicted_junk": 99,
-    "tail_probability": 6.12e-05
+    "predicted_junk": 76,
+    "tail_probability": 1.83e-07
    },
    {
     "word": "held-out:15a9a9ab2b92",
     "decade": 1990,
     "drawn": 2118,
-    "predicted_junk": 148,
-    "tail_probability": 2.99e-06
-   },
-   {
-    "word": "held-out:15a9a9ab2b92",
-    "decade": 2000,
-    "drawn": 2177,
-    "predicted_junk": 106,
-    "tail_probability": 1.66e-05
-   },
-   {
-    "word": "held-out:15a9a9ab2b92",
-    "decade": 2010,
-    "drawn": 2606,
-    "predicted_junk": 86,
-    "tail_probability": 0.000294
-   },
-   {
-    "word": "held-out:15a9a9ab2b92",
-    "decade": 2020,
-    "drawn": 3218,
-    "predicted_junk": 70,
-    "tail_probability": 0.00361
+    "predicted_junk": 95,
+    "tail_probability": 0.000655
    },
    {
     "word": "held-out:19d5e41de2db",
     "decade": 1950,
     "drawn": 200,
-    "predicted_junk": 58,
-    "tail_probability": 1.12e-11
-   },
-   {
-    "word": "held-out:19d5e41de2db",
-    "decade": 1960,
-    "drawn": 270,
-    "predicted_junk": 51,
-    "tail_probability": 7.09e-07
+    "predicted_junk": 26,
+    "tail_probability": 0.000206
    },
    {
     "word": "held-out:19d5e41de2db",
     "decade": 1970,
     "drawn": 277,
-    "predicted_junk": 46,
-    "tail_probability": 1.1e-10
+    "predicted_junk": 24,
+    "tail_probability": 7.28e-06
    },
    {
     "word": "held-out:19d5e41de2db",
     "decade": 1980,
     "drawn": 313,
-    "predicted_junk": 38,
-    "tail_probability": 2.14e-07
+    "predicted_junk": 20,
+    "tail_probability": 0.00107
    },
    {
     "word": "held-out:19d5e41de2db",
     "decade": 1990,
     "drawn": 375,
-    "predicted_junk": 41,
-    "tail_probability": 8.04e-07
+    "predicted_junk": 24,
+    "tail_probability": 0.00108
    },
    {
     "word": "held-out:19d5e41de2db",
     "decade": 2000,
     "drawn": 403,
-    "predicted_junk": 39,
-    "tail_probability": 1.24e-09
+    "predicted_junk": 18,
+    "tail_probability": 0.000159
    },
    {
     "word": "held-out:19d5e41de2db",
     "decade": 2010,
     "drawn": 396,
-    "predicted_junk": 29,
-    "tail_probability": 3.59e-08
+    "predicted_junk": 13,
+    "tail_probability": 3.66e-05
    },
    {
     "word": "held-out:19d5e41de2db",
     "decade": 2020,
     "drawn": 435,
-    "predicted_junk": 23,
-    "tail_probability": 5.16e-07
-   },
-   {
-    "word": "emergence",
-    "decade": 1980,
-    "drawn": 484,
-    "predicted_junk": 41,
-    "tail_probability": 0.000407
-   },
-   {
-    "word": "emergence",
-    "decade": 2020,
-    "drawn": 1579,
-    "predicted_junk": 38,
-    "tail_probability": 0.00608
+    "predicted_junk": 10,
+    "tail_probability": 6.05e-05
    },
    {
     "word": "held-out:1b596f30c66f",
     "decade": 1960,
     "drawn": 727,
-    "predicted_junk": 109,
-    "tail_probability": 3.88e-07
-   },
-   {
-    "word": "held-out:1b596f30c66f",
-    "decade": 2020,
-    "drawn": 1033,
-    "predicted_junk": 34,
-    "tail_probability": 4.94e-05
+    "predicted_junk": 75,
+    "tail_probability": 6.29e-09
    },
    {
     "word": "experience",
     "decade": 1980,
     "drawn": 4254,
-    "predicted_junk": 264,
-    "tail_probability": 2.68e-05
-   },
-   {
-    "word": "experience",
-    "decade": 1990,
-    "drawn": 5544,
-    "predicted_junk": 306,
-    "tail_probability": 0.00415
+    "predicted_junk": 153,
+    "tail_probability": 0.00653
    },
    {
     "word": "experience",
     "decade": 2000,
     "drawn": 6750,
-    "predicted_junk": 287,
-    "tail_probability": 8.88e-07
-   },
-   {
-    "word": "held-out:1c5d119c45e3",
-    "decade": 1960,
-    "drawn": 107,
-    "predicted_junk": 21,
-    "tail_probability": 0.00071
-   },
-   {
-    "word": "held-out:1c5d119c45e3",
-    "decade": 1980,
-    "drawn": 147,
-    "predicted_junk": 17,
-    "tail_probability": 0.000766
-   },
-   {
-    "word": "held-out:1c5d119c45e3",
-    "decade": 2000,
-    "drawn": 104,
-    "predicted_junk": 16,
-    "tail_probability": 2e-07
-   },
-   {
-    "word": "held-out:1c5d119c45e3",
-    "decade": 2010,
-    "drawn": 234,
-    "predicted_junk": 19,
-    "tail_probability": 1.66e-06
+    "predicted_junk": 147,
+    "tail_probability": 0.000519
    },
    {
     "word": "held-out:1c5d119c45e3",
     "decade": 2020,
     "drawn": 274,
-    "predicted_junk": 16,
-    "tail_probability": 7.69e-06
-   },
-   {
-    "word": "held-out:2c676bb34422",
-    "decade": 2000,
-    "drawn": 240,
-    "predicted_junk": 16,
-    "tail_probability": 0.00462
-   },
-   {
-    "word": "held-out:2c676bb34422",
-    "decade": 2020,
-    "drawn": 742,
-    "predicted_junk": 34,
-    "tail_probability": 3.93e-08
+    "predicted_junk": 7,
+    "tail_probability": 0.000404
    },
    {
     "word": "held-out:34711782a046",
     "decade": 2000,
     "drawn": 1779,
-    "predicted_junk": 81,
-    "tail_probability": 0.00105
+    "predicted_junk": 52,
+    "tail_probability": 7.58e-05
    },
    {
     "word": "held-out:50fa17396b00",
     "decade": 1980,
     "drawn": 323,
-    "predicted_junk": 27,
-    "tail_probability": 0.00425
-   },
-   {
-    "word": "having",
-    "decade": 1960,
-    "drawn": 1498,
-    "predicted_junk": 176,
-    "tail_probability": 0.000613
-   },
-   {
-    "word": "having",
-    "decade": 1970,
-    "drawn": 1919,
-    "predicted_junk": 151,
-    "tail_probability": 8.42e-05
-   },
-   {
-    "word": "having",
-    "decade": 1980,
-    "drawn": 2302,
-    "predicted_junk": 155,
-    "tail_probability": 2.74e-05
+    "predicted_junk": 21,
+    "tail_probability": 0.000653
    },
    {
     "word": "having",
     "decade": 2000,
     "drawn": 2328,
-    "predicted_junk": 132,
-    "tail_probability": 3.55e-10
+    "predicted_junk": 69,
+    "tail_probability": 3.81e-06
    },
    {
     "word": "having",
     "decade": 2010,
     "drawn": 2684,
-    "predicted_junk": 95,
-    "tail_probability": 1.22e-05
+    "predicted_junk": 47,
+    "tail_probability": 3.03e-06
    },
    {
     "word": "having",
     "decade": 2020,
     "drawn": 2241,
-    "predicted_junk": 69,
-    "tail_probability": 1.34e-07
+    "predicted_junk": 24,
+    "tail_probability": 0.000315
    },
    {
     "word": "held-out:5350e5a87b0b",
     "decade": 2010,
     "drawn": 325,
-    "predicted_junk": 15,
-    "tail_probability": 0.0069
-   },
-   {
-    "word": "held-out:5ff5c82d203d",
-    "decade": 1990,
-    "drawn": 221,
-    "predicted_junk": 21,
-    "tail_probability": 0.0021
-   },
-   {
-    "word": "held-out:5ff5c82d203d",
-    "decade": 2000,
-    "drawn": 220,
-    "predicted_junk": 17,
-    "tail_probability": 0.000749
-   },
-   {
-    "word": "held-out:5ff5c82d203d",
-    "decade": 2010,
-    "drawn": 184,
-    "predicted_junk": 19,
-    "tail_probability": 4.02e-08
-   },
-   {
-    "word": "held-out:5ff5c82d203d",
-    "decade": 2020,
-    "drawn": 146,
-    "predicted_junk": 8,
-    "tail_probability": 0.00209
+    "predicted_junk": 13,
+    "tail_probability": 4.61e-06
    },
    {
     "word": "image",
     "decade": 1950,
     "drawn": 412,
-    "predicted_junk": 71,
-    "tail_probability": 0.000265
+    "predicted_junk": 59,
+    "tail_probability": 9.8e-10
    },
    {
     "word": "image",
     "decade": 1960,
     "drawn": 928,
-    "predicted_junk": 132,
-    "tail_probability": 5.14e-07
+    "predicted_junk": 106,
+    "tail_probability": 1.02e-14
+   },
+   {
+    "word": "image",
+    "decade": 1970,
+    "drawn": 1609,
+    "predicted_junk": 84,
+    "tail_probability": 4.1e-06
    },
    {
     "word": "image",
     "decade": 1980,
     "drawn": 2639,
-    "predicted_junk": 176,
-    "tail_probability": 1.43e-05
+    "predicted_junk": 108,
+    "tail_probability": 0.000441
    },
    {
     "word": "information",
     "decade": 1950,
     "drawn": 1373,
-    "predicted_junk": 228,
-    "tail_probability": 4.82e-09
+    "predicted_junk": 115,
+    "tail_probability": 0.000339
    },
    {
-    "word": "information",
-    "decade": 1960,
-    "drawn": 3261,
-    "predicted_junk": 358,
-    "tail_probability": 0.000384
-   },
-   {
-    "word": "information",
-    "decade": 1970,
-    "drawn": 5196,
-    "predicted_junk": 376,
-    "tail_probability": 4.83e-06
-   },
-   {
-    "word": "information",
-    "decade": 1980,
-    "drawn": 7855,
-    "predicted_junk": 437,
-    "tail_probability": 0.00132
-   },
-   {
-    "word": "information",
+    "word": "held-out:67415e178146",
     "decade": 1990,
-    "drawn": 10259,
-    "predicted_junk": 569,
-    "tail_probability": 9.76e-05
-   },
-   {
-    "word": "information",
-    "decade": 2000,
-    "drawn": 11646,
-    "predicted_junk": 426,
-    "tail_probability": 0.00199
-   },
-   {
-    "word": "information",
-    "decade": 2010,
-    "drawn": 12731,
-    "predicted_junk": 324,
-    "tail_probability": 0.00876
-   },
-   {
-    "word": "information",
-    "decade": 2020,
-    "drawn": 12704,
-    "predicted_junk": 258,
-    "tail_probability": 1.29e-05
-   },
-   {
-    "word": "intelligence",
-    "decade": 1980,
-    "drawn": 1857,
-    "predicted_junk": 117,
-    "tail_probability": 0.00237
+    "drawn": 244,
+    "predicted_junk": 16,
+    "tail_probability": 0.00534
    },
    {
     "word": "intelligence",
     "decade": 1990,
     "drawn": 1273,
-    "predicted_junk": 102,
-    "tail_probability": 3.15e-07
+    "predicted_junk": 64,
+    "tail_probability": 0.000289
    },
    {
-    "word": "interpretation",
-    "decade": 2010,
-    "drawn": 2588,
-    "predicted_junk": 86,
-    "tail_probability": 0.000238
+    "word": "intelligence",
+    "decade": 2000,
+    "drawn": 1223,
+    "predicted_junk": 41,
+    "tail_probability": 2.28e-05
+   },
+   {
+    "word": "intentionality",
+    "decade": 1980,
+    "drawn": 102,
+    "predicted_junk": 11,
+    "tail_probability": 0.000206
+   },
+   {
+    "word": "held-out:6b293b43d2b1",
+    "decade": 1970,
+    "drawn": 106,
+    "predicted_junk": 9,
+    "tail_probability": 0.00574
+   },
+   {
+    "word": "learning",
+    "decade": 1980,
+    "drawn": 4001,
+    "predicted_junk": 148,
+    "tail_probability": 0.00286
    },
    {
     "word": "learning",
     "decade": 1990,
     "drawn": 5719,
-    "predicted_junk": 343,
-    "tail_probability": 9.29e-06
+    "predicted_junk": 243,
+    "tail_probability": 5.41e-06
    },
    {
     "word": "meaning",
     "decade": 1970,
     "drawn": 2225,
-    "predicted_junk": 171,
-    "tail_probability": 0.000101
+    "predicted_junk": 103,
+    "tail_probability": 5.4e-05
    },
    {
     "word": "meaning",
     "decade": 1980,
     "drawn": 2580,
-    "predicted_junk": 175,
-    "tail_probability": 5.93e-06
+    "predicted_junk": 129,
+    "tail_probability": 7.58e-09
    },
    {
     "word": "meaning",
     "decade": 1990,
     "drawn": 2984,
-    "predicted_junk": 181,
-    "tail_probability": 0.000594
+    "predicted_junk": 122,
+    "tail_probability": 0.00342
    },
    {
     "word": "meaning",
     "decade": 2000,
     "drawn": 3531,
-    "predicted_junk": 144,
-    "tail_probability": 0.00186
+    "predicted_junk": 89,
+    "tail_probability": 7.86e-05
    },
    {
-    "word": "meaning",
-    "decade": 2010,
-    "drawn": 3628,
-    "predicted_junk": 110,
-    "tail_probability": 0.000993
+    "word": "memory",
+    "decade": 1950,
+    "drawn": 387,
+    "predicted_junk": 37,
+    "tail_probability": 0.00435
    },
    {
-    "word": "meaning",
-    "decade": 2020,
-    "drawn": 4064,
-    "predicted_junk": 93,
-    "tail_probability": 0.000195
-   },
-   {
-    "word": "medium",
-    "decade": 2010,
-    "drawn": 1063,
-    "predicted_junk": 44,
-    "tail_probability": 9.54e-05
-   },
-   {
-    "word": "medium",
-    "decade": 2020,
-    "drawn": 1227,
-    "predicted_junk": 32,
-    "tail_probability": 0.00363
+    "word": "memory",
+    "decade": 2000,
+    "drawn": 2905,
+    "predicted_junk": 69,
+    "tail_probability": 0.00199
    },
    {
     "word": "memory",
     "decade": 2020,
     "drawn": 3814,
-    "predicted_junk": 81,
-    "tail_probability": 0.00347
+    "predicted_junk": 39,
+    "tail_probability": 1.55e-05
    },
    {
-    "word": "held-out:7b5614820786",
-    "decade": 2010,
-    "drawn": 109,
-    "predicted_junk": 10,
-    "tail_probability": 0.000171
+    "word": "held-out:7b1df4aa54d0",
+    "decade": 1980,
+    "drawn": 388,
+    "predicted_junk": 24,
+    "tail_probability": 0.000575
+   },
+   {
+    "word": "held-out:7b1df4aa54d0",
+    "decade": 2000,
+    "drawn": 658,
+    "predicted_junk": 20,
+    "tail_probability": 0.00722
    },
    {
     "word": "mind",
-    "decade": 1960,
-    "drawn": 1093,
-    "predicted_junk": 152,
-    "tail_probability": 3.04e-07
+    "decade": 1950,
+    "drawn": 741,
+    "predicted_junk": 63,
+    "tail_probability": 0.0046
    },
    {
     "word": "mind",
     "decade": 1970,
     "drawn": 1655,
-    "predicted_junk": 145,
-    "tail_probability": 5.31e-07
+    "predicted_junk": 90,
+    "tail_probability": 3.66e-07
    },
    {
     "word": "mind",
     "decade": 1980,
     "drawn": 1790,
-    "predicted_junk": 171,
-    "tail_probability": 6.46e-17
+    "predicted_junk": 140,
+    "tail_probability": 1.05e-24
    },
    {
     "word": "mind",
     "decade": 1990,
     "drawn": 2044,
-    "predicted_junk": 174,
-    "tail_probability": 2.55e-13
+    "predicted_junk": 115,
+    "tail_probability": 6.4e-09
    },
    {
     "word": "mind",
     "decade": 2000,
     "drawn": 2092,
-    "predicted_junk": 158,
-    "tail_probability": 1.4e-22
+    "predicted_junk": 115,
+    "tail_probability": 4.79e-28
    },
    {
     "word": "mind",
     "decade": 2010,
     "drawn": 2183,
-    "predicted_junk": 103,
-    "tail_probability": 3.74e-12
+    "predicted_junk": 49,
+    "tail_probability": 1.26e-09
    },
    {
     "word": "mind",
     "decade": 2020,
     "drawn": 1947,
-    "predicted_junk": 74,
-    "tail_probability": 6.63e-12
+    "predicted_junk": 37,
+    "tail_probability": 5.23e-12
    },
    {
     "word": "held-out:7d0f24edc7fd",
     "decade": 1990,
     "drawn": 132,
-    "predicted_junk": 18,
-    "tail_probability": 5.6e-05
-   },
-   {
-    "word": "held-out:7d0f24edc7fd",
-    "decade": 2020,
-    "drawn": 503,
-    "predicted_junk": 16,
-    "tail_probability": 0.00599
+    "predicted_junk": 11,
+    "tail_probability": 0.00336
    },
    {
     "word": "held-out:7dc7c59f90ed",
     "decade": 1990,
     "drawn": 207,
-    "predicted_junk": 19,
-    "tail_probability": 0.00483
+    "predicted_junk": 18,
+    "tail_probability": 0.000125
+   },
+   {
+    "word": "held-out:7dc7c59f90ed",
+    "decade": 2000,
+    "drawn": 195,
+    "predicted_junk": 9,
+    "tail_probability": 0.00528
+   },
+   {
+    "word": "network",
+    "decade": 1960,
+    "drawn": 623,
+    "predicted_junk": 50,
+    "tail_probability": 0.000982
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 1950,
     "drawn": 327,
-    "predicted_junk": 173,
-    "tail_probability": 3.06e-75
+    "predicted_junk": 108,
+    "tail_probability": 1.94e-49
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 1960,
     "drawn": 408,
-    "predicted_junk": 156,
-    "tail_probability": 2.8e-56
+    "predicted_junk": 84,
+    "tail_probability": 3.99e-28
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 1970,
     "drawn": 581,
-    "predicted_junk": 183,
-    "tail_probability": 3.66e-82
+    "predicted_junk": 95,
+    "tail_probability": 1.17e-39
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 1980,
     "drawn": 888,
-    "predicted_junk": 245,
-    "tail_probability": 1.48e-111
+    "predicted_junk": 121,
+    "tail_probability": 5.4e-44
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 1990,
     "drawn": 1253,
-    "predicted_junk": 259,
-    "tail_probability": 8.13e-89
+    "predicted_junk": 128,
+    "tail_probability": 4e-30
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 2000,
     "drawn": 1233,
-    "predicted_junk": 167,
-    "tail_probability": 7.37e-55
+    "predicted_junk": 44,
+    "tail_probability": 2.55e-06
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 2010,
     "drawn": 1088,
-    "predicted_junk": 100,
-    "tail_probability": 6.89e-32
+    "predicted_junk": 38,
+    "tail_probability": 4.26e-13
    },
    {
     "word": "held-out:861f9da96b43",
     "decade": 2020,
     "drawn": 792,
-    "predicted_junk": 71,
-    "tail_probability": 1.26e-31
+    "predicted_junk": 17,
+    "tail_probability": 4.98e-07
+   },
+   {
+    "word": "held-out:86a125382979",
+    "decade": 1970,
+    "drawn": 170,
+    "predicted_junk": 14,
+    "tail_probability": 0.000894
    },
    {
     "word": "held-out:86a125382979",
     "decade": 1990,
     "drawn": 332,
     "predicted_junk": 26,
-    "tail_probability": 0.00921
+    "tail_probability": 2.85e-05
    },
    {
     "word": "held-out:912b00c7764c",
     "decade": 1970,
     "drawn": 267,
-    "predicted_junk": 29,
-    "tail_probability": 0.000829
+    "predicted_junk": 25,
+    "tail_probability": 1.19e-06
    },
    {
     "word": "held-out:912b00c7764c",
     "decade": 1980,
     "drawn": 363,
-    "predicted_junk": 46,
-    "tail_probability": 3.22e-09
+    "predicted_junk": 38,
+    "tail_probability": 2.16e-11
    },
    {
     "word": "held-out:912b00c7764c",
     "decade": 1990,
     "drawn": 447,
-    "predicted_junk": 36,
-    "tail_probability": 0.00161
+    "predicted_junk": 27,
+    "tail_probability": 0.00129
    },
    {
     "word": "held-out:912b00c7764c",
     "decade": 2000,
     "drawn": 511,
-    "predicted_junk": 32,
-    "tail_probability": 0.000273
+    "predicted_junk": 23,
+    "tail_probability": 1.9e-05
    },
    {
-    "word": "held-out:ab139acf9360",
-    "decade": 1960,
-    "drawn": 901,
-    "predicted_junk": 115,
-    "tail_probability": 0.00027
+    "word": "held-out:912b00c7764c",
+    "decade": 2010,
+    "drawn": 669,
+    "predicted_junk": 15,
+    "tail_probability": 0.00062
    },
    {
     "word": "held-out:ab139acf9360",
     "decade": 1970,
     "drawn": 1671,
-    "predicted_junk": 153,
-    "tail_probability": 1.82e-08
+    "predicted_junk": 86,
+    "tail_probability": 5.44e-06
    },
    {
     "word": "held-out:ab139acf9360",
     "decade": 1980,
     "drawn": 1715,
-    "predicted_junk": 167,
-    "tail_probability": 2.56e-17
+    "predicted_junk": 96,
+    "tail_probability": 3.1e-09
    },
    {
     "word": "held-out:ab139acf9360",
     "decade": 1990,
     "drawn": 1831,
-    "predicted_junk": 136,
-    "tail_probability": 3.18e-07
+    "predicted_junk": 79,
+    "tail_probability": 0.00456
    },
    {
     "word": "held-out:ab139acf9360",
     "decade": 2000,
     "drawn": 1653,
-    "predicted_junk": 121,
-    "tail_probability": 1.07e-16
+    "predicted_junk": 54,
+    "tail_probability": 2.81e-06
    },
    {
     "word": "held-out:ab139acf9360",
     "decade": 2010,
     "drawn": 1754,
-    "predicted_junk": 125,
-    "tail_probability": 8.1e-29
+    "predicted_junk": 47,
+    "tail_probability": 9.18e-12
    },
    {
     "word": "held-out:ab139acf9360",
     "decade": 2020,
     "drawn": 1671,
-    "predicted_junk": 91,
-    "tail_probability": 5.42e-24
+    "predicted_junk": 26,
+    "tail_probability": 3.22e-07
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 1950,
     "drawn": 490,
-    "predicted_junk": 167,
-    "tail_probability": 4.24e-40
+    "predicted_junk": 68,
+    "tail_probability": 2.21e-10
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 1960,
     "drawn": 670,
-    "predicted_junk": 270,
-    "tail_probability": 2.43e-102
+    "predicted_junk": 91,
+    "tail_probability": 2.22e-17
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 1970,
     "drawn": 558,
-    "predicted_junk": 157,
-    "tail_probability": 3.76e-63
+    "predicted_junk": 66,
+    "tail_probability": 3.67e-20
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 1980,
     "drawn": 673,
-    "predicted_junk": 140,
-    "tail_probability": 1.85e-48
+    "predicted_junk": 58,
+    "tail_probability": 6.68e-13
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 1990,
     "drawn": 611,
-    "predicted_junk": 107,
-    "tail_probability": 3.41e-31
+    "predicted_junk": 45,
+    "tail_probability": 2.69e-07
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 2000,
     "drawn": 606,
-    "predicted_junk": 100,
-    "tail_probability": 4.9e-41
+    "predicted_junk": 65,
+    "tail_probability": 3.56e-32
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 2010,
     "drawn": 547,
-    "predicted_junk": 69,
-    "tail_probability": 1.28e-30
+    "predicted_junk": 48,
+    "tail_probability": 5.8e-33
    },
    {
     "word": "held-out:b3ea1fd57831",
     "decade": 2020,
     "drawn": 543,
-    "predicted_junk": 67,
-    "tail_probability": 2.12e-38
+    "predicted_junk": 33,
+    "tail_probability": 1.95e-25
    },
    {
     "word": "platform",
     "decade": 1970,
     "drawn": 106,
-    "predicted_junk": 18,
-    "tail_probability": 3.41e-05
+    "predicted_junk": 12,
+    "tail_probability": 0.000113
    },
    {
     "word": "platform",
-    "decade": 1980,
-    "drawn": 101,
-    "predicted_junk": 11,
-    "tail_probability": 0.00949
-   },
-   {
-    "word": "held-out:baa86b4dabfd",
-    "decade": 1960,
-    "drawn": 135,
-    "predicted_junk": 24,
-    "tail_probability": 0.00134
-   },
-   {
-    "word": "held-out:baa86b4dabfd",
-    "decade": 1980,
-    "drawn": 246,
-    "predicted_junk": 21,
-    "tail_probability": 0.00852
-   },
-   {
-    "word": "held-out:baa86b4dabfd",
     "decade": 1990,
-    "drawn": 388,
-    "predicted_junk": 31,
-    "tail_probability": 0.00363
+    "drawn": 463,
+    "predicted_junk": 29,
+    "tail_probability": 0.000499
    },
    {
     "word": "held-out:baa86b4dabfd",
-    "decade": 2000,
-    "drawn": 452,
-    "predicted_junk": 28,
-    "tail_probability": 0.000743
+    "decade": 1970,
+    "drawn": 181,
+    "predicted_junk": 13,
+    "tail_probability": 0.00442
    },
    {
     "word": "held-out:baa86b4dabfd",
     "decade": 2010,
     "drawn": 454,
-    "predicted_junk": 30,
-    "tail_probability": 1.98e-07
-   },
-   {
-    "word": "held-out:bafa5557897f",
-    "decade": 1960,
-    "drawn": 145,
-    "predicted_junk": 34,
-    "tail_probability": 3.08e-07
+    "predicted_junk": 14,
+    "tail_probability": 3.69e-05
    },
    {
     "word": "held-out:bafa5557897f",
     "decade": 1970,
     "drawn": 170,
-    "predicted_junk": 30,
-    "tail_probability": 4.27e-08
+    "predicted_junk": 15,
+    "tail_probability": 0.000288
    },
    {
     "word": "held-out:bafa5557897f",
     "decade": 1980,
     "drawn": 174,
-    "predicted_junk": 27,
-    "tail_probability": 8.84e-08
+    "predicted_junk": 16,
+    "tail_probability": 6.02e-05
    },
    {
     "word": "held-out:bafa5557897f",
     "decade": 1990,
     "drawn": 189,
-    "predicted_junk": 29,
-    "tail_probability": 2.78e-08
+    "predicted_junk": 17,
+    "tail_probability": 0.000126
    },
    {
     "word": "held-out:bafa5557897f",
     "decade": 2000,
     "drawn": 211,
-    "predicted_junk": 24,
-    "tail_probability": 8.79e-08
+    "predicted_junk": 11,
+    "tail_probability": 0.000824
    },
    {
     "word": "held-out:bafa5557897f",
     "decade": 2010,
     "drawn": 251,
-    "predicted_junk": 22,
-    "tail_probability": 6.97e-08
-   },
-   {
-    "word": "held-out:bafa5557897f",
-    "decade": 2020,
-    "drawn": 211,
-    "predicted_junk": 16,
-    "tail_probability": 2.55e-07
-   },
-   {
-    "word": "held-out:da17f59c700d",
-    "decade": 1970,
-    "drawn": 118,
-    "predicted_junk": 17,
-    "tail_probability": 0.000431
+    "predicted_junk": 7,
+    "tail_probability": 0.00541
    },
    {
     "word": "held-out:da17f59c700d",
     "decade": 1980,
     "drawn": 192,
-    "predicted_junk": 22,
-    "tail_probability": 0.000162
+    "predicted_junk": 15,
+    "tail_probability": 0.000588
    },
    {
     "word": "held-out:da17f59c700d",
     "decade": 1990,
     "drawn": 250,
-    "predicted_junk": 36,
-    "tail_probability": 3.7e-09
+    "predicted_junk": 28,
+    "tail_probability": 1.07e-08
    },
    {
     "word": "held-out:da17f59c700d",
     "decade": 2000,
     "drawn": 244,
-    "predicted_junk": 20,
-    "tail_probability": 0.000124
-   },
-   {
-    "word": "held-out:da17f59c700d",
-    "decade": 2010,
-    "drawn": 321,
-    "predicted_junk": 24,
-    "tail_probability": 3.53e-07
-   },
-   {
-    "word": "held-out:da17f59c700d",
-    "decade": 2020,
-    "drawn": 373,
-    "predicted_junk": 18,
-    "tail_probability": 2.84e-05
+    "predicted_junk": 11,
+    "tail_probability": 0.0026
    },
    {
     "word": "held-out:e39a19f9b2b4",
     "decade": 1970,
     "drawn": 111,
-    "predicted_junk": 21,
-    "tail_probability": 1.33e-06
+    "predicted_junk": 11,
+    "tail_probability": 0.000682
    },
    {
     "word": "held-out:e39a19f9b2b4",
     "decade": 1980,
     "drawn": 113,
-    "predicted_junk": 17,
-    "tail_probability": 3.03e-05
-   },
-   {
-    "word": "held-out:e39a19f9b2b4",
-    "decade": 2000,
-    "drawn": 162,
-    "predicted_junk": 13,
-    "tail_probability": 0.00213
+    "predicted_junk": 9,
+    "tail_probability": 0.00611
    },
    {
     "word": "sign",
-    "decade": 1960,
-    "drawn": 458,
-    "predicted_junk": 58,
-    "tail_probability": 0.00881
+    "decade": 1970,
+    "drawn": 583,
+    "predicted_junk": 40,
+    "tail_probability": 3.6e-06
    },
    {
     "word": "sign",
     "decade": 1980,
     "drawn": 750,
-    "predicted_junk": 62,
-    "tail_probability": 3.52e-05
-   },
-   {
-    "word": "sign",
-    "decade": 1990,
-    "drawn": 867,
-    "predicted_junk": 67,
-    "tail_probability": 8.47e-05
+    "predicted_junk": 42,
+    "tail_probability": 6.84e-05
    },
    {
     "word": "symbol",
     "decade": 1970,
     "drawn": 591,
-    "predicted_junk": 62,
-    "tail_probability": 4.91e-06
+    "predicted_junk": 37,
+    "tail_probability": 5.71e-05
+   },
+   {
+    "word": "symbol",
+    "decade": 1980,
+    "drawn": 631,
+    "predicted_junk": 34,
+    "tail_probability": 0.000618
    },
    {
     "word": "symbol",
     "decade": 1990,
     "drawn": 662,
-    "predicted_junk": 50,
-    "tail_probability": 0.000996
+    "predicted_junk": 35,
+    "tail_probability": 0.00274
+   },
+   {
+    "word": "symbol",
+    "decade": 2000,
+    "drawn": 603,
+    "predicted_junk": 19,
+    "tail_probability": 0.00603
+   },
+   {
+    "word": "symbol",
+    "decade": 2010,
+    "drawn": 613,
+    "predicted_junk": 15,
+    "tail_probability": 0.000252
    },
    {
     "word": "held-out:ee104561c1ce",
     "decade": 1960,
     "drawn": 585,
-    "predicted_junk": 106,
-    "tail_probability": 1.76e-11
-   },
-   {
-    "word": "held-out:ee104561c1ce",
-    "decade": 1980,
-    "drawn": 517,
-    "predicted_junk": 43,
-    "tail_probability": 0.000439
+    "predicted_junk": 56,
+    "tail_probability": 4.66e-06
    },
    {
     "word": "held-out:ee104561c1ce",
     "decade": 1990,
     "drawn": 442,
-    "predicted_junk": 52,
-    "tail_probability": 2.59e-09
+    "predicted_junk": 29,
+    "tail_probability": 0.000235
    },
    {
     "word": "held-out:ee104561c1ce",
     "decade": 2000,
     "drawn": 279,
-    "predicted_junk": 27,
-    "tail_probability": 3.96e-07
-   },
-   {
-    "word": "held-out:ee104561c1ce",
-    "decade": 2010,
-    "drawn": 256,
-    "predicted_junk": 14,
-    "tail_probability": 0.00202
-   },
-   {
-    "word": "held-out:ee104561c1ce",
-    "decade": 2020,
-    "drawn": 270,
-    "predicted_junk": 16,
-    "tail_probability": 6.4e-06
+    "predicted_junk": 15,
+    "tail_probability": 7.35e-05
    },
    {
     "word": "held-out:f6604b2573e2",
     "decade": 2010,
     "drawn": 103,
-    "predicted_junk": 7,
-    "tail_probability": 0.00836
+    "predicted_junk": 5,
+    "tail_probability": 0.00176
    },
    {
     "word": "held-out:f6604b2573e2",
     "decade": 2020,
     "drawn": 200,
-    "predicted_junk": 9,
-    "tail_probability": 0.00425
+    "predicted_junk": 5,
+    "tail_probability": 0.00295
    }
   ],
   "ungated_cells": [
@@ -1504,23 +1265,23 @@
    {
     "word": "alignment",
     "decade": 1960,
-    "count": 2,
+    "count": 0,
     "of": 38,
-    "share": 0.0526,
+    "share": 0.0,
     "interval": [
-     0.0146,
-     0.1729
+     0.0,
+     0.0918
     ]
    },
    {
     "word": "alignment",
     "decade": 1970,
-    "count": 2,
+    "count": 0,
     "of": 63,
-    "share": 0.0317,
+    "share": 0.0,
     "interval": [
-     0.0087,
-     0.1086
+     0.0,
+     0.0575
     ]
    },
    {
@@ -1537,67 +1298,67 @@
    {
     "word": "artificial intelligence",
     "decade": 1960,
-    "count": 9,
+    "count": 10,
     "of": 60,
-    "share": 0.15,
+    "share": 0.1667,
     "interval": [
-     0.081,
-     0.2611
+     0.0931,
+     0.2803
     ]
    },
    {
     "word": "held-out:10c5166f4af0",
     "decade": 1950,
-    "count": 3,
+    "count": 1,
     "of": 22,
-    "share": 0.1364,
+    "share": 0.0455,
     "interval": [
-     0.0475,
-     0.3333
+     0.0081,
+     0.218
     ]
    },
    {
     "word": "held-out:10c5166f4af0",
     "decade": 1960,
-    "count": 5,
+    "count": 4,
     "of": 48,
-    "share": 0.1042,
+    "share": 0.0833,
     "interval": [
-     0.0453,
-     0.2217
+     0.0329,
+     0.1955
     ]
    },
    {
     "word": "held-out:10c5166f4af0",
     "decade": 1970,
-    "count": 9,
+    "count": 4,
     "of": 51,
-    "share": 0.1765,
+    "share": 0.0784,
     "interval": [
-     0.0957,
-     0.3025
+     0.0309,
+     0.185
     ]
    },
    {
     "word": "held-out:10c5166f4af0",
     "decade": 1980,
-    "count": 6,
+    "count": 2,
     "of": 65,
-    "share": 0.0923,
+    "share": 0.0308,
     "interval": [
-     0.043,
-     0.1871
+     0.0085,
+     0.1054
     ]
    },
    {
     "word": "cloud",
     "decade": 1950,
-    "count": 9,
+    "count": 7,
     "of": 25,
-    "share": 0.36,
+    "share": 0.28,
     "interval": [
-     0.2025,
-     0.5548
+     0.1428,
+     0.4758
     ]
    },
    {
@@ -1614,78 +1375,78 @@
    {
     "word": "cloud",
     "decade": 1970,
-    "count": 14,
+    "count": 7,
     "of": 64,
-    "share": 0.2188,
+    "share": 0.1094,
     "interval": [
-     0.135,
-     0.3343
+     0.054,
+     0.209
     ]
    },
    {
     "word": "cloud",
     "decade": 1980,
-    "count": 6,
+    "count": 7,
     "of": 62,
-    "share": 0.0968,
+    "share": 0.1129,
     "interval": [
-     0.0451,
-     0.1955
+     0.0558,
+     0.2152
     ]
    },
    {
     "word": "cloud",
     "decade": 1990,
-    "count": 7,
+    "count": 8,
     "of": 60,
-    "share": 0.1167,
+    "share": 0.1333,
     "interval": [
-     0.0577,
-     0.2218
+     0.0691,
+     0.2417
     ]
    },
    {
     "word": "cloud",
     "decade": 2000,
-    "count": 7,
+    "count": 5,
     "of": 98,
-    "share": 0.0714,
+    "share": 0.051,
     "interval": [
-     0.035,
-     0.1402
+     0.022,
+     0.1139
     ]
    },
    {
     "word": "cognition",
     "decade": 1950,
-    "count": 4,
+    "count": 2,
     "of": 42,
-    "share": 0.0952,
+    "share": 0.0476,
     "interval": [
-     0.0377,
-     0.2207
+     0.0132,
+     0.1579
     ]
    },
    {
     "word": "held-out:11f8f1ec4ec9",
     "decade": 1950,
-    "count": 3,
+    "count": 1,
     "of": 9,
-    "share": 0.3333,
+    "share": 0.1111,
     "interval": [
-     0.1206,
-     0.6458
+     0.0199,
+     0.435
     ]
    },
    {
     "word": "held-out:11f8f1ec4ec9",
     "decade": 1960,
-    "count": 2,
+    "count": 1,
     "of": 9,
-    "share": 0.2222,
+    "share": 0.1111,
     "interval": [
-     0.0632,
-     0.5474
+     0.0199,
+     0.435
     ]
    },
    {
@@ -1702,12 +1463,12 @@
    {
     "word": "held-out:15a9a9ab2b92",
     "decade": 1950,
-    "count": 8,
+    "count": 4,
     "of": 72,
-    "share": 0.1111,
+    "share": 0.0556,
     "interval": [
-     0.0574,
-     0.2042
+     0.0218,
+     0.1343
     ]
    },
    {
@@ -1724,23 +1485,23 @@
    {
     "word": "held-out:164ebb5df0ea",
     "decade": 1960,
-    "count": 5,
+    "count": 3,
     "of": 23,
-    "share": 0.2174,
+    "share": 0.1304,
     "interval": [
-     0.0966,
-     0.419
+     0.0454,
+     0.3213
     ]
    },
    {
     "word": "held-out:164ebb5df0ea",
     "decade": 1970,
-    "count": 2,
+    "count": 0,
     "of": 23,
-    "share": 0.087,
+    "share": 0.0,
     "interval": [
-     0.0242,
-     0.268
+     0.0,
+     0.1431
     ]
    },
    {
@@ -1768,12 +1529,12 @@
    {
     "word": "held-out:164ebb5df0ea",
     "decade": 2000,
-    "count": 1,
+    "count": 0,
     "of": 50,
-    "share": 0.02,
+    "share": 0.0,
     "interval": [
-     0.0035,
-     0.105
+     0.0,
+     0.0713
     ]
    },
    {
@@ -1812,34 +1573,34 @@
    {
     "word": "embedding",
     "decade": 1970,
-    "count": 8,
+    "count": 2,
     "of": 70,
-    "share": 0.1143,
+    "share": 0.0286,
     "interval": [
-     0.0591,
-     0.2096
+     0.0079,
+     0.0983
     ]
    },
    {
     "word": "embedding",
     "decade": 1980,
-    "count": 3,
+    "count": 1,
     "of": 78,
-    "share": 0.0385,
+    "share": 0.0128,
     "interval": [
-     0.0132,
-     0.1071
+     0.0023,
+     0.0691
     ]
    },
    {
     "word": "embodiment",
     "decade": 1950,
-    "count": 3,
+    "count": 0,
     "of": 16,
-    "share": 0.1875,
+    "share": 0.0,
     "interval": [
-     0.0659,
-     0.4301
+     0.0,
+     0.1936
     ]
    },
    {
@@ -1856,45 +1617,45 @@
    {
     "word": "embodiment",
     "decade": 1970,
-    "count": 4,
+    "count": 2,
     "of": 55,
-    "share": 0.0727,
+    "share": 0.0364,
     "interval": [
-     0.0286,
-     0.1726
+     0.01,
+     0.1232
     ]
    },
    {
     "word": "embodiment",
     "decade": 1980,
-    "count": 7,
+    "count": 3,
     "of": 51,
-    "share": 0.1373,
+    "share": 0.0588,
     "interval": [
-     0.0681,
-     0.2572
+     0.0202,
+     0.1592
     ]
    },
    {
     "word": "emergence",
     "decade": 1950,
-    "count": 11,
+    "count": 4,
     "of": 82,
-    "share": 0.1341,
+    "share": 0.0488,
     "interval": [
-     0.0766,
-     0.2245
+     0.0191,
+     0.1188
     ]
    },
    {
     "word": "feedback",
     "decade": 1950,
-    "count": 3,
+    "count": 2,
     "of": 48,
-    "share": 0.0625,
+    "share": 0.0417,
     "interval": [
-     0.0215,
-     0.1684
+     0.0115,
+     0.1398
     ]
    },
    {
@@ -1955,12 +1716,12 @@
    {
     "word": "feedback loop",
     "decade": 2000,
-    "count": 1,
+    "count": 2,
     "of": 68,
-    "share": 0.0147,
+    "share": 0.0294,
     "interval": [
-     0.0026,
-     0.0787
+     0.0081,
+     0.101
     ]
    },
    {
@@ -1977,12 +1738,12 @@
    {
     "word": "held-out:1c5d119c45e3",
     "decade": 1950,
-    "count": 10,
+    "count": 4,
     "of": 56,
-    "share": 0.1786,
+    "share": 0.0714,
     "interval": [
-     0.1,
-     0.2984
+     0.0281,
+     0.1698
     ]
    },
    {
@@ -2010,12 +1771,12 @@
    {
     "word": "held-out:2c676bb34422",
     "decade": 1970,
-    "count": 3,
+    "count": 0,
     "of": 24,
-    "share": 0.125,
+    "share": 0.0,
     "interval": [
-     0.0434,
-     0.31
+     0.0,
+     0.138
     ]
    },
    {
@@ -2032,12 +1793,12 @@
    {
     "word": "fusion",
     "decade": 1950,
-    "count": 3,
+    "count": 1,
     "of": 82,
-    "share": 0.0366,
+    "share": 0.0122,
     "interval": [
-     0.0125,
-     0.1021
+     0.0022,
+     0.0659
     ]
    },
    {
@@ -2054,12 +1815,12 @@
    {
     "word": "fusion",
     "decade": 1970,
-    "count": 5,
+    "count": 4,
     "of": 98,
-    "share": 0.051,
+    "share": 0.0408,
     "interval": [
-     0.022,
-     0.1139
+     0.016,
+     0.1003
     ]
    },
    {
@@ -2076,23 +1837,23 @@
    {
     "word": "held-out:34711782a046",
     "decade": 1960,
-    "count": 7,
+    "count": 3,
     "of": 52,
-    "share": 0.1346,
+    "share": 0.0577,
     "interval": [
-     0.0668,
-     0.2527
+     0.0198,
+     0.1564
     ]
    },
    {
     "word": "held-out:3cff64e5f947",
     "decade": 1950,
-    "count": 1,
+    "count": 0,
     "of": 5,
-    "share": 0.2,
+    "share": 0.0,
     "interval": [
-     0.0362,
-     0.6245
+     0.0,
+     0.4345
     ]
    },
    {
@@ -2120,78 +1881,78 @@
    {
     "word": "held-out:3cff64e5f947",
     "decade": 1980,
-    "count": 3,
+    "count": 0,
     "of": 49,
-    "share": 0.0612,
+    "share": 0.0,
     "interval": [
-     0.021,
-     0.1652
+     0.0,
+     0.0727
     ]
    },
    {
     "word": "hallucination",
     "decade": 1950,
-    "count": 3,
+    "count": 1,
     "of": 53,
-    "share": 0.0566,
+    "share": 0.0189,
     "interval": [
-     0.0194,
-     0.1537
+     0.0033,
+     0.0994
     ]
    },
    {
     "word": "hallucination",
     "decade": 1960,
-    "count": 2,
+    "count": 1,
     "of": 51,
-    "share": 0.0392,
+    "share": 0.0196,
     "interval": [
-     0.0108,
-     0.1322
+     0.0035,
+     0.103
     ]
    },
    {
     "word": "hallucination",
     "decade": 1970,
-    "count": 2,
+    "count": 0,
     "of": 42,
-    "share": 0.0476,
+    "share": 0.0,
     "interval": [
-     0.0132,
-     0.1579
+     0.0,
+     0.0838
     ]
    },
    {
     "word": "hallucination",
     "decade": 1980,
-    "count": 3,
+    "count": 4,
     "of": 40,
-    "share": 0.075,
+    "share": 0.1,
     "interval": [
-     0.0258,
-     0.1986
+     0.0396,
+     0.2305
     ]
    },
    {
     "word": "hallucination",
     "decade": 1990,
-    "count": 6,
+    "count": 4,
     "of": 50,
-    "share": 0.12,
+    "share": 0.08,
     "interval": [
-     0.0562,
-     0.238
+     0.0315,
+     0.1884
     ]
    },
    {
     "word": "hallucination",
     "decade": 2000,
-    "count": 5,
+    "count": 3,
     "of": 63,
-    "share": 0.0794,
+    "share": 0.0476,
     "interval": [
-     0.0344,
-     0.1727
+     0.0163,
+     0.1309
     ]
    },
    {
@@ -2208,23 +1969,23 @@
    {
     "word": "held-out:5ff5c82d203d",
     "decade": 1950,
-    "count": 1,
+    "count": 0,
     "of": 2,
-    "share": 0.5,
+    "share": 0.0,
     "interval": [
-     0.0945,
-     0.9055
+     0.0,
+     0.6576
     ]
    },
    {
     "word": "held-out:5ff5c82d203d",
     "decade": 1960,
-    "count": 2,
+    "count": 1,
     "of": 4,
-    "share": 0.5,
+    "share": 0.25,
     "interval": [
-     0.15,
-     0.85
+     0.0456,
+     0.6994
     ]
    },
    {
@@ -2241,12 +2002,12 @@
    {
     "word": "held-out:5ff5c82d203d",
     "decade": 1980,
-    "count": 7,
+    "count": 4,
     "of": 87,
-    "share": 0.0805,
+    "share": 0.046,
     "interval": [
-     0.0395,
-     0.1569
+     0.018,
+     0.1123
     ]
    },
    {
@@ -2263,23 +2024,23 @@
    {
     "word": "held-out:67415e178146",
     "decade": 1950,
-    "count": 6,
+    "count": 5,
     "of": 39,
-    "share": 0.1538,
+    "share": 0.1282,
     "interval": [
-     0.0725,
-     0.2973
+     0.056,
+     0.2671
     ]
    },
    {
     "word": "held-out:67415e178146",
     "decade": 1960,
-    "count": 10,
+    "count": 5,
     "of": 70,
-    "share": 0.1429,
+    "share": 0.0714,
     "interval": [
-     0.0795,
-     0.2434
+     0.0309,
+     0.1566
     ]
    },
    {
@@ -2307,12 +2068,12 @@
    {
     "word": "intentionality",
     "decade": 1970,
-    "count": 3,
+    "count": 4,
     "of": 59,
-    "share": 0.0508,
+    "share": 0.0678,
     "interval": [
-     0.0174,
-     0.1392
+     0.0267,
+     0.1618
     ]
    },
    {
@@ -2329,34 +2090,34 @@
    {
     "word": "interface",
     "decade": 1960,
-    "count": 7,
+    "count": 3,
     "of": 77,
-    "share": 0.0909,
+    "share": 0.039,
     "interval": [
-     0.0447,
-     0.176
+     0.0133,
+     0.1084
     ]
    },
    {
     "word": "held-out:6b293b43d2b1",
     "decade": 1950,
-    "count": 4,
+    "count": 3,
     "of": 44,
-    "share": 0.0909,
+    "share": 0.0682,
     "interval": [
-     0.0359,
-     0.2116
+     0.0235,
+     0.1823
     ]
    },
    {
     "word": "held-out:6b293b43d2b1",
     "decade": 1960,
-    "count": 12,
+    "count": 7,
     "of": 57,
-    "share": 0.2105,
+    "share": 0.1228,
     "interval": [
-     0.1247,
-     0.3329
+     0.0608,
+     0.2325
     ]
    },
    {
@@ -2373,12 +2134,12 @@
    {
     "word": "held-out:6b293b43d2b1",
     "decade": 2000,
-    "count": 3,
+    "count": 2,
     "of": 70,
-    "share": 0.0429,
+    "share": 0.0286,
     "interval": [
-     0.0147,
-     0.1186
+     0.0079,
+     0.0983
     ]
    },
    {
@@ -2417,12 +2178,12 @@
    {
     "word": "held-out:779d6b6eedf0",
     "decade": 1980,
-    "count": 0,
+    "count": 1,
     "of": 4,
-    "share": 0.0,
+    "share": 0.25,
     "interval": [
-     0.0,
-     0.4899
+     0.0456,
+     0.6994
     ]
    },
    {
@@ -2450,23 +2211,23 @@
    {
     "word": "held-out:779d6b6eedf0",
     "decade": 2010,
-    "count": 4,
+    "count": 1,
     "of": 60,
-    "share": 0.0667,
+    "share": 0.0167,
     "interval": [
-     0.0262,
-     0.1593
+     0.0029,
+     0.0886
     ]
    },
    {
     "word": "held-out:779d6b6eedf0",
     "decade": 2020,
-    "count": 3,
+    "count": 1,
     "of": 93,
-    "share": 0.0323,
+    "share": 0.0108,
     "interval": [
-     0.011,
-     0.0906
+     0.0019,
+     0.0584
     ]
    },
    {
@@ -2505,12 +2266,12 @@
    {
     "word": "mental representation",
     "decade": 2010,
-    "count": 0,
+    "count": 1,
     "of": 99,
-    "share": 0.0,
+    "share": 0.0101,
     "interval": [
-     0.0,
-     0.0374
+     0.0018,
+     0.055
     ]
    },
    {
@@ -2527,23 +2288,23 @@
    {
     "word": "held-out:7b1df4aa54d0",
     "decade": 1950,
-    "count": 2,
+    "count": 1,
     "of": 20,
-    "share": 0.1,
+    "share": 0.05,
     "interval": [
-     0.0279,
-     0.301
+     0.0089,
+     0.2361
     ]
    },
    {
     "word": "held-out:7b1df4aa54d0",
     "decade": 1960,
-    "count": 2,
+    "count": 1,
     "of": 57,
-    "share": 0.0351,
+    "share": 0.0175,
     "interval": [
-     0.0097,
-     0.1192
+     0.0031,
+     0.0929
     ]
    },
    {
@@ -2560,56 +2321,56 @@
    {
     "word": "held-out:7d0f24edc7fd",
     "decade": 1950,
-    "count": 13,
+    "count": 7,
     "of": 32,
-    "share": 0.4062,
+    "share": 0.2188,
     "interval": [
-     0.2552,
-     0.5774
+     0.1102,
+     0.3875
     ]
    },
    {
     "word": "held-out:7d0f24edc7fd",
     "decade": 1960,
-    "count": 15,
+    "count": 6,
     "of": 45,
-    "share": 0.3333,
+    "share": 0.1333,
     "interval": [
-     0.2136,
-     0.4793
+     0.0626,
+     0.2618
     ]
    },
    {
     "word": "held-out:7d0f24edc7fd",
     "decade": 1970,
-    "count": 14,
+    "count": 3,
     "of": 61,
-    "share": 0.2295,
+    "share": 0.0492,
     "interval": [
-     0.1419,
-     0.3491
+     0.0169,
+     0.1349
     ]
    },
    {
     "word": "held-out:7d0f24edc7fd",
     "decade": 1980,
-    "count": 18,
+    "count": 6,
     "of": 76,
-    "share": 0.2368,
+    "share": 0.0789,
     "interval": [
-     0.1554,
-     0.3436
+     0.0367,
+     0.1617
     ]
    },
    {
     "word": "held-out:7dc7c59f90ed",
     "decade": 1950,
-    "count": 7,
+    "count": 4,
     "of": 79,
-    "share": 0.0886,
+    "share": 0.0506,
     "interval": [
-     0.0436,
-     0.1718
+     0.0199,
+     0.1231
     ]
    },
    {
@@ -2626,78 +2387,78 @@
    {
     "word": "neural network",
     "decade": 1960,
-    "count": 6,
+    "count": 7,
     "of": 23,
-    "share": 0.2609,
+    "share": 0.3043,
     "interval": [
-     0.1255,
-     0.4647
+     0.156,
+     0.5087
     ]
    },
    {
     "word": "neural network",
     "decade": 1970,
-    "count": 2,
-    "of": 52,
-    "share": 0.0385,
-    "interval": [
-     0.0106,
-     0.1298
-    ]
-   },
-   {
-    "word": "held-out:86a125382979",
-    "decade": 1950,
     "count": 1,
-    "of": 22,
-    "share": 0.0455,
+    "of": 52,
+    "share": 0.0192,
     "interval": [
-     0.0081,
-     0.218
+     0.0034,
+     0.1012
+    ]
+   },
+   {
+    "word": "held-out:86a125382979",
+    "decade": 1950,
+    "count": 0,
+    "of": 22,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.1487
     ]
    },
    {
     "word": "held-out:86a125382979",
     "decade": 1960,
-    "count": 7,
+    "count": 3,
     "of": 71,
-    "share": 0.0986,
+    "share": 0.0423,
     "interval": [
-     0.0486,
-     0.1898
+     0.0145,
+     0.117
     ]
    },
    {
     "word": "held-out:9384bbe72d46",
     "decade": 1950,
-    "count": 8,
+    "count": 4,
     "of": 30,
-    "share": 0.2667,
+    "share": 0.1333,
     "interval": [
-     0.1418,
-     0.4445
+     0.0531,
+     0.2968
     ]
    },
    {
     "word": "held-out:9384bbe72d46",
     "decade": 1960,
-    "count": 19,
+    "count": 10,
     "of": 73,
-    "share": 0.2603,
+    "share": 0.137,
     "interval": [
-     0.1734,
-     0.3711
+     0.0761,
+     0.2341
     ]
    },
    {
     "word": "held-out:9384bbe72d46",
     "decade": 1970,
-    "count": 8,
+    "count": 3,
     "of": 95,
-    "share": 0.0842,
+    "share": 0.0316,
     "interval": [
-     0.0433,
-     0.1575
+     0.0108,
+     0.0888
     ]
    },
    {
@@ -2725,34 +2486,34 @@
    {
     "word": "held-out:9384bbe72d46",
     "decade": 2000,
-    "count": 2,
+    "count": 4,
     "of": 59,
-    "share": 0.0339,
+    "share": 0.0678,
     "interval": [
-     0.0093,
-     0.1154
+     0.0267,
+     0.1618
     ]
    },
    {
     "word": "held-out:9384bbe72d46",
     "decade": 2010,
-    "count": 4,
+    "count": 5,
     "of": 41,
-    "share": 0.0976,
+    "share": 0.122,
     "interval": [
-     0.0386,
-     0.2255
+     0.0532,
+     0.2554
     ]
    },
    {
     "word": "held-out:9384bbe72d46",
     "decade": 2020,
-    "count": 4,
+    "count": 3,
     "of": 33,
-    "share": 0.1212,
+    "share": 0.0909,
     "interval": [
-     0.0482,
-     0.2733
+     0.0314,
+     0.2357
     ]
    },
    {
@@ -2769,45 +2530,45 @@
    {
     "word": "held-out:96da49af8e67",
     "decade": 1960,
-    "count": 0,
+    "count": 1,
     "of": 5,
-    "share": 0.0,
+    "share": 0.2,
     "interval": [
-     0.0,
-     0.4345
+     0.0362,
+     0.6245
     ]
    },
    {
     "word": "held-out:96da49af8e67",
     "decade": 1970,
-    "count": 3,
+    "count": 1,
     "of": 15,
-    "share": 0.2,
+    "share": 0.0667,
     "interval": [
-     0.0705,
-     0.4519
+     0.0119,
+     0.2982
     ]
    },
    {
     "word": "held-out:96da49af8e67",
     "decade": 1980,
-    "count": 5,
+    "count": 1,
     "of": 41,
-    "share": 0.122,
+    "share": 0.0244,
     "interval": [
-     0.0532,
-     0.2554
+     0.0043,
+     0.126
     ]
    },
    {
     "word": "held-out:96da49af8e67",
     "decade": 1990,
-    "count": 6,
+    "count": 2,
     "of": 56,
-    "share": 0.1071,
+    "share": 0.0357,
     "interval": [
-     0.05,
-     0.2147
+     0.0098,
+     0.1212
     ]
    },
    {
@@ -2824,45 +2585,45 @@
    {
     "word": "platform",
     "decade": 1950,
-    "count": 6,
+    "count": 1,
     "of": 28,
-    "share": 0.2143,
+    "share": 0.0357,
     "interval": [
-     0.1021,
-     0.3954
+     0.0063,
+     0.1771
     ]
    },
    {
     "word": "platform",
     "decade": 1960,
-    "count": 22,
+    "count": 10,
     "of": 61,
-    "share": 0.3607,
+    "share": 0.1639,
     "interval": [
-     0.2517,
-     0.4861
+     0.0916,
+     0.2761
     ]
    },
    {
     "word": "held-out:baa86b4dabfd",
     "decade": 1950,
-    "count": 10,
+    "count": 5,
     "of": 43,
-    "share": 0.2326,
+    "share": 0.1163,
     "interval": [
-     0.1315,
-     0.3774
+     0.0507,
+     0.2448
     ]
    },
    {
     "word": "held-out:bafa5557897f",
     "decade": 1950,
-    "count": 16,
+    "count": 9,
     "of": 51,
-    "share": 0.3137,
+    "share": 0.1765,
     "interval": [
-     0.2033,
-     0.4503
+     0.0957,
+     0.3025
     ]
    },
    {
@@ -2890,34 +2651,34 @@
    {
     "word": "prompt",
     "decade": 1970,
-    "count": 0,
+    "count": 1,
     "of": 42,
-    "share": 0.0,
+    "share": 0.0238,
     "interval": [
-     0.0,
-     0.0838
+     0.0042,
+     0.1232
     ]
    },
    {
     "word": "prompt",
     "decade": 1980,
-    "count": 2,
+    "count": 1,
     "of": 71,
-    "share": 0.0282,
+    "share": 0.0141,
     "interval": [
-     0.0078,
-     0.097
+     0.0025,
+     0.0756
     ]
    },
    {
     "word": "prompt",
     "decade": 1990,
-    "count": 2,
+    "count": 1,
     "of": 53,
-    "share": 0.0377,
+    "share": 0.0189,
     "interval": [
-     0.0104,
-     0.1275
+     0.0033,
+     0.0994
     ]
    },
    {
@@ -2934,12 +2695,12 @@
    {
     "word": "held-out:c0dcb92b6a30",
     "decade": 1950,
-    "count": 4,
+    "count": 1,
     "of": 30,
-    "share": 0.1333,
+    "share": 0.0333,
     "interval": [
-     0.0531,
-     0.2968
+     0.0059,
+     0.1667
     ]
    },
    {
@@ -2956,23 +2717,23 @@
    {
     "word": "held-out:d4bed87430ea",
     "decade": 1950,
-    "count": 4,
+    "count": 0,
     "of": 26,
-    "share": 0.1538,
+    "share": 0.0,
     "interval": [
-     0.0615,
-     0.3353
+     0.0,
+     0.1287
     ]
    },
    {
     "word": "held-out:d4bed87430ea",
     "decade": 1960,
-    "count": 7,
+    "count": 3,
     "of": 81,
-    "share": 0.0864,
+    "share": 0.037,
     "interval": [
-     0.0425,
-     0.1678
+     0.0127,
+     0.1033
     ]
    },
    {
@@ -2989,56 +2750,56 @@
    {
     "word": "held-out:d7b1fc674098",
     "decade": 1960,
-    "count": 5,
+    "count": 2,
     "of": 68,
-    "share": 0.0735,
+    "share": 0.0294,
     "interval": [
-     0.0318,
-     0.1609
+     0.0081,
+     0.101
     ]
    },
    {
     "word": "held-out:da17f59c700d",
     "decade": 1950,
-    "count": 10,
+    "count": 5,
     "of": 41,
-    "share": 0.2439,
+    "share": 0.122,
     "interval": [
-     0.1383,
-     0.3934
+     0.0532,
+     0.2554
     ]
    },
    {
     "word": "held-out:da17f59c700d",
     "decade": 1960,
-    "count": 4,
+    "count": 3,
     "of": 40,
-    "share": 0.1,
+    "share": 0.075,
     "interval": [
-     0.0396,
-     0.2305
+     0.0258,
+     0.1986
     ]
    },
    {
     "word": "held-out:e39a19f9b2b4",
     "decade": 1950,
-    "count": 10,
+    "count": 4,
     "of": 49,
-    "share": 0.2041,
+    "share": 0.0816,
     "interval": [
-     0.1148,
-     0.3364
+     0.0322,
+     0.1919
     ]
    },
    {
     "word": "simulation",
     "decade": 1950,
-    "count": 4,
+    "count": 2,
     "of": 38,
-    "share": 0.1053,
+    "share": 0.0526,
     "interval": [
-     0.0417,
-     0.2413
+     0.0146,
+     0.1729
     ]
    },
    {
@@ -3066,12 +2827,12 @@
    {
     "word": "social network",
     "decade": 1970,
-    "count": 2,
+    "count": 0,
     "of": 40,
-    "share": 0.05,
+    "share": 0.0,
     "interval": [
-     0.0138,
-     0.165
+     0.0,
+     0.0876
     ]
    },
    {
@@ -3088,12 +2849,12 @@
    {
     "word": "social network",
     "decade": 1990,
-    "count": 6,
+    "count": 7,
     "of": 88,
-    "share": 0.0682,
+    "share": 0.0795,
     "interval": [
-     0.0316,
-     0.1409
+     0.0391,
+     0.1552
     ]
    },
    {
@@ -3110,12 +2871,12 @@
    {
     "word": "transformer",
     "decade": 1960,
-    "count": 0,
+    "count": 1,
     "of": 16,
-    "share": 0.0,
+    "share": 0.0625,
     "interval": [
-     0.0,
-     0.1936
+     0.0111,
+     0.2833
     ]
    },
    {
@@ -3154,12 +2915,12 @@
    {
     "word": "transformer",
     "decade": 2000,
-    "count": 1,
+    "count": 0,
     "of": 17,
-    "share": 0.0588,
+    "share": 0.0,
     "interval": [
-     0.0105,
-     0.2698
+     0.0,
+     0.1843
     ]
    },
    {
@@ -3209,12 +2970,12 @@
    {
     "word": "held-out:f151e0c23aaf",
     "decade": 1980,
-    "count": 1,
+    "count": 0,
     "of": 45,
-    "share": 0.0222,
+    "share": 0.0,
     "interval": [
-     0.0039,
-     0.1157
+     0.0,
+     0.0787
     ]
    },
    {
@@ -3231,23 +2992,23 @@
    {
     "word": "held-out:f151e0c23aaf",
     "decade": 2000,
-    "count": 1,
+    "count": 3,
     "of": 92,
-    "share": 0.0109,
+    "share": 0.0326,
     "interval": [
-     0.0019,
-     0.059
+     0.0112,
+     0.0915
     ]
    },
    {
     "word": "user",
     "decade": 1950,
-    "count": 12,
+    "count": 3,
     "of": 94,
-    "share": 0.1277,
+    "share": 0.0319,
     "interval": [
-     0.0746,
-     0.21
+     0.0109,
+     0.0897
     ]
    },
    {
@@ -3275,23 +3036,23 @@
    {
     "word": "user interface",
     "decade": 1970,
-    "count": 1,
+    "count": 0,
     "of": 32,
-    "share": 0.0312,
+    "share": 0.0,
     "interval": [
-     0.0055,
-     0.1574
+     0.0,
+     0.1072
     ]
    },
    {
     "word": "held-out:f6604b2573e2",
     "decade": 1950,
-    "count": 4,
+    "count": 0,
     "of": 5,
-    "share": 0.8,
+    "share": 0.0,
     "interval": [
-     0.3755,
-     0.9638
+     0.0,
+     0.4345
     ]
    },
    {
@@ -3319,12 +3080,12 @@
    {
     "word": "held-out:f6604b2573e2",
     "decade": 1980,
-    "count": 1,
+    "count": 0,
     "of": 26,
-    "share": 0.0385,
+    "share": 0.0,
     "interval": [
-     0.0068,
-     0.1889
+     0.0,
+     0.1287
     ]
    },
    {
@@ -3341,45 +3102,45 @@
    {
     "word": "held-out:f6604b2573e2",
     "decade": 2000,
-    "count": 1,
+    "count": 2,
     "of": 52,
-    "share": 0.0192,
+    "share": 0.0385,
     "interval": [
-     0.0034,
-     0.1012
+     0.0106,
+     0.1298
     ]
    },
    {
     "word": "held-out:f66e6d2190f6",
     "decade": 1950,
-    "count": 2,
+    "count": 1,
     "of": 15,
-    "share": 0.1333,
+    "share": 0.0667,
     "interval": [
-     0.0374,
-     0.3788
+     0.0119,
+     0.2982
     ]
    },
    {
     "word": "held-out:f66e6d2190f6",
     "decade": 1960,
-    "count": 3,
+    "count": 1,
     "of": 30,
-    "share": 0.1,
+    "share": 0.0333,
     "interval": [
-     0.0346,
-     0.2562
+     0.0059,
+     0.1667
     ]
    },
    {
     "word": "held-out:f66e6d2190f6",
     "decade": 1970,
-    "count": 3,
+    "count": 0,
     "of": 76,
-    "share": 0.0395,
+    "share": 0.0,
     "interval": [
-     0.0135,
-     0.1097
+     0.0,
+     0.0481
     ]
    }
   ]

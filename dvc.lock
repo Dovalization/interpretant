@@ -1434,16 +1434,11 @@ stages:
       hash: md5
       md5: c74affd56f494e163d271e91393878ff
       size: 38380657
-    - path: data/interim/record_vectors
+    - path: data/interim/record_decisions
       hash: md5
-      md5: 32e1db920426de52af88504017b1fbb4.dir
-      size: 1272918121
-      nfiles: 88
-    - path: data/interim/static_view
-      hash: md5
-      md5: e9e18d81434461b6d0d4cb2cc9b1bd93.dir
-      size: 422819236
-      nfiles: 88
+      md5: 472eec2ac54b94780291402815d37868.dir
+      size: 6215975
+      nfiles: 357
     - path: data/processed/abstracts
       hash: md5
       md5: 468c90361d4c9d5c82b0552272ea318e.dir
@@ -1464,8 +1459,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 857877587cc075526016437df66fbf1f
-      size: 2822
+      md5: 7dd70be0b2077d383129528b7a6afb4f
+      size: 2790
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -1476,8 +1471,8 @@ stages:
       size: 6495
     - path: src/interpretant/catalog/junk_gate_tables.py
       hash: md5
-      md5: 26bfde67609cc4bd23a0dfcb7c3bd9f6
-      size: 5999
+      md5: f88c34ec7ef319f5c783306e08976712
+      size: 5274
     - path: src/interpretant/catalog/parts.py
       hash: md5
       md5: bd9edd2c1e8cbe90de37d96b91bf92be
@@ -1486,10 +1481,10 @@ stages:
       hash: md5
       md5: 79df39a6daf4785b0f869fc2b5bee60a
       size: 1913
-    - path: src/interpretant/catalog/record_vectors.py
+    - path: src/interpretant/catalog/record_decisions.py
       hash: md5
-      md5: ddf07add3749deddc51230a1d3b6980b
-      size: 2718
+      md5: c7896c57ef7fc06afb1aa28f1673eb36
+      size: 3941
     - path: src/interpretant/catalog/schemas.py
       hash: md5
       md5: 710987f427c34a378079ff53cf823cce
@@ -1502,10 +1497,6 @@ stages:
       hash: md5
       md5: c110d3fac4f69035a1f6690acee00013
       size: 2106
-    - path: src/interpretant/catalog/static_view.py
-      hash: md5
-      md5: 995b96313132fa5d155200444d32485e
-      size: 2514
     - path: src/interpretant/catalog/usages.py
       hash: md5
       md5: 330449528dd2b8f1494b6a9634a2f437
@@ -1516,8 +1507,8 @@ stages:
       size: 6476
     - path: src/interpretant/cli/build_junk_gate.py
       hash: md5
-      md5: 3f1bf8f325c0ae5d4b378cbda5d7541a
-      size: 3523
+      md5: df415997a5db564efc650c8d4ae033ad
+      size: 3593
     - path: src/interpretant/corpus/cleaning.py
       hash: md5
       md5: 1608ee959caae88b72fb7692165a8bc6
@@ -1548,12 +1539,12 @@ stages:
       size: 1895
     - path: src/interpretant/pipelines/build_junk_gate.py
       hash: md5
-      md5: 1eb3a76bca87e3e6f4b3f37a9f82676b
-      size: 24659
+      md5: afe90f30d0f7056a953c01a71a7cd691
+      size: 23431
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: 8c24dc10222553270451bab6e91afdce
-      size: 1741
+      md5: d863b446852140ae1eddb2c5eb969c0d
+      size: 2162
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -1562,26 +1553,22 @@ stages:
       hash: md5
       md5: 8f764a67762601d9b2be5e4a9669a3ba
       size: 7697
-    - path: src/interpretant/review/finite_verbs.py
+    - path: src/interpretant/review/junk_calls.py
       hash: md5
-      md5: db10364a377502039ba8cf8ca742a7fb
-      size: 757
-    - path: src/interpretant/review/junk_classifier.py
-      hash: md5
-      md5: 264954ac078855dff7ad3215a1d5b3e6
-      size: 22913
+      md5: da4e7169e53d277801f89af19d426220
+      size: 11540
     - path: src/interpretant/review/junk_gate.py
       hash: md5
       md5: dc8fd57f1ee59b3c1277462de6233597
       size: 16465
     - path: src/interpretant/review/junk_rules.py
       hash: md5
-      md5: d5987a20eac6c2c38d595f6358c0a3bc
-      size: 6107
+      md5: fec936a8335df875b388f0354baddee0
+      size: 6058
     - path: src/interpretant/review/ocr_damage.py
       hash: md5
-      md5: 8d07d084b7e6e729783810787354f67a
-      size: 5188
+      md5: ec46011346f6312062d02e263530c99b
+      size: 5239
     - path: src/interpretant/review/sampling_plans.py
       hash: md5
       md5: 6afd41827073fe100117c143b90c9d81
@@ -1596,12 +1583,14 @@ stages:
       size: 1468
     params:
       params.yaml:
-        junk_gate.classifier:
-          regularisation: 1.0
-          class_weight: balanced
-          folds: 5
+        junk_gate.decision:
+          codebook: curated/judging/junk_gate/prompt.md
+          screen_model: d3-2b-16k
+          confirm_model: pplx-decider-flash:4b
           specificity_target: 0.97
-          max_iterations: 1000
+          folds: 5
+          keep_alive: 5m
+          chunk_size: 2000
         junk_gate.ocr:
           min_letters: 3
           min_words: 5
@@ -1612,24 +1601,20 @@ stages:
     outs:
     - path: data/processed/junk_gate/cells.parquet
       hash: md5
-      md5: 9773959fa5ac592db175bbd302db5d0f
-      size: 11886
-    - path: data/processed/junk_gate/classifier.json
-      hash: md5
-      md5: ce509234491fee4313f359c124e29c0b
-      size: 18984
+      md5: 496be530e196e163b7272493b3a01e70
+      size: 11779
     - path: data/processed/junk_gate/records.parquet
       hash: md5
-      md5: cb6e93a8d99516014f259a60cb18ad35
-      size: 14556822
+      md5: d8cf03bae495385c37303ebb6fd47439
+      size: 5509945
     - path: data/processed/junk_gate/usage_scores.parquet
       hash: md5
       md5: 7142d427e84ccf5dd6af732c1407adff
       size: 17656154
     - path: metrics/junk_gate.json
       hash: md5
-      md5: 855be91084418399c6ba79b361f16079
-      size: 55843
+      md5: 13cc2da867b37626623d44e7cea2a499
+      size: 50914
   score_records:
     cmd: interpretant score-records
     deps:
