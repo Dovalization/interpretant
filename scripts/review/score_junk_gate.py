@@ -26,9 +26,10 @@ verdict is `junk`; `abstract` and `mixed` are not. Run from the repository root 
   run and the flagged cells' confirmation samples are labelled. The decade rule on L alone (at most
   52 junk usages of each decade's 500, and Fisher's exact test against the other decades at
   0.05/8), with each decade's Wilson interval and its share corrected for the judges' error
-  against the second look (`calibration.json`); the classifier's bar, from
-  `metrics/junk_gate.json`; and each flagged cell's 40 usages, failing at 9 junk usages. Writes
-  the catalog's `junk_exclusions` (the drawn usages from records the classifier calls junk, of the
+  against the second look (`calibration.json`); the call's bar (both decision models agreeing,
+  the deviation of 2026-11-28), from `metrics/junk_gate.json`; and each flagged cell's 40 usages,
+  failing at 9 junk usages. Writes the catalog's `junk_exclusions` (the drawn usages from records
+  called junk, of the
   failed cells' words in all their decades, or of every word when a decade fails) and
   `data/review/junk_gate/results.json`. It scores only from a checkout that keeps the
   pre-registration (`check_scoring`, on the sample's draw and the confirmation's), once.
@@ -492,10 +493,10 @@ def load_confusion(gate_folder: Path) -> ConfusionMatrix:
     return ConfusionMatrix(**calibration["second_look"]["confusion"])
 
 
-def read_classifier_bar(catalog: CatalogConfig) -> dict[str, Any]:
-    """The classifier's cross-fitted sensitivity, specificity and bar, from the stage's metrics."""
-    classifier = json.loads(catalog.junk_gate_metrics.path.read_text())["classifier"]
-    return {name: classifier[name] for name in ("sensitivity", "specificity", "bar", "meets_bar")}
+def read_predictor_bar(catalog: CatalogConfig) -> dict[str, Any]:
+    """The call's sensitivity, specificity and bar on L, from the stage's metrics."""
+    predictor = json.loads(catalog.junk_gate_metrics.path.read_text())["predictor"]
+    return {name: predictor[name] for name in ("sensitivity", "specificity", "bar", "meets_bar")}
 
 
 def load_flagged_cells(catalog: CatalogConfig, words: Mapping[str, Word]) -> list[tuple[str, int]]:
@@ -549,7 +550,7 @@ def score_cells(
 
 
 def load_drawn_calls(catalog: CatalogConfig) -> pl.DataFrame:
-    """Each drawn usage's work, word (a lemma) and decade, and the classifier's call on its record.
+    """Each drawn usage's work, word (a lemma) and decade, and the call on its record.
 
     Raises:
         SystemExit: if a record behind a drawn usage has no score.
@@ -583,14 +584,14 @@ def score_gate(
 ) -> tuple[dict[str, Any], pl.DataFrame]:
     """The gate's results and its exclusions table.
 
-    The exclusions are the drawn usages from records the classifier calls junk: of every word when
-    a decade fails the decade rule, otherwise of each failed cell's word in all its decades.
-    The gate passes when every decade passes, the classifier meets its bar and no cell fails.
+    The exclusions are the drawn usages from records called junk: of every word when a decade
+    fails the decade rule, otherwise of each failed cell's word in all its decades. The gate
+    passes when every decade passes, the call meets its bar and no cell fails.
     """
     words = {word.lemma: word for word in load_words(catalog)}
     labels = load_junk_labels(catalog)
     decades = score_decades(labels, load_confusion(gate_folder))
-    classifier = read_classifier_bar(catalog)
+    predictor = read_predictor_bar(catalog)
     cells = score_cells(load_flagged_cells(catalog, words), labels, confirmation)
     drawn = load_drawn_calls(catalog)
     lemmas = {word.reported_name: lemma for lemma, word in words.items()}
@@ -604,7 +605,7 @@ def score_gate(
     exclusions = build_exclusions(drawn, excluded_words)
     results = {
         "decade_rule": decades,
-        "classifier": classifier,
+        "predictor": predictor,
         "cells": {
             "fails_at": CELL_FAILING_JUNK,
             "confirmed": cells,
@@ -615,7 +616,7 @@ def score_gate(
             "usages": exclusions.height,
             "by_word_and_decade": count_exclusions(exclusions, drawn, words),
         },
-        "passes": decades["passes"] and classifier["meets_bar"] and not failed_words,
+        "passes": decades["passes"] and predictor["meets_bar"] and not failed_words,
     }
     return results, exclusions
 
@@ -691,11 +692,11 @@ def run_score(options: argparse.Namespace) -> str:
         for cell in results["cells"]["confirmed"]
         if cell["fails"]
     ]
-    bar = "meets" if results["classifier"]["meets_bar"] else "fails"
+    bar = "meets" if results["predictor"]["meets_bar"] else "fails"
     return "\n".join(
         [
             f"decade rule: {len(failing)} decades fail {failing}",
-            f"classifier: {bar} its bar",
+            f"the call: {bar} its bar",
             f"cells: {len(failed_cells)} of {len(results['cells']['confirmed'])} flagged fail "
             f"{failed_cells}",
             f"exclusions ({results['exclusions']['scope']}): {exclusions.height} usages in {path}",

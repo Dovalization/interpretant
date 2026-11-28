@@ -534,7 +534,7 @@ def write_gate(folder: Path, *, nineties_junk: int, confirmed_junk: int) -> Simp
     catalog.junk_gate_metrics.path.write_text(
         json.dumps(
             {
-                "classifier": {
+                "predictor": {
                     "sensitivity": {"share": 0.8},
                     "specificity": {"share": 0.98},
                     "bar": {"sensitivity": 0.7, "specificity": 0.97},

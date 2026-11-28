@@ -4,10 +4,10 @@
   usages, and when Fisher's exact test does not find more junk in it than in the other decades
   together (one-sided, at 0.05/8).
 - **The screen** asks, for each word and decade with enough drawn usages, whether more of them come
-  from records the classifier calls junk than the decade's share would give by chance: a one-sided
+  from records called junk than the decade's share would give by chance: a one-sided
   binomial tail at the decade's rate. A flagged cell goes to the judges' confirmation sample, and
   fails at 9 or more junk usages of its 40.
-- **The exclusions** are the drawn usages from records the classifier calls junk, of the words of
+- **The exclusions** are the drawn usages from records called junk, of the words of
   the failed cells in all their decades, or of every word when a decade fails.
 """
 
@@ -44,7 +44,7 @@ def screen_cells(drawn: pl.DataFrame, *, min_drawn_usages: int, alpha: float) ->
     """Each cell's drawn usages, those from records called junk, and whether the screen flags it.
 
     ``drawn`` has one row per drawn usage: ``word``, ``decade`` and ``predicted_junk`` (whether
-    the classifier calls its record junk). A cell is a word and a decade over all fields. q, the
+    its record is called junk). A cell is a word and a decade over all fields. q, the
     decade's rate, is the share of the decade's drawn usages (all words) from records called junk.
     A cell with at least ``min_drawn_usages`` drawn usages is gated: its tail probability is the
     chance of x or more such usages in a binomial draw of its size at rate q, and it is flagged
@@ -129,7 +129,7 @@ def compute_decade_verdicts(counts: Mapping[int, tuple[int, int]]) -> list[Decad
 
 
 def build_exclusions(drawn: pl.DataFrame, words: Collection[str]) -> pl.DataFrame:
-    """The drawn usages of ``words`` whose records the classifier calls junk, in every decade.
+    """The drawn usages of ``words`` whose records are called junk, in every decade.
 
     ``drawn`` has one row per drawn usage: ``work_id``, ``word`` and ``predicted_junk``. A row per
     excluded usage, a work and a word, sorted.

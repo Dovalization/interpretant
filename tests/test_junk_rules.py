@@ -1,4 +1,4 @@
-"""The junk gate's rules: the classifier's screen, the decade rule and the exclusions."""
+"""The junk gate's rules: the screen, the decade rule and the exclusions."""
 
 from __future__ import annotations
 
