@@ -20,8 +20,8 @@ from interpretant.catalog.config import CatalogConfig, read_catalog
 from interpretant.catalog.junk_gate import JunkLabels, save_junk_labels
 from interpretant.catalog.record_decisions import load_decisions, read_pass_manifest
 from interpretant.pipelines.judge_ollama import OllamaRequestError
+from interpretant.pipelines.params import DecisionSettings
 from interpretant.pipelines.score_records import (
-    DecisionSettings,
     ScoringIncompleteError,
     find_lowest_screen_cut_off,
     labelled_records,

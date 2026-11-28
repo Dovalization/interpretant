@@ -46,3 +46,17 @@ class CorpusSelection(ParamsSettings):
 
     fields: tuple[str, ...] = Field(min_length=1)
     decades: tuple[int, ...] = Field(min_length=1)
+
+
+class DecisionSettings(ParamsSettings):
+    """The ``junk_gate.decision`` section of ``params.yaml``: the two models and their cut-offs."""
+
+    model_config = SettingsConfigDict(yaml_config_section="junk_gate.decision")
+
+    codebook: Path
+    screen_model: str
+    confirm_model: str
+    specificity_target: float = Field(gt=0, le=1)
+    folds: int = Field(ge=2)
+    keep_alive: str
+    chunk_size: int = Field(gt=0)

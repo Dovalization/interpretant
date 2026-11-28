@@ -11,8 +11,9 @@ from interpretant.catalog.config import CATALOG_FILE, CatalogConfig
 from interpretant.catalog.record_decisions import default_root
 from interpretant.cli.jobs import run_on_command_line
 from interpretant.pipelines.judge_ollama import build_http_transport
+from interpretant.pipelines.params import DecisionSettings
 from interpretant.pipelines.progress import Progress
-from interpretant.pipelines.score_records import DecisionSettings, score_records
+from interpretant.pipelines.score_records import score_records
 
 DEFAULT_HOST = "http://localhost:11434"
 

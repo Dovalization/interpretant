@@ -12,22 +12,19 @@ import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
-import numpy as np
 import polars as pl
 import pytest
 import yaml
 
 from interpretant.catalog.config import read_catalog
 from interpretant.catalog.junk_gate import JunkLabel, JunkLabels, load_junk_cells, save_junk_labels
-from interpretant.catalog.junk_gate_tables import SURFACE_FEATURES
-from interpretant.catalog.record_vectors import load_record_vectors
 from interpretant.pipelines.build_junk_gate import (
-    ClassifierSettings,
     OcrSettings,
     ScreenSettings,
+    build_calls,
     build_junk_gate,
 )
-from interpretant.review.junk_classifier import FEATURE_NAMES, parse_classifier
+from interpretant.pipelines.params import DecisionSettings
 from interpretant.review.junk_gate import GATED_CELL_USAGES
 from tests.junk_gate_records import (
     SEALED,
@@ -39,12 +36,14 @@ from tests.junk_gate_records import (
 )
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-CLASSIFIER = ClassifierSettings(
-    regularisation=1.0,
-    class_weight="balanced",
-    folds=5,
+DECISION = DecisionSettings(
+    codebook=REPOSITORY / "curated" / "judging" / "junk_gate" / "prompt.md",
+    screen_model="screen-model",
+    confirm_model="confirm-model",
     specificity_target=0.97,
-    max_iterations=1000,
+    folds=5,
+    keep_alive="1m",
+    chunk_size=100,
 )
 SCREEN = ScreenSettings(min_drawn_usages=100, alpha=0.01)
 # The corpus is too small for its word counts to mean anything: only the dictionary knows words
@@ -120,7 +119,7 @@ def gate(tmp_path_factory: pytest.TempPathFactory) -> SimpleNamespace:
     usages = write_records(catalog, build_records())
     labels = build_labels(usages)
     save_junk_labels(catalog, labels)
-    result = build_junk_gate(catalog, CLASSIFIER, SCREEN, OCR, process_count=1)
+    result = build_junk_gate(catalog, DECISION, SCREEN, OCR, process_count=1)
     return SimpleNamespace(catalog=catalog, labels=labels, result=result)
 
 
@@ -184,7 +183,7 @@ def test_the_metrics_name_held_out_words_by_their_sealed_names_only(
     ]
 
 
-def test_the_metrics_hold_the_classifiers_bar_the_counts_and_the_ocr_check(
+def test_the_metrics_hold_the_rules_bar_the_counts_and_the_ocr_check(
     gate: SimpleNamespace,
 ) -> None:
     metrics = json.loads(gate.catalog.junk_gate_metrics.path.read_text())
@@ -198,13 +197,18 @@ def test_the_metrics_hold_the_classifiers_bar_the_counts_and_the_ocr_check(
         "enrichment_junk": 30,
         "with_disagreeing_items": 1,
     }
-    classifier = metrics["classifier"]
-    assert classifier["meets_bar"]
-    assert classifier["sensitivity"]["of"] == 30
-    assert classifier["specificity"]["of"] == 120
-    assert set(classifier["false_alarms_by_decade"]) == {"1990", "2000"}
-    assert set(classifier["false_alarms_by_field"]) == {"ai", "compsci"}
-    assert classifier["correction_by_decade"]["1990"]["items"] == 102
+    predictor = metrics["predictor"]
+    assert "classifier" not in metrics
+    assert predictor["models"] == {"screen": "screen-model", "confirm": "confirm-model"}
+    assert predictor["meets_bar"]
+    assert predictor["sensitivity"]["of"] == 30
+    assert predictor["specificity"]["of"] == 120
+    assert set(predictor["cut_offs"]) == {"screen", "confirm"}
+    assert set(predictor["cut_offs"]["screen"]["by_fold"]) <= {"0", "1", "2", "3", "4"}
+    assert predictor["confirmed_records"] == 470
+    assert set(predictor["false_alarms_by_decade"]) == {"1990", "2000"}
+    assert set(predictor["false_alarms_by_field"]) == {"ai", "compsci"}
+    assert predictor["correction_by_decade"]["1990"]["items"] == 102
     assert metrics["ocr"]["testable"]
     assert metrics["ocr"]["auc"] == 1.0
     assert metrics["ocr"]["without_score"] == 1
@@ -212,53 +216,57 @@ def test_the_metrics_hold_the_classifiers_bar_the_counts_and_the_ocr_check(
     assert metrics["usages"]["drawn"] == 620
 
 
-def test_l_records_keep_their_held_out_scores_and_folds(gate: SimpleNamespace) -> None:
+def test_l_records_keep_their_folds_and_the_calls_follow_the_truth(gate: SimpleNamespace) -> None:
     scores = pl.read_parquet(gate.catalog.junk_scores.path)
     labelled = {label.work_id for label in gate.labels.items.values() if label.set == "labelled"}
 
     with_fold = set(scores.filter(pl.col("fold").is_not_null())["work_id"])
     assert with_fold == labelled
-    assert scores.columns == ["work_id", *FEATURE_NAMES, "score", "predicted_junk", "fold"]
+    assert scores.columns == [
+        "work_id",
+        "screen_probability",
+        "confirm_probability",
+        "predicted_junk",
+        "fold",
+    ]
     junk = {work_id(number) for number in [*range(1, 61), *range(1001, 1031)]}
     called = set(scores.filter("predicted_junk")["work_id"])
     assert len(called ^ junk) <= 0.03 * scores.height
 
 
-def test_the_saved_classifier_gives_the_scores_of_the_records_outside_l(
+def test_records_outside_l_are_junk_when_both_reach_the_final_cut_offs(
     gate: SimpleNamespace,
 ) -> None:
-    classifier = parse_classifier(gate.catalog.junk_classifier.path.read_text())
-    scores = pl.read_parquet(gate.catalog.junk_scores.path).filter(pl.col("fold").is_null())
-    vectors = (
-        load_record_vectors(gate.catalog)
-        .join(scores.select("work_id").lazy(), on="work_id", how="semi")
-        .sort("work_id")
-        .collect()
+    cut_offs = json.loads(gate.catalog.junk_gate_metrics.path.read_text())["predictor"]["cut_offs"]
+    outside = pl.read_parquet(gate.catalog.junk_scores.path).filter(pl.col("fold").is_null())
+
+    expected = (outside["screen_probability"] >= cut_offs["screen"]["final"]) & (
+        outside["confirm_probability"] >= cut_offs["confirm"]["final"]
     )
 
-    recomputed = classifier.scorer.compute_scores(
-        vectors["vector"].to_numpy(), scores.select(FEATURE_NAMES).to_numpy()
+    assert outside.height == 470 - 150
+    assert outside["predicted_junk"].equals(expected)
+
+
+def test_a_record_the_screen_could_call_junk_without_a_confirming_score_is_refused() -> None:
+    records = pl.DataFrame({"work_id": [work_id(number) for number in range(1, 41)]})
+    labelled = records.with_row_index("row").with_columns(
+        is_junk=pl.col("row") < 4, in_labelled_sample=pl.col("row") < 30
     )
+    screen = records.with_columns(probability=pl.Series([0.9] * 4 + [0.1] * 35 + [0.95]))
+    confirm = screen.head(39)
 
-    np.testing.assert_array_equal(recomputed, scores["score"].to_numpy())
-    np.testing.assert_array_equal(recomputed >= classifier.cut_off, scores["predicted_junk"])
-
-
-def test_the_catalogs_feature_columns_are_the_classifiers_features() -> None:
-    assert SURFACE_FEATURES == FEATURE_NAMES
+    with pytest.raises(ValueError, match="1 records the screening model could call junk"):
+        build_calls(
+            records, labelled, [f"source-{n % 6}" for n in range(40)], screen, confirm, DECISION
+        )
 
 
 def test_the_gates_settings_in_params_yaml_are_the_preregistered_ones() -> None:
     sections = yaml.safe_load((REPOSITORY / "params.yaml").read_text())["junk_gate"]
 
-    assert sections["classifier"] == {
-        "regularisation": 1.0,
-        "class_weight": "balanced",
-        "folds": 5,
-        "specificity_target": 0.97,
-        "max_iterations": 1000,
-    }
+    assert "classifier" not in sections
+    assert "encoder" not in sections
     assert sections["screen"] == {"min_drawn_usages": GATED_CELL_USAGES, "alpha": 0.01}
     assert sections["ocr"] == {"min_letters": 3, "min_words": 5, "min_known_works": 20}
-    assert ClassifierSettings() == CLASSIFIER
     assert ScreenSettings() == SCREEN

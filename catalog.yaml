@@ -210,12 +210,6 @@ junk_labels:
   path: data/review/junk_gate/labels.json
   format: json
 
-# One vector per record behind a drawn usage, from the frozen text encoder, one part per field and
-# decade.
-record_vectors:
-  path: data/interim/record_vectors
-  format: parquet
-
 # The junk gate's decision models' scores (the deviation of 2026-11-28): for each pass, screen
 # and confirm, numbered parts of each record's probability that it is not its own prose, and a
 # manifest of the model, codebook, question and rendering. Kept between runs, so a run resumes.
@@ -245,11 +239,6 @@ junk_cells:
 junk_exclusions:
   path: data/processed/junk_gate/exclusions.parquet
   format: parquet
-
-# The trained classifier: its weights, the features' scaling and its cut-off.
-junk_classifier:
-  path: data/processed/junk_gate/classifier.json
-  format: json
 
 # The gate's counts for the datasheet and the run log, with held-out words under their sealed names.
 junk_gate_metrics:

@@ -1,15 +1,14 @@
 """The junk gate's outputs (`docs/junk_gate.md`, "Storage"): its stage's and its scorer's tables.
 
-- **The records' scores** (``junk_scores``): one row per record behind a drawn usage, with its 13
-  surface features, the classifier's score and call, and the fold that held it out (L's records
-  only; every other record is scored by the final model).
+- **The records' calls** (``junk_scores``): one row per record behind a drawn usage, with the two
+  decision models' probabilities that it is not its own prose (the confirming model's null where
+  it did not score the record), the call, and the fold that held it out (L's records only; every
+  other record is called by the cut-offs set on all of L).
 - **The usages' OCR scores** (``usage_ocr_scores``): one row per drawn usage, with the share of
   its sentence's words that are unknown (null under the minimum) and how many words were read.
 - **The cells** (``junk_cells``): one row per word (its lemma) and decade, with the screen's
   counts, rate, tail probability and flag; the draws read three of its columns
   (``catalog.junk_gate.load_junk_cells``).
-- **The classifier** (``junk_classifier``): the final model as JSON (``review.junk_classifier``
-  writes and parses it).
 - **The metrics** (``junk_gate_metrics``): the gate's figures, tracked by git, so a word appears by
   its reported name only.
 - **The exclusions** (``junk_exclusions``): the drawn usages the measures leave out, a work and a
@@ -29,28 +28,11 @@ import polars as pl
 
 from interpretant.catalog.config import CatalogConfig
 
-# The classifier's surface features (``review.junk_classifier.FEATURE_NAMES``; a test keeps the two
-# in step): the catalog imports no other package, so they are spelt out here
-SURFACE_FEATURES = (
-    "log_characters",
-    "log_words",
-    "log_sentences",
-    "capitalised_word_share",
-    "capitals_word_share",
-    "digit_share",
-    "punctuation_share",
-    "list_separators_per_100_words",
-    "has_finite_verb",
-    "unknown_word_share",
-    "removed_share",
-    "ends_with_stop",
-    "words_per_sentence",
-)
 JUNK_SCORES_COLUMNS = pl.Schema(
     {
         "work_id": pl.String(),
-        **dict.fromkeys(SURFACE_FEATURES, pl.Float64()),
-        "score": pl.Float64(),
+        "screen_probability": pl.Float64(),
+        "confirm_probability": pl.Float64(),
         "predicted_junk": pl.Boolean(),
         "fold": pl.Int64(),
     }
@@ -128,11 +110,6 @@ def save_junk_exclusions(catalog: CatalogConfig, exclusions: pl.DataFrame) -> Pa
         ValueError: if the columns are not a work id and a word (``JUNK_EXCLUSIONS_COLUMNS``).
     """
     return _save_table(catalog.junk_exclusions.path, exclusions, JUNK_EXCLUSIONS_COLUMNS)
-
-
-def save_junk_classifier(catalog: CatalogConfig, text: str) -> Path:
-    """Write the classifier's JSON, replacing the file."""
-    return _save_text(catalog.junk_classifier.path, text)
 
 
 def save_junk_gate_metrics(catalog: CatalogConfig, metrics: Mapping[str, Any]) -> Path:

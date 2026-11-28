@@ -119,24 +119,6 @@ build_usages:
 
 # The junk gate (phase step 7; docs/junk_gate.md).
 junk_gate:
-  # The frozen text encoder behind the classifier's record vectors (embed-records). The model, its
-  # revision and the tokens it reads are pre-registered; the batch size only trades the GPU's
-  # memory for speed.
-  encoder:
-    model: BAAI/bge-base-en-v1.5
-    revision: a5beb1e3e68b9ab74eb54cfd186867f64f240e1a
-    max_tokens: 512
-    batch_size: 64
-  # The classifier (build-junk-gate), as pre-registered: logistic regression at C = 1 with balanced
-  # class weights and scikit-learn's default solver, cross-fitted in 5 folds by source, each
-  # model's cut-off the lowest score that 97% of its inner held-out abstracts score below. The
-  # iteration budget only bounds the solver: a fit that has not converged in it stops the run.
-  classifier:
-    regularisation: 1.0
-    class_weight: balanced
-    folds: 5
-    specificity_target: 0.97
-    max_iterations: 1000
   # The decision models behind the gate's call (score-records, build-junk-gate; the deviation of
   # 2026-11-28), each asked the codebook's own-prose question alone, each cut-off clearing 97% of
   # L's abstracts in 5 folds by source. d3-2b-16k is d3:2b with a context and batch of 16,384

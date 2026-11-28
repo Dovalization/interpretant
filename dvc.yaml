@@ -263,35 +263,6 @@ stages:
     outs:
       - ${usages.path}
 
-  # The junk gate's record vectors (docs/junk_gate.md, the classifier): every record behind a
-  # drawn usage, encoded once by the frozen text encoder, on the GPU.
-  embed_records:
-    cmd: interpretant embed-records
-    deps:
-      - src/interpretant/catalog/abstracts.py
-      - src/interpretant/catalog/config.py
-      - src/interpretant/catalog/curated.py
-      - src/interpretant/catalog/parts.py
-      - src/interpretant/catalog/raw.py
-      - src/interpretant/catalog/record_vectors.py
-      - src/interpretant/catalog/schemas.py
-      - src/interpretant/catalog/usages.py
-      - src/interpretant/cli/embed_records.py
-      - src/interpretant/corpus/language.py
-      - src/interpretant/corpus/removals.py
-      - src/interpretant/corpus/repair.py
-      - src/interpretant/corpus/works.py
-      - src/interpretant/pipelines/embed_records.py
-      - src/interpretant/pipelines/params.py
-      - src/interpretant/pipelines/progress.py
-      - ${usages.path}
-      - ${abstracts.path}
-    params:
-      # Only the encoder's keys: the gate's other settings do not change the vectors
-      - junk_gate.encoder
-    outs:
-      - ${record_vectors.path}
-
   # The junk gate's decision models (docs/junk_gate.md, the deviation of 2026-11-28), on the
   # runner's Ollama: the screening model scores every record behind a drawn usage, the confirming
   # model L's and E's records and those the screening model could call junk. The scores persist
@@ -339,9 +310,10 @@ stages:
       - ${record_decisions.path}:
           persist: true
 
-  # The junk gate's classifier and screen (docs/junk_gate.md): every record behind a drawn usage
-  # scored, every drawn usage's OCR score, and the cells the screen flags for the judges. The
-  # labels are git-tracked; the words file and the held-out file give the reported names.
+  # The junk gate's call and screen (docs/junk_gate.md): every record behind a drawn usage called
+  # junk or not by the two decision models' agreement, every drawn usage's OCR score, and the
+  # cells the screen flags for the judges. The labels are git-tracked; the words file and the
+  # held-out file give the reported names.
   build_junk_gate:
     cmd: interpretant build-junk-gate
     deps:
@@ -351,12 +323,11 @@ stages:
       - src/interpretant/catalog/junk_gate.py
       - src/interpretant/catalog/junk_gate_tables.py
       - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/record_decisions.py
       - src/interpretant/catalog/raw.py
-      - src/interpretant/catalog/record_vectors.py
       - src/interpretant/catalog/schemas.py
       - src/interpretant/catalog/sentence_view.py
       - src/interpretant/catalog/staging.py
-      - src/interpretant/catalog/static_view.py
       - src/interpretant/catalog/usages.py
       - src/interpretant/catalog/words.py
       - src/interpretant/cli/build_junk_gate.py
@@ -372,9 +343,7 @@ stages:
       - src/interpretant/pipelines/progress.py
       - src/interpretant/pipelines/workers.py
       - src/interpretant/review/junk_calls.py
-      - src/interpretant/review/junk_classifier.py
       - src/interpretant/review/junk_gate.py
-      - src/interpretant/review/finite_verbs.py
       - src/interpretant/review/junk_rules.py
       - src/interpretant/review/ocr_damage.py
       - src/interpretant/review/sampling_plans.py
@@ -382,21 +351,19 @@ stages:
       - src/interpretant/usages/identifiers.py
       - ${usages.path}
       - ${abstracts.path}
-      - ${static_view.path}
-      - ${record_vectors.path}
+      - ${record_decisions.path}
       - ${junk_labels.path}
       - ${openalex_works.path}
       - ${words.path}
       - ${held_out_words.path}
     params:
-      - junk_gate.classifier
+      - junk_gate.decision
       - junk_gate.screen
       - junk_gate.ocr
     outs:
       - ${junk_scores.path}
       - ${usage_ocr_scores.path}
       - ${junk_cells.path}
-      - ${junk_classifier.path}
     metrics:
       # Kept in git, with words by their reported names only
       - ${junk_gate_metrics.path}:

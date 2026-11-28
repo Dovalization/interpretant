@@ -19,7 +19,6 @@ from interpretant.catalog.junk_gate import JunkLabel, JunkLabels, Run3Verdict, s
 from interpretant.catalog.junk_gate_tables import (
     JUNK_CELLS_TABLE_COLUMNS,
     JUNK_SCORES_COLUMNS,
-    SURFACE_FEATURES,
     save_junk_cells,
     save_junk_scores,
 )
@@ -505,8 +504,8 @@ def write_gate(folder: Path, *, nineties_junk: int, confirmed_junk: int) -> Simp
         pl.DataFrame(
             {
                 "work_id": sorted(work_id(record.number) for record in GATE_RECORDS),
-                **{name: [0.0] * len(GATE_RECORDS) for name in SURFACE_FEATURES},
-                "score": [0.5] * len(GATE_RECORDS),
+                "screen_probability": [0.5] * len(GATE_RECORDS),
+                "confirm_probability": [0.5] * len(GATE_RECORDS),
                 "predicted_junk": [
                     record.is_junk
                     for record in sorted(GATE_RECORDS, key=lambda record: work_id(record.number))

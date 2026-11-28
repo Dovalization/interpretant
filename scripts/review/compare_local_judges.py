@@ -15,8 +15,9 @@ model, its precision and its machine). Run from the repository root:
   L and E is under 12 hours. Writes `data/review/junk_gate/local_trial_stage1.json`.
 - `stage2 SAMPLE_FOLDER SETUP...`: each named setup's answers on L against the Claude judges'
   labels (sensitivity, specificity and agreement), on the author's fresh 30, and for a decision
-  model the area under the ROC curve of its junk probability beside the classifier's score's.
-  Writes `data/review/junk_gate/local_trial_stage2.json`.
+  model the area under the ROC curve of its junk probability. (The comparison with the classifier
+  went with the classifier, in the deviation of 2026-11-28.) Writes
+  `data/review/junk_gate/local_trial_stage2.json`.
 
 A combination's time: parts on different machines run together, parts on one machine in turn, and
 a part that waits for others' answers (a panel's third setup, a cascade's chat model) starts after
@@ -40,7 +41,6 @@ from sklearn.metrics import roc_auc_score
 
 from interpretant.catalog.config import read_catalog
 from interpretant.catalog.junk_gate import Run3Verdict, load_junk_labels, load_run3_verdicts
-from interpretant.catalog.junk_gate_tables import load_junk_scores
 from interpretant.review.sampling_plans import compute_wilson_interval
 from interpretant.review.verdicts import Answer, load_parts
 
@@ -263,9 +263,8 @@ def run_stage2(
     names: Sequence[str],
     labels: Mapping[str, Mapping[str, Any]],
     fresh_author: Mapping[str, str],
-    classifier_scores: Mapping[str, float],
 ) -> dict[str, Any]:
-    """Each named setup against the Claude judges on L, the author's fresh 30 and the classifier."""
+    """Each named setup against the Claude judges on L and the author's fresh 30."""
     setups = {setup.name: setup for setup in load_setups(sample)}
     unknown = sorted(set(names) - set(setups))
     if unknown:
@@ -285,7 +284,7 @@ def run_stage2(
             "fresh": _fresh_agreement(setup.answers, fresh_author),
         }
         if setup.kind == "decision":
-            report[name]["auc"] = _areas(setup, shared, claude, labelled, classifier_scores)
+            report[name]["auc"] = _area(setup, shared, claude)
     return report
 
 
@@ -321,29 +320,13 @@ def _fresh_agreement(answers: Mapping[str, Answer], author: Mapping[str, str]) -
     return {"items": len(judged), "agree": agree}
 
 
-def _areas(
-    setup: Setup,
-    shared: Sequence[str],
-    claude: Mapping[str, bool],
-    labelled: Mapping[str, Mapping[str, Any]],
-    classifier_scores: Mapping[str, float],
-) -> dict[str, float | None]:
+def _area(setup: Setup, shared: Sequence[str], claude: Mapping[str, bool]) -> float | None:
+    """The area under the ROC curve of the setup's junk probability against Claude's labels."""
     truth = [claude[item] for item in shared]
     if len(set(truth)) < 2:
-        return {"decision_model": None, "classifier": None}
+        return None
     probabilities = [junk_probability(setup.answers[item]) for item in shared]
-    scored = [item for item in shared if labelled[item]["work_id"] in classifier_scores]
-    classifier = (
-        float(
-            roc_auc_score(
-                [claude[item] for item in scored],
-                [classifier_scores[labelled[item]["work_id"]] for item in scored],
-            )
-        )
-        if len({claude[item] for item in scored}) == 2
-        else None
-    )
-    return {"decision_model": float(roc_auc_score(truth, probabilities)), "classifier": classifier}
+    return float(roc_auc_score(truth, probabilities))
 
 
 def _read_answers(path: Path) -> dict[str, str]:
@@ -391,7 +374,6 @@ def main() -> None:
                     for item, label in load_junk_labels(catalog).items.items()
                 },
                 _read_answers(GATE_FOLDER / "fresh_author.json"),
-                dict(load_junk_scores(catalog).select("work_id", "score").iter_rows()),
             ),
         ),
     }

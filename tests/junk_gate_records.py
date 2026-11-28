@@ -2,8 +2,9 @@
 
 Each record is an abstract of three sentences, prose or junk, whose middle sentence holds the
 drawn usages: *attention* (a development word) and, for some records, *network* (a held-out word
-under a sealed name). A junk record's middle sentence is a run-on list with OCR damage, it has no
-finite verb, and its vector leans along one dimension where a prose record's leans along another.
+under a sealed name). A junk record's middle sentence is a run-on list with OCR damage. Both
+decision models score every record: a junk record high and a prose record low, with a little
+noise of its own.
 """
 
 from __future__ import annotations
@@ -18,11 +19,9 @@ import polars as pl
 from interpretant.catalog.abstracts import save_abstracts
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.junk_gate import JunkLabel
-from interpretant.catalog.record_vectors import RECORD_VECTORS_COLUMNS, VECTOR_SIZE
-from interpretant.catalog.record_vectors import save_record_vectors as save_vectors
+from interpretant.catalog.record_decisions import PASSES, save_decision_part
 from interpretant.catalog.schemas import OPENALEX_WORKS_COLUMNS
 from interpretant.catalog.staging import save_staging_table
-from interpretant.catalog.static_view import STATIC_VIEW_SCHEMA, save_static_view
 from interpretant.catalog.usages import USAGES_COLUMNS, save_usages
 from interpretant.usages.identifiers import build_content_key, build_draw_key
 from tests.abstracts_tables import abstract_row, abstracts_table
@@ -119,34 +118,17 @@ def build_usage(abstract: dict[str, Any], word: str) -> dict[str, Any]:
     }
 
 
-def build_static_entry(abstract: dict[str, Any], *, has_finite_verb: bool) -> dict[str, Any]:
-    """The abstract's space-separated tokens, with a finite verb at *improves* when it has one."""
-    text = abstract["text"]
-    tokens, starts, position = [], [], 0
-    for token in text.split(" "):
-        tokens.append(token.lower())
-        starts.append(text.index(token, position))
-        position = starts[-1] + len(token)
-    return {
-        "work_id": abstract["work_id"],
-        "tokens": tokens,
-        "starts": starts,
-        "finite_verbs": [has_finite_verb and token == "improves" for token in tokens],
-    }
-
-
-def build_vector(record: SyntheticRecord) -> np.ndarray:
-    """A unit vector leaning along dimension 0 for junk and dimension 1 for prose."""
-    generator = np.random.default_rng(record.number)
-    vector = generator.standard_normal(VECTOR_SIZE) * 0.05
-    vector[0 if record.is_junk else 1] += 1.0
-    return (vector / np.linalg.norm(vector)).astype(np.float32)
+def build_probability(record: SyntheticRecord, pass_name: str) -> float:
+    """A decision model's probability that the record is not its own prose: 0.8 to 0.95 for junk,
+    0.05 to 0.2 for prose, drawn from the record's number and the pass."""
+    generator = np.random.default_rng([record.number, PASSES.index(pass_name)])
+    return float((0.8 if record.is_junk else 0.05) + 0.15 * generator.random())
 
 
 def write_records(
     catalog: CatalogConfig, records: Sequence[SyntheticRecord]
 ) -> dict[tuple[int, str], dict[str, Any]]:
-    """Write the records' parts (abstracts, static view, usages, vectors) and their sources.
+    """Write the records' parts (abstracts and usages), both models' scores and their sources.
 
     A record's source is an ISSN-L for most, a source name for every seventh and nothing for
     every eleventh. Returns each drawn usage by work number and word.
@@ -156,26 +138,24 @@ def write_records(
     for decade in decades:
         part = f"ai_{decade}"
         in_part = [record for record in records if record.year - record.year % 10 == decade]
-        abstracts, entries, usages = [], [], []
+        abstracts, usages = [], []
         for record in in_part:
             abstract = build_abstract(record)
             abstracts.append(abstract)
-            entries.append(build_static_entry(abstract, has_finite_verb=not record.is_junk))
             for word in ("attention", "network") if record.has_network else ("attention",):
                 usage = build_usage(abstract, word)
                 usages.append(usage)
                 usages_by_record[record.number, word] = usage
         save_abstracts(catalog, abstracts_table(abstracts), part)
-        save_static_view(catalog, pl.DataFrame(entries, schema=STATIC_VIEW_SCHEMA), part)
         save_usages(catalog, pl.DataFrame(usages, schema=USAGES_COLUMNS), part)
-        vectors = pl.DataFrame(
+    for pass_name in PASSES:
+        scores = pl.DataFrame(
             {
-                "work_id": [work_id(record.number) for record in in_part],
-                "vector": np.stack([build_vector(record) for record in in_part]),
-            },
-            schema=RECORD_VECTORS_COLUMNS,
+                "work_id": [work_id(record.number) for record in records],
+                "probability": [build_probability(record, pass_name) for record in records],
+            }
         )
-        save_vectors(catalog, vectors, part)
+        save_decision_part(catalog.record_decisions.path, pass_name, scores)
     save_staging_table(catalog, "openalex", build_sources(records))
     return usages_by_record
 

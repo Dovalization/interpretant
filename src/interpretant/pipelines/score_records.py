@@ -29,8 +29,6 @@ from pathlib import Path
 from typing import Any
 
 import polars as pl
-from pydantic import Field
-from pydantic_settings import SettingsConfigDict
 
 from interpretant.catalog.abstracts import abstracts_parts, load_abstracts_part
 from interpretant.catalog.config import CatalogConfig
@@ -53,7 +51,7 @@ from interpretant.pipelines.judge_ollama import (
     generate_item_answer,
     unload_model,
 )
-from interpretant.pipelines.params import ParamsSettings
+from interpretant.pipelines.params import DecisionSettings
 from interpretant.pipelines.progress import SILENT, Progress
 from interpretant.review.junk_calls import (
     build_folds,
@@ -65,20 +63,6 @@ from interpretant.review.junk_gate import parse_removals, render_record
 
 # What a record's text is: kept, cut to its head and tail when long, no sentence marked
 RENDERING = "review.junk_gate.render_record, no sentence marked"
-
-
-class DecisionSettings(ParamsSettings):
-    """The ``junk_gate.decision`` section of ``params.yaml``: the two models and their cut-offs."""
-
-    model_config = SettingsConfigDict(yaml_config_section="junk_gate.decision")
-
-    codebook: Path
-    screen_model: str
-    confirm_model: str
-    specificity_target: float = Field(gt=0, le=1)
-    folds: int = Field(ge=2)
-    keep_alive: str
-    chunk_size: int = Field(gt=0)
 
 
 class ScoringIncompleteError(RuntimeError):

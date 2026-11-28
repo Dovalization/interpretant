@@ -88,11 +88,6 @@ deployments:
     <<: *runner
 
   - name: runner
-    description: "Encode every record behind a drawn usage with the frozen text encoder, on the GPU, on the runner, from the submitted commit"
-    entrypoint: src/interpretant/orchestration/flows.py:embed_records
-    <<: *runner
-
-  - name: runner
     description: "Score every record behind a drawn usage with the junk gate's two decision models on the runner's Ollama, on the runner, from the submitted commit"
     entrypoint: src/interpretant/orchestration/flows.py:score_records
     <<: *runner

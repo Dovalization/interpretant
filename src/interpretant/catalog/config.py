@@ -63,13 +63,11 @@ class CatalogConfig(BaseModel):
     sentence_languages: DatasetEntry
     run3_records: DatasetEntry
     junk_labels: DatasetEntry
-    record_vectors: DatasetEntry
     record_decisions: DatasetEntry
     junk_scores: DatasetEntry
     usage_ocr_scores: DatasetEntry
     junk_cells: DatasetEntry
     junk_exclusions: DatasetEntry
-    junk_classifier: DatasetEntry
     junk_gate_metrics: DatasetEntry
 
 

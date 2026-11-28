@@ -1,25 +1,25 @@
-"""The junk gate's stage (`docs/junk_gate.md`): the records' scores, the OCR scores and the screen.
+"""The junk gate's stage (`docs/junk_gate.md`): the records' calls, the OCR scores and the screen.
 
 Worker processes read the corpus part by part twice. First they count, for each lower-case word,
-the kept works whose kept text holds it: a word in enough of them is known. Then they describe each
-record behind a drawn usage (its 13 surface features, the finite verb read from the static view as
-round S1 reads it) and each drawn usage (its sentence's unknown words, the target left out). The
-classifier learns from the judges' labels on L and E (the catalog's ``junk_labels``), from each
-record's vector (``record_vectors``) and its source (the OpenAlex staging table's ISSN-L or source
-name): it is cross-fitted on L by source, and the final model, trained on L and E, scores every
-record outside L. The screen flags the cells with more drawn usages from records called junk than
-their decade's rate gives by chance. The metrics name words by their reported names only.
+the kept works whose kept text holds it: a word in enough of them is known. Then they list each
+record behind a drawn usage (its decade and fields) and describe each drawn usage (its sentence's
+unknown words, the target left out). Each record's call is the two decision models' agreement
+(the deviation of 2026-11-28): their probabilities come from ``score_records``
+(``record_decisions``), and each model's cut-offs are set on L's records, in folds by source (the
+OpenAlex staging table's ISSN-L or source name), against the judges' labels (``junk_labels``). L's
+records are called by their own fold's cut-offs, every other record by the cut-offs set on all of
+L. The screen flags the cells with more drawn usages from records called junk than their decade's
+rate gives by chance. The metrics name words by their reported names only.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any
 
 import numpy as np
 import polars as pl
-from numpy.typing import NDArray
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -28,44 +28,33 @@ from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.junk_gate import JunkLabels, load_junk_labels
 from interpretant.catalog.junk_gate_tables import (
     save_junk_cells,
-    save_junk_classifier,
     save_junk_gate_metrics,
     save_junk_scores,
     save_usage_ocr_scores,
 )
-from interpretant.catalog.record_vectors import load_record_vectors
+from interpretant.catalog.record_decisions import load_decisions
 from interpretant.catalog.staging import load_staging_table
-from interpretant.catalog.static_view import load_static_view
 from interpretant.catalog.usages import load_usages_part
 from interpretant.catalog.words import Word, load_words
 from interpretant.corpus.removals import kept_text
-from interpretant.pipelines.params import ParamsSettings
+from interpretant.pipelines.params import DecisionSettings, ParamsSettings
 from interpretant.pipelines.progress import SILENT, Progress
 from interpretant.pipelines.workers import map_parts, worker_pool
-from interpretant.review.finite_verbs import has_finite_verb_outside
 from interpretant.review.junk_calls import (
     SENSITIVITY_BAR,
     SPECIFICITY_BAR,
     CallQuality,
+    CutOffs,
     Rate,
+    build_folds,
     build_record_labels,
     build_sources,
+    call_by_agreement,
     compute_corrections,
     compute_false_alarms,
     compute_quality,
     compute_rate,
-)
-from interpretant.review.junk_classifier import (
-    FEATURE_NAMES,
-    ClassifierSpec,
-    CrossFitResult,
-    JunkClassifier,
-    TrainingSet,
-    compute_removed_share,
-    compute_surface_features,
-    cross_fit,
-    format_classifier,
-    train_final_classifier,
+    set_cut_offs,
 )
 from interpretant.review.junk_gate import parse_removals
 from interpretant.review.junk_rules import screen_cells
@@ -92,13 +81,10 @@ _USAGE_COLUMNS = [
 # The OCR scores' table's columns, from the described usages
 _USAGE_OCR_COLUMNS = ["work_id", "word", "content_key", "ocr_unknown_share", "ocr_words"]
 _RECORDS_SCHEMA = pl.Schema(
-    {
-        "work_id": pl.String(),
-        "decade": pl.Int64(),
-        "fields": pl.List(pl.String()),
-        **dict.fromkeys(FEATURE_NAMES, pl.Float64()),
-    }
+    {"work_id": pl.String(), "decade": pl.Int64(), "fields": pl.List(pl.String())}
 )
+# The agreement rule's name in the metrics
+_RULE = "junk when both decision models call it junk"
 _USAGES_SCHEMA = pl.Schema(
     {
         "work_id": pl.String(),
@@ -109,18 +95,6 @@ _USAGES_SCHEMA = pl.Schema(
         "ocr_words": pl.Int64(),
     }
 )
-
-
-class ClassifierSettings(ParamsSettings):
-    """The ``junk_gate.classifier`` section of ``params.yaml``: training and the cut-off."""
-
-    model_config = SettingsConfigDict(yaml_config_section="junk_gate.classifier")
-
-    regularisation: float = Field(gt=0)
-    class_weight: Literal["balanced"]
-    folds: int = Field(ge=2)
-    specificity_target: float = Field(gt=0, le=1)
-    max_iterations: int = Field(gt=0)
 
 
 class ScreenSettings(ParamsSettings):
@@ -168,8 +142,17 @@ class PartDescription:
 
 
 @dataclass(frozen=True)
+class Calls:
+    """Every record's call by the agreement rule, its fold, and each model's cut-offs."""
+
+    scores: pl.DataFrame
+    screen_cut_offs: CutOffs
+    confirm_cut_offs: CutOffs
+
+
+@dataclass(frozen=True)
 class JunkGateResult:
-    """What the stage wrote: its records and usages, the classifier's quality and the screen."""
+    """What the stage wrote: its records and usages, the call's quality and the screen."""
 
     record_count: int
     usage_count: int
@@ -181,20 +164,20 @@ class JunkGateResult:
 
 def build_junk_gate(
     catalog: CatalogConfig,
-    classifier: ClassifierSettings,
+    decision: DecisionSettings,
     screen: ScreenSettings,
     ocr: OcrSettings,
     *,
     process_count: int,
     progress: Progress = SILENT,
 ) -> JunkGateResult:
-    """Score every record behind a drawn usage and every drawn usage, screen the cells, write all.
+    """Call every record behind a drawn usage, score every drawn usage, screen the cells, write all.
 
     Raises:
         FileNotFoundError: if the abstracts table has no part, or an input is missing.
-        ValueError: if a record behind a drawn usage lacks its text, static view or vector, or a
-            labelled usage is not a drawn usage of the table.
-        sklearn.exceptions.ConvergenceWarning: as an error, if a fit does not converge.
+        ValueError: if a record behind a drawn usage lacks its text or its screening score, one
+            of L's records or a record the screening model could call junk lacks its confirming
+            score, or a labelled usage is not a drawn usage of the table.
     """
     parts = abstracts_parts(catalog)
     if not parts:
@@ -204,43 +187,33 @@ def build_junk_gate(
     records, usages = describe_corpus(
         catalog, parts, ocr, process_count=process_count, progress=progress
     )
-    vectors = load_vectors(catalog, records)
-    features = records.select(list(FEATURE_NAMES)).to_numpy().astype(np.float64)
     record_labels = build_record_labels(labels)
     labelled = find_labelled_rows(records, record_labels.table)
-    training = build_training_set(
-        vectors, features, labelled, build_sources(load_sources(catalog, records))
+    progress.stage("calling the records and screening the cells")
+    root = catalog.record_decisions.path
+    calls = build_calls(
+        records,
+        labelled,
+        build_sources(load_sources(catalog, records)),
+        load_decisions(root, "screen"),
+        load_decisions(root, "confirm"),
+        decision,
     )
-    spec = ClassifierSpec(
-        regularisation=classifier.regularisation,
-        class_weight=classifier.class_weight,
-        folds=classifier.folds,
-        specificity_target=classifier.specificity_target,
-        max_iterations=classifier.max_iterations,
-    )
-    progress.stage("training the classifier", total=spec.folds + 1)
-    cross_fitted = cross_fit(training, spec, report=progress.advance)
-    final = train_final_classifier(training, spec)
-    progress.advance()
-    progress.stage("scoring the records and screening the cells")
-    scores = build_scores(records, vectors, features, final, labelled, cross_fitted)
+    scores = calls.scores
     cells = screen_cells(
         usages.join(scores.select("work_id", "predicted_junk"), on="work_id"),
         min_drawn_usages=screen.min_drawn_usages,
         alpha=screen.alpha,
     )
-    is_held_out = training.in_labelled_sample
-    quality = compute_quality(
-        training.is_junk[is_held_out], cross_fitted.predicted_junk[is_held_out]
+    held_out = labelled.filter("in_labelled_sample").join(
+        scores.select("work_id", "predicted_junk"), on="work_id"
     )
-    held_out = labelled.filter("in_labelled_sample").with_columns(
-        pl.Series("predicted_junk", cross_fitted.predicted_junk[is_held_out])
-    )
+    quality = compute_quality(held_out["is_junk"].to_numpy(), held_out["predicted_junk"].to_numpy())
     items = build_labelled_items(labels, words, usages, scores)
     metrics = {
         "records": _count_records(scores, record_labels.disagreeing_count, labelled),
         "usages": _count_usages(usages, cells),
-        "classifier": _report_classifier(quality, cross_fitted, final, records, held_out, items),
+        "predictor": _report_predictor(quality, calls, decision, records, held_out, items),
         "ocr": _report_ocr(items),
         "cells": _report_cells(cells, words),
     }
@@ -248,12 +221,11 @@ def build_junk_gate(
     save_junk_scores(catalog, scores)
     save_usage_ocr_scores(catalog, usages.select(_USAGE_OCR_COLUMNS))
     save_junk_cells(catalog, cells)
-    save_junk_classifier(catalog, format_classifier(final))
     save_junk_gate_metrics(catalog, metrics)
     return JunkGateResult(
         record_count=records.height,
         usage_count=usages.height,
-        labelled_count=int(is_held_out.sum()),
+        labelled_count=held_out.height,
         quality=quality,
         gated_count=int(cells["gated"].sum()),
         flagged_count=int(cells["flagged"].sum()),
@@ -270,7 +242,7 @@ def describe_corpus(
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Every record behind a drawn usage, described, and every drawn usage's OCR score.
 
-    The records come one per work, sorted by work id: its decade, fields and surface features. The
+    The records come one per work, sorted by work id: its decade and fields. The
     usages come sorted by work, word and content key, with their decade, unknown words, words read
     (``ocr_words``) and the share unknown (``ocr_unknown_share``, null under ``min_words``).
     """
@@ -327,39 +299,27 @@ def count_words_in_part(part: str, job: WordCountJob) -> pl.DataFrame:
 def describe_part(part: str, job: DescribeJob) -> PartDescription:
     """One part's records behind drawn usages and its drawn usages.
 
-    A record's features are read from its kept text, with its finite verb from the static view's
-    tokens outside removed ranges and its unknown words against the corpus's known words. A
-    usage's words are its sentence's, the removed ranges and the target left out.
+    A record is its decade and fields. A usage's words are its sentence's, the removed ranges and
+    the target left out, read against the corpus's known words.
 
     Raises:
-        ValueError: if a record behind a drawn usage lacks its text or its static view.
+        ValueError: if a record behind a drawn usage lacks its text.
     """
     usages = load_usages_part(job.catalog, part, _USAGE_COLUMNS).filter("drawn")
     behind = usages.select("work_id").unique()
     abstracts = load_abstracts_part(
         job.catalog, part, ["work_id", "decade", "fields", "text", "removals"]
     ).join(behind, on="work_id", how="semi")
-    view = load_static_view(job.catalog, part, ["work_id", "starts", "finite_verbs"])
-    joined = abstracts.join(view, on="work_id", how="inner")
-    if joined.height != behind.height:
+    if abstracts.height != behind.height:
         raise ValueError(
-            f"{behind.height - joined.height} records behind drawn usages of part {part} lack "
-            "their text or static view"
+            f"{behind.height - abstracts.height} records behind drawn usages of part {part} lack "
+            "their text"
         )
     records, texts, removed, decades = [], {}, {}, {}
-    for work_id, decade, fields, text, removals, starts, finite_verbs in joined.iter_rows():
-        spans = [(removal["start"], removal["end"]) for removal in removals]
-        kept = kept_text(text, parse_removals(removals))
-        kept_words = find_lower_case_words(kept, min_letters=job.min_letters)
-        unknown = count_unknown_words(kept_words, job.corpus_words)
-        features = compute_surface_features(
-            kept,
-            has_finite_verb=has_finite_verb_outside(starts, finite_verbs, spans),
-            removed_share=compute_removed_share(len(text), spans),
-            unknown_word_share=unknown / len(kept_words) if kept_words else 0.0,
-        )
-        records.append((work_id, decade, fields, *features))
-        texts[work_id], removed[work_id], decades[work_id] = text, spans, decade
+    for work_id, decade, fields, text, removals in abstracts.iter_rows():
+        records.append((work_id, decade, fields))
+        texts[work_id], decades[work_id] = text, decade
+        removed[work_id] = [(removal["start"], removal["end"]) for removal in removals]
     described = []
     for work_id, word, content_key, start, end, target_start, target_end, _ in usages.iter_rows():
         sentence_words = find_lower_case_words(
@@ -376,27 +336,6 @@ def describe_part(part: str, job: DescribeJob) -> PartDescription:
         records=pl.DataFrame(records, schema=_RECORDS_SCHEMA, orient="row"),
         usages=pl.DataFrame(described, schema=_USAGES_SCHEMA, orient="row"),
     )
-
-
-def load_vectors(catalog: CatalogConfig, records: pl.DataFrame) -> NDArray[np.float32]:
-    """The records' vectors, in the records' order (sorted by work id).
-
-    Raises:
-        ValueError: if a record has no vector.
-    """
-    vectors = (
-        load_record_vectors(catalog)
-        .join(records.select("work_id").lazy(), on="work_id", how="semi")
-        .sort("work_id")
-        .collect()
-    )
-    if not vectors["work_id"].equals(records["work_id"]):
-        raise ValueError(
-            f"{records.height - vectors.height} records behind drawn usages have no vector: "
-            "rerun embed-records"
-        )
-    matrix: NDArray[np.float32] = vectors["vector"].to_numpy()
-    return matrix
 
 
 def load_sources(catalog: CatalogConfig, records: pl.DataFrame) -> pl.DataFrame:
@@ -423,52 +362,68 @@ def find_labelled_rows(records: pl.DataFrame, labels: pl.DataFrame) -> pl.DataFr
     return joined
 
 
-def build_training_set(
-    vectors: NDArray[np.float32],
-    features: NDArray[np.float64],
+def build_calls(
+    records: pl.DataFrame,
     labelled: pl.DataFrame,
     sources: Sequence[str],
-) -> TrainingSet:
-    """The labelled records' vectors, features, labels, sets and sources, by work id.
+    screen: pl.DataFrame,
+    confirm: pl.DataFrame,
+    settings: DecisionSettings,
+) -> Calls:
+    """Every record's call by the two models' agreement, L's by their own fold's cut-offs.
 
-    ``labelled`` gives each labelled record's row in the other arguments (``find_labelled_rows``).
+    ``records`` are sorted by work id, ``labelled`` gives each labelled record's row among them
+    (``find_labelled_rows``), and ``sources`` are the records' sources in their order. Each model's
+    cut-offs are set on L's records (``set_cut_offs``); a record the confirming model did not
+    score has a null confirming probability and is not junk.
+
+    Raises:
+        ValueError: if a record has no screening score, or one of L's records or a record the
+            screening model could call junk has no confirming score.
     """
-    rows = labelled["row"].to_numpy()
-    return TrainingSet(
-        vectors=vectors[rows],
-        features=features[rows],
-        is_junk=labelled["is_junk"].to_numpy(),
-        in_labelled_sample=labelled["in_labelled_sample"].to_numpy(),
-        sources=tuple(sources[row] for row in rows),
+    joined = (
+        records.select("work_id")
+        .join(screen.rename({"probability": "screen_probability"}), on="work_id", how="left")
+        .join(confirm.rename({"probability": "confirm_probability"}), on="work_id", how="left")
+        .sort("work_id")
     )
-
-
-def build_scores(
-    records: pl.DataFrame,
-    vectors: NDArray[np.float32],
-    features: NDArray[np.float64],
-    final: JunkClassifier,
-    labelled: pl.DataFrame,
-    cross_fitted: CrossFitResult,
-) -> pl.DataFrame:
-    """Every record's score and call: L's held out, with its fold; the final model's elsewhere."""
-    scores = final.scorer.compute_scores(vectors, features)
-    predicted = scores >= final.cut_off
-    folds = np.full(records.height, -1, dtype=np.int64)
-    held_out = labelled["in_labelled_sample"].to_numpy()
-    rows = labelled["row"].to_numpy()[held_out]
-    scores[rows] = cross_fitted.scores[held_out]
-    predicted[rows] = cross_fitted.predicted_junk[held_out]
-    folds[rows] = cross_fitted.folds[held_out]
-    return (
-        records.select("work_id", *FEATURE_NAMES)
-        .with_columns(
-            pl.Series("score", scores),
-            pl.Series("predicted_junk", predicted),
-            pl.Series("fold", folds),
+    missing = joined["screen_probability"].null_count()
+    if missing:
+        raise ValueError(f"{missing} records have no screening score: run score-records")
+    screen_probability = joined["screen_probability"].to_numpy()
+    confirm_probability = joined["confirm_probability"].fill_null(np.nan).to_numpy()
+    in_sample = labelled.filter("in_labelled_sample")
+    rows = in_sample["row"].to_numpy()
+    if np.isnan(confirm_probability[rows]).any():
+        raise ValueError("some of L's records have no confirming score: run score-records")
+    is_junk = in_sample["is_junk"].to_numpy()
+    sample_folds = build_folds([sources[row] for row in rows], folds=settings.folds, depth=0)
+    cut_offs = [
+        set_cut_offs(
+            probability[rows],
+            is_junk,
+            sample_folds,
+            fold_count=settings.folds,
+            target=settings.specificity_target,
         )
-        .with_columns(pl.when(pl.col("fold") >= 0).then("fold").alias("fold"))
+        for probability in (screen_probability, confirm_probability)
+    ]
+    unconfirmed = int(
+        ((screen_probability >= cut_offs[0].lowest) & np.isnan(confirm_probability)).sum()
     )
+    if unconfirmed:
+        raise ValueError(
+            f"{unconfirmed} records the screening model could call junk have no confirming "
+            "score: run score-records"
+        )
+    folds = np.full(records.height, -1, dtype=np.int64)
+    folds[rows] = sample_folds
+    predicted = call_by_agreement(screen_probability, confirm_probability, folds, *cut_offs)
+    scores = joined.with_columns(
+        pl.Series("predicted_junk", predicted),
+        pl.when(pl.Series(folds) >= 0).then(pl.Series(folds)).alias("fold"),
+    )
+    return Calls(scores=scores, screen_cut_offs=cut_offs[0], confirm_cut_offs=cut_offs[1])
 
 
 def build_labelled_items(
@@ -542,26 +497,37 @@ def _count_usages(usages: pl.DataFrame, cells: pl.DataFrame) -> dict[str, int]:
     }
 
 
-def _report_classifier(
+def _report_predictor(
     quality: CallQuality,
-    cross_fitted: CrossFitResult,
-    final: JunkClassifier,
+    calls: Calls,
+    settings: DecisionSettings,
     records: pl.DataFrame,
     held_out: pl.DataFrame,
     items: pl.DataFrame,
 ) -> dict[str, Any]:
-    """The cross-fitted quality against the bar, the false alarms and each decade's correction.
+    """The rule, its models and cut-offs, its quality on L, its false alarms and corrections.
 
-    ``held_out`` holds L's records with their labels and held-out calls, ``items`` L's usages.
+    ``held_out`` holds L's records with their labels and calls, ``items`` L's usages.
     """
     described = held_out.join(records.select("work_id", "decade", "fields"), on="work_id")
     return {
+        "rule": _RULE,
+        "models": {"screen": settings.screen_model, "confirm": settings.confirm_model},
         "sensitivity": _format_rate(quality.sensitivity),
         "specificity": _format_rate(quality.specificity),
         "bar": {"sensitivity": SENSITIVITY_BAR, "specificity": SPECIFICITY_BAR},
         "meets_bar": quality.meets_bar,
-        "cut_offs_by_fold": {str(fold): cut for fold, cut in cross_fitted.cut_offs.items()},
-        "final_cut_off": final.cut_off,
+        "cut_offs": {
+            name: {
+                "by_fold": {str(fold): cut for fold, cut in cut_offs.by_fold.items()},
+                "final": cut_offs.final,
+            }
+            for name, cut_offs in (
+                ("screen", calls.screen_cut_offs),
+                ("confirm", calls.confirm_cut_offs),
+            )
+        },
+        "confirmed_records": int(calls.scores["confirm_probability"].is_not_null().sum()),
         "false_alarms_by_decade": {
             decade: _format_rate(rate)
             for decade, rate in compute_false_alarms(described, "decade").items()
