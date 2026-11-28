@@ -499,6 +499,15 @@ and the author decides, as before. Nothing else changes.
 - **For later pre-registrations.** A held-out bar must sit below the target the cut-off is tuned to
   by more than the bar's sampling noise, or the bar tests luck.
 
+## Deviation, 2026-11-28: the local trial runs on the runner only
+
+The trial's setups on the second machine (`gemma4:26b` and `qwen3.8:27b`, served from 24 GB of
+shared memory) are dropped (the author, 2026-11-28). On that machine the 4B decision model answered
+0.33 items a second at 81 to 85 °C. Models six or seven times larger would take days of a working
+laptop at full heat for a meaningful sample, and the 27B model would not fit beside the machine's
+other work without swapping. The runner's setups are unchanged, including `gemma4:26b` and `d3:9b`
+partly in system memory. The trial does not change the gate's verdicts.
+
 ## Results
 
 *To be appended.*
