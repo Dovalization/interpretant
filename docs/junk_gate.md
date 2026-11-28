@@ -508,6 +508,16 @@ laptop at full heat for a meaningful sample, and the 27B model would not fit bes
 other work without swapping. The runner's setups are unchanged, including `gemma4:26b` and `d3:9b`
 partly in system memory. The trial does not change the gate's verdicts.
 
+## Note, 2026-11-28: a possible check of the call by the author
+
+The fresh 30 are the only blind test of the judges, and at 30 records a weak one. A further check
+by the author is left to decide after the inference checks (the author, 2026-11-28). It is worth
+the author's time only if the drift results turn out to depend on the junk exclusions, that is, if
+predicted junk moves J or the measures differ with and without the exclusions. If it goes ahead,
+it would be a targeted sample rather than a random one: about 50 records of the oldest decades that
+the gate calls junk (does it remove real abstracts?) and about 50 that it keeps (does junk get
+through?). Its design and how it is used will be written here before anything is drawn.
+
 ## Results
 
 *To be appended.*
