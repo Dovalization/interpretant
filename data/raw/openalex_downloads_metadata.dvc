@@ -1,0 +1,6 @@
+outs:
+- md5: 8a4c863b5b8c912a2486d36efdf085cc.dir
+  size: 33249407
+  nfiles: 18
+  hash: md5
+  path: openalex_downloads_metadata
