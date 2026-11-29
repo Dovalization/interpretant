@@ -55,6 +55,13 @@ class Part:
         return bool(self.token)
 
 
+def read_source_token(source: str) -> str:
+    """The downloaded word's token in a source; the empty token for the regular samples."""
+    if source.startswith(DOWNLOAD_SOURCE_PREFIX):
+        return source.removeprefix(DOWNLOAD_SOURCE_PREFIX)
+    return ""
+
+
 def parse_part(name: str) -> Part:
     """The part a name gives.
 

@@ -155,10 +155,19 @@ def write_corpus_catalog(folder: Path) -> Path:
 
 
 def write_raw_cell(
-    catalog_file: Path, field: str, decade: int, works: Sequence[tuple[int, str, int]]
+    catalog_file: Path,
+    field: str,
+    decade: int,
+    works: Sequence[tuple[int, str, int]],
+    *,
+    token: str = "",
 ) -> None:
-    """One raw cell of (work, text, year) entries, and its metadata (work 3: repository-only)."""
-    path = catalog_file.parent / "raw" / field / f"{decade}.jsonl.gz"
+    """One raw cell of (work, text, year) entries, and its metadata (work 3: repository-only).
+
+    With a ``token``, a word download's cell, in the downloads' trees.
+    """
+    cell_file = Path(field) / f"{decade}.jsonl.gz"
+    path = catalog_file.parent / ("raw_downloads" if token else "raw") / token / cell_file
     path.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(path, "wt", encoding="utf-8") as cell:
         for work, text, year in works:
@@ -176,4 +185,4 @@ def write_raw_cell(
         else metadata_record(work)
         for work, _, _ in works
     ]
-    append_work_metadata(read_catalog(catalog_file), RawCell(field, decade), records)
+    append_work_metadata(read_catalog(catalog_file), RawCell(field, decade, token), records)
