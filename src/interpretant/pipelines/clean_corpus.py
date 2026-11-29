@@ -5,7 +5,7 @@ with their sentence languages from stage 2b; each abstract gets its removal rang
 drop reason, and the part's rows go to the annotated table that the corpus-level rules read. The
 raw cells are merged again for each work's metadata and raw text (the mojibake check reads the
 raw text). Only this stage and the ones after it rerun when a pattern, a scope or a keeping
-threshold changes.
+threshold changes. The word downloads' parts are cleaned like the regular ones, each on its own.
 """
 
 from __future__ import annotations
@@ -33,7 +33,9 @@ from interpretant.pipelines.corpus import (
     combine_results,
     corpus_cells,
     corpus_parts,
+    download_cells,
     load_corpus_works,
+    load_download_works,
     summarise,
     works_by_part,
 )
@@ -66,9 +68,15 @@ def clean_corpus(
         FileNotFoundError: if a part has not been annotated or its languages detected.
     """
     cells = corpus_cells(catalog, selection)
-    abstracts = works_by_part(load_corpus_works(catalog, cells, progress))
+    downloads = download_cells(catalog, selection)
+    abstracts = works_by_part(
+        [
+            *load_corpus_works(catalog, cells, progress),
+            *load_download_works(catalog, downloads, progress),
+        ]
+    )
     patterns = load_cleaning_patterns(catalog)
-    parts = corpus_parts(cells)
+    parts = corpus_parts([*cells, *downloads])
     progress.stage("cleaning the parts", total=len(parts))
     results = map_parts(
         partial(_clean_part, catalog, patterns, settings.min_english_words),

@@ -2,11 +2,11 @@
 
 Every selected cell's works were merged, repaired and grouped into parts by the count-word-repairs
 stage: a part holds the works whose first field is one field, in one decade, with every repair
-made. Each worker process takes whole parts, largest first: it reads a part's texts, annotates
-them in order and writes the part to the annotation cache, so no document crosses processes. The
-documents carry tokens, sentences, tags and lemmas only: sentence languages (stage 2b) and the
-cleaning patterns and keeping rules (stage 2c) read the cache, so changing them does not rerun
-this stage. A run may annotate some parts only.
+made; a word download's parts carry its token. Each worker process takes whole parts, largest
+first: it reads a part's texts, annotates them in order and writes the part to the annotation
+cache, so no document crosses processes. The documents carry tokens, sentences, tags and lemmas
+only: sentence languages (stage 2b) and the cleaning patterns and keeping rules (stage 2c) read
+the cache, so changing them does not rerun this stage. A run may annotate some parts only.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from interpretant.catalog.repaired_texts import count_repaired_texts, load_repai
 from interpretant.catalog.sentences import SENTENCES_SCHEMA, save_sentences
 from interpretant.corpus import annotation, attribute_rules, repair
 from interpretant.corpus.annotation import annotate_texts, build_pipeline
-from interpretant.pipelines.corpus import CorpusResult, corpus_cells, part_name
+from interpretant.pipelines.corpus import CorpusResult, all_cells
 from interpretant.pipelines.params import CorpusSelection, ParamsSettings
 from interpretant.pipelines.progress import SILENT, Progress
 from interpretant.pipelines.workers import map_parts
@@ -68,8 +68,8 @@ def annotate_corpus(
     """
     chosen = sorted(
         {
-            part_name(cell.field, cell.decade)
-            for cell in corpus_cells(catalog, selection)
+            cell.part.name
+            for cell in all_cells(catalog, selection)
             if (not fields or cell.field in fields) and (not decades or cell.decade in decades)
         }
     )

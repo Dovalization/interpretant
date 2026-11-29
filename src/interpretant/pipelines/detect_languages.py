@@ -25,7 +25,7 @@ from interpretant.catalog.languages import SENTENCE_LANGUAGES_SCHEMA, save_sente
 from interpretant.catalog.repaired_texts import load_repaired_texts
 from interpretant.catalog.sentences import load_sentences
 from interpretant.corpus.language import build_language_detector, detect_sentence_languages
-from interpretant.pipelines.corpus import corpus_cells, corpus_parts
+from interpretant.pipelines.corpus import all_cells, corpus_parts
 from interpretant.pipelines.params import CorpusSelection, ParamsSettings
 from interpretant.pipelines.progress import SILENT, Progress
 from interpretant.pipelines.workers import map_parts
@@ -72,7 +72,7 @@ def detect_languages(
         ValueError: if no raw cell matches the selection.
         FileNotFoundError: if a part has not been annotated.
     """
-    parts = corpus_parts(corpus_cells(catalog, selection))
+    parts = corpus_parts(all_cells(catalog, selection))
     job = _LanguageJob(
         catalog,
         settings.languages,

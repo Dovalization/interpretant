@@ -61,6 +61,15 @@ def download_cells(catalog: CatalogConfig, selection: CorpusSelection) -> list[R
     ]
 
 
+def all_cells(catalog: CatalogConfig, selection: CorpusSelection) -> list[RawCell]:
+    """The selected regular cells, then the word downloads' cells: what a per-part stage reads.
+
+    Raises:
+        ValueError: if no regular raw cell matches the selection.
+    """
+    return [*corpus_cells(catalog, selection), *download_cells(catalog, selection)]
+
+
 def corpus_parts(cells: Sequence[RawCell]) -> list[str]:
     """The parts the cells make, one per cell, in order: a download's part carries its token."""
     return [cell.part.name for cell in cells]
