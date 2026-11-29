@@ -372,38 +372,38 @@ stages:
     deps:
     - path: data/interim/repaired_texts
       hash: md5
-      md5: 56b6fff01a2b7cff0ee343c29e42eab7.dir
-      size: 252796243
-      nfiles: 88
+      md5: 1d6170ca167eb9b379a53fb629a28eb1.dir
+      size: 266251781
+      nfiles: 106
     - path: data/interim/sentences
       hash: md5
-      md5: 3567df2d35f7cd56ad58b606352d6653.dir
-      size: 22379864
-      nfiles: 88
+      md5: 2db2fc022d3b30100f89a83dd5f71cb2.dir
+      size: 23595080
+      nfiles: 106
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 857877587cc075526016437df66fbf1f
-      size: 2822
+      md5: 6dfcd60283420515b0f3b8dfa65c524a
+      size: 3354
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
-      md5: 18fb2759772b5e9b95b480b56c0af1f8
-      size: 1613
+      md5: b30ace4c30cbe7450a8c785ea87a23eb
+      size: 1764
     - path: src/interpretant/catalog/languages.py
       hash: md5
       md5: 163728d109355c8786d47aea98a8856d
       size: 1916
     - path: src/interpretant/catalog/metadata.py
       hash: md5
-      md5: f29bf6c15b0dd82aa083d4d2a43297c3
-      size: 4185
+      md5: 6fdb7c726e5e6d4f35b7a805663b5311
+      size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: bd9edd2c1e8cbe90de37d96b91bf92be
-      size: 603
+      md5: 8c0e217ff4944ccbba02e1c53b805943
+      size: 3265
     - path: src/interpretant/catalog/raw.py
       hash: md5
-      md5: 79df39a6daf4785b0f869fc2b5bee60a
-      size: 1913
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
     - path: src/interpretant/catalog/repaired_texts.py
       hash: md5
       md5: 8575f4d8831f461acd5f71e5f3b664a6
@@ -426,16 +426,16 @@ stages:
       size: 1895
     - path: src/interpretant/pipelines/corpus.py
       hash: md5
-      md5: 7d3eb9ce0103d26080bfe5fba4ced20b
-      size: 4707
+      md5: ad0701a0feb711169481b0fbd5d797be
+      size: 7360
     - path: src/interpretant/pipelines/detect_languages.py
       hash: md5
-      md5: f18b2a2f29d61498a1d42a6f584c851f
-      size: 6247
+      md5: 16dd6e249bec83e3efc7122fdd2c602e
+      size: 6241
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: 8c24dc10222553270451bab6e91afdce
-      size: 1741
+      md5: d0dd90761e281898d925dcf070450742
+      size: 3138
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -494,9 +494,9 @@ stages:
     outs:
     - path: data/interim/sentence_languages
       hash: md5
-      md5: da0ade7076ca3655440b935b8a1af98c.dir
-      size: 23450649
-      nfiles: 88
+      md5: 8239384b9d04add240687065fe74f6d4.dir
+      size: 24692946
+      nfiles: 106
   clean_corpus:
     cmd: interpretant clean-corpus
     deps:
