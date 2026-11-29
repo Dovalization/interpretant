@@ -632,6 +632,28 @@ deviations there.
 - a full rerun of the corpus-level rules (4.8) or applying the regular corpus's decisions to the
   downloads.
 
+**Decided 2026-11-28** (the author), from a first count of the locked usages table after the junk
+exclusions:
+- **The comparisons** are `curated/comparisons.tsv`: the four documented changes and four stable
+  checks of agenda 7.1, *embedding* in AI (second wave), and two exploratory comparisons from past
+  rounds (*consciousness* in philosophy, *representation* in AI). *prompt*, *hallucination*,
+  *transformer* and *cloud* hold 0 to 31 usages in their early periods; as arriving senses they go
+  to the anachronism test (step 5), not to a comparison.
+- **The held-out comparisons** go in `curated/held_out_comparisons.tsv`, tracked by DVC beside
+  `curated/held_out.tsv`. A script drafts them from the held-out evidence: a change compares the
+  decade before its arrival with the arrival decade (the rule of 50 the set was built on), in the
+  evidence field with the most usable usages in the smaller period; a stable word takes the
+  adjacent decades and the evidence field with the most usable usages in its smaller period. The
+  author checks the words privately; outputs name them by their sealed names.
+- **The floor stays 500** usable usages per comparison cell. The cells under it are mostly the
+  documented changes' early periods (*attention* AI 2010s 328, *alignment* AI 2010s 102,
+  *platform* communication 2000s 135), the same three words the yearly series downloads anyway.
+- **n is 500** usages per period for every comparison, target and controls alike (6.3's cap). At
+  1,000 J's chance level would halve, but every control needs n usages in both periods of a regular
+  cell of at most about 10,000 abstracts: only 22 to 83 content words reach 1,000 abstracts in the
+  cells counted (98 to 259 reach 500), before matching, so the rank test would often lack its 19
+  controls. n stays a parameter (`report_gaps.n_per_period`).
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.

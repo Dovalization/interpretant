@@ -866,6 +866,11 @@ Data", 2014: "each type of observational unit forms a table"):
   stable check, held-out change or held-out stable), n per period (6.3).
 - `comparison_controls.tsv`: comparison id, control, status and reason (step 5).
 
+*Built (2026-11-28, the author):* `curated/comparisons.tsv` holds 11 comparisons (the purposes
+gain `exploratory`, for past rounds' predictions that are not validation), and the held-out ones
+are in `curated/held_out_comparisons.tsv`, tracked by DVC. n is one parameter for every comparison
+(500), not a column. Decisions and counts: `docs/preprocessing_phase.md`, step 8.
+
 Roles follow from the data: a target heads a comparison, a control is listed under one; *attention*
 has three comparisons (AI 2010s→2020s, AI 1990s→2000s, psychology 2010s→2020s), each with its own
 controls; a check that no word is both target and control is a join. Held-out words are filtered
