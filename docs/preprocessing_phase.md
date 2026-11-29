@@ -778,6 +778,19 @@ the pool.
   those records since the regular sample. A copy that differs is scored on its own text in step
   7's top-up.
 
+**The download (2026-11-29)** (the plan `curated/download_plans/2026-11-29.tsv`, approved by the
+author, `11b4ded`; the trees registered, `796fe6c`): seven development words in the 18 cells of
+their comparisons, 29,914 works with their OpenAlex metadata, in 6 minutes, seed 20261412.
+*attention*, *alignment* and *platform* are sampled by year in their field (a pool of 100 a year),
+the others by decade (a pool of 500); a sample is the target divided by the trial's yield, with the
+25% margin. Every sampled period received what it asked for.
+- **Thin periods are taken whole:** 8 of the 10 years of *attention* in AI in the 1990s (1,108 of
+  OpenAlex's 1,117 works), and 9 of the 10 years of *platform* in communication in the 2000s (577
+  of 598).
+- ***platform* in communication in the 2000s** misses 21 works: one year holds 169 and was sampled
+  at the plan's 148 a year. At the trial's yield the cell reaches a pool of about 490, not the 508
+  that every work would give.
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.
