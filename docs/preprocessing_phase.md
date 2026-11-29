@@ -751,6 +751,33 @@ short of n.
 - **The first draft's word totals** (82 held-out cells, keyed by that draft's ids) stay in
   `data/raw/word_totals` as its record; the report reads only the development cells' totals.
 
+**The download trial (2026-11-29)** (`scripts/evidence/download_trial.py`, `edaa91a`): 200 works
+per word in one cell each, 14 requests, kept outside the corpus. The yield is pooled usages per
+downloaded work: the share of the downloaded works whose abstract holds the word's form (OpenAlex's
+search is stemmed), times the share of the regular cell's works with the form that give a usage to
+the pool.
+
+| Word and cell | OpenAlex total | With the form | Pooled share | Yield | Works for a pool of 500 |
+|---|---|---|---|---|---|
+| *attention*, AI 2010s | 13,594 | 98.5% | 91.2% | 0.90 | 696 |
+| *alignment*, AI 2010s | 4,388 | 100% | 93.4% | 0.93 | 670 |
+| *platform*, communication 2000s | 598 | 100% | 84.9% | 0.85 | 598 (every work) |
+| *embedding*, AI 2010s | 12,782 | 64.0% | 92.7% | 0.59 | 1,053 |
+| *component*, AI 2010s | 18,557 | 100% | 91.5% | 0.92 | 683 |
+| *having*, AI 2010s | 102,638 | 10.0% | 87.2% | 0.09 | 7,169 |
+| *consciousness*, philosophy 2010s | 9,987 | 99.0% | 85.6% | 0.85 | 738 |
+
+- **The works needed** carry the 25% margin. The shares come from 200 works and from one cell per
+  word, so they are estimates; the 2020s cells were not trialled.
+- ***having*** stays: 7,169 works a cell is under the limit of about 10,000 the author set. Nine of
+  ten works OpenAlex returns hold only *have* or *has*.
+- ***platform*** in communication in the 2000s can reach a pool of about 508 with every matching
+  work, and so cannot reach 100 usages a year; its thin years are pooled (experiment 3).
+- **Copies of regular works.** 78 of the 1,400 trial works are already in their regular cell (46
+  of *platform*'s 200), and 12 of the 78 differ in text from the regular row: OpenAlex has changed
+  those records since the regular sample. A copy that differs is scored on its own text in step
+  7's top-up.
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.
