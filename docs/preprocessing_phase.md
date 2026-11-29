@@ -736,6 +736,21 @@ exclusions:
   mean downloading a held-out word in up to 88 cells. `fetch-word-totals` asks only about sides of
   one cell, the development comparisons.
 
+**The gap report (2026-11-29)** (`report_gaps`, `b5b25be`; `metrics/gap_report.json`; the held-out
+comparisons redrafted and registered, `b397546`): 57 comparisons, and 16 of their 114 periods are
+short of n.
+- **Development:** 13 of the 22 periods are short of 500, in 9 of the 11 comparisons. Only
+  *network* and *representation* in AI are full.
+- **Held-out changes:** 21 of the 24 are measurable, at an n from 52 to 500 with a median of 109
+  (12 at 100 or more, 6 at 200 or more). Three are short of the floor before their arrival, with
+  pools of 34, 15 and 11 (`held-out:2c676bb34422`, `held-out:5ff5c82d203d`,
+  `held-out:779d6b6eedf0`).
+- **Held-out stable words:** all 22 are measurable, at the n of the change each mirrors (52 to
+  500; two take their own smaller pool, 152 and 91). With 22 stable words and 21 measurable
+  changes, one change is mirrored twice.
+- **The first draft's word totals** (82 held-out cells, keyed by that draft's ids) stay in
+  `data/raw/word_totals` as its record; the report reads only the development cells' totals.
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.
