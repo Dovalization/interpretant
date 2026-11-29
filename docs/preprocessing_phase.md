@@ -751,6 +751,18 @@ short of n.
 - **The first draft's word totals** (82 held-out cells, keyed by that draft's ids) stay in
   `data/raw/word_totals` as its record; the report reads only the development cells' totals.
 
+**Corrected 2026-11-29** (`764a43b`; the count and the report run again, `550a6ec`, `ea1cb86`):
+the pools counted a work sampled for several fields under its first field alone, so fields later
+in the alphabet were undercounted. A work now counts in every field it lists, and once in the rows
+over all fields, which the held-out comparisons add up. About 4% of the kept works list several
+fields.
+- *attention* in psychology holds 514 and 582 pooled usages in the 2010s and 2020s, not 424 and
+  506, so that comparison is full. The other 20 development periods are unchanged.
+- 15 of the 114 periods are short of n, not 16: 12 development periods in 8 comparisons, and the
+  three held-out changes.
+- The held-out comparisons are unchanged: their pools already counted each work once, and the
+  redraft is byte-identical. *attention* is still downloaded, for its AI cells.
+
 **The download trial (2026-11-29)** (`scripts/evidence/download_trial.py`, `edaa91a`): 200 works
 per word in one cell each, 14 requests, kept outside the corpus. The yield is pooled usages per
 downloaded work: the share of the downloaded works whose abstract holds the word's form (OpenAlex's
