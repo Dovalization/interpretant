@@ -652,6 +652,16 @@ stages:
       md5: 8494af15201ea27aa53509bf611ddc06.dir
       size: 156964482
       nfiles: 88
+    - path: data/raw/crossref_downloads
+      hash: md5
+      md5: bcde7dfbc9d0cde34b9a017b238c5393.dir
+      size: 6849300
+      nfiles: 18
+    - path: data/raw/openalex_downloads_metadata
+      hash: md5
+      md5: b4d0715103a544c69018fe6e6bb40393.dir
+      size: 33265638
+      nfiles: 18
     - path: data/raw/openalex_metadata
       hash: md5
       md5: edda602f82c1254c4f857f845f249ea5.dir
@@ -662,30 +672,39 @@ stages:
       md5: 17d7a1f31e297ac64e2fd3fbc0ff8541.dir
       size: 58645667
       nfiles: 88
+    - path: data/raw/pubmed_downloads
+      hash: md5
+      md5: bd2125cbda598dc70acd732c65a00de5.dir
+      size: 1184997
+      nfiles: 18
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 857877587cc075526016437df66fbf1f
-      size: 2822
+      md5: 6dfcd60283420515b0f3b8dfa65c524a
+      size: 3354
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
       size: 11084
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
-      md5: 18fb2759772b5e9b95b480b56c0af1f8
-      size: 1613
+      md5: b30ace4c30cbe7450a8c785ea87a23eb
+      size: 1764
     - path: src/interpretant/catalog/linked_records.py
       hash: md5
-      md5: f41b60281e619b4aabfc67cbe12ad3fd
-      size: 4178
+      md5: 8206add030d086647ee4d4162be781ee
+      size: 4592
     - path: src/interpretant/catalog/metadata.py
       hash: md5
-      md5: f29bf6c15b0dd82aa083d4d2a43297c3
-      size: 4185
+      md5: 6fdb7c726e5e6d4f35b7a805663b5311
+      size: 4357
+    - path: src/interpretant/catalog/parts.py
+      hash: md5
+      md5: 8c0e217ff4944ccbba02e1c53b805943
+      size: 3265
     - path: src/interpretant/catalog/raw.py
       hash: md5
-      md5: 79df39a6daf4785b0f869fc2b5bee60a
-      size: 1913
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
     - path: src/interpretant/catalog/schemas.py
       hash: md5
       md5: 710987f427c34a378079ff53cf823cce
@@ -704,8 +723,8 @@ stages:
       size: 1847
     - path: src/interpretant/corpus/cleaning.py
       hash: md5
-      md5: 1608ee959caae88b72fb7692165a8bc6
-      size: 8800
+      md5: f8b7bfc3f57f323bce83370ed0dea98f
+      size: 10039
     - path: src/interpretant/corpus/crossref.py
       hash: md5
       md5: 31d988f417bca6deb7d74f01d91da3a6
@@ -729,16 +748,16 @@ stages:
     outs:
     - path: data/interim/crossref_works.parquet
       hash: md5
-      md5: 49de8a08d522e4db7f13ed5458ed4ae5
-      size: 103441163
+      md5: cb833b7a1807e2d44f993755d2238414
+      size: 107840947
     - path: data/interim/openalex_works.parquet
       hash: md5
-      md5: c74affd56f494e163d271e91393878ff
-      size: 38380657
+      md5: c40ffa04c90ca394a76e6c1674a85762
+      size: 40094595
     - path: data/interim/pubmed_works.parquet
       hash: md5
-      md5: 038f43b5cebbecf5ff9cf4ebdbeba525
-      size: 42808151
+      md5: ce5aca2168f42b8b2f4de6baed7e8125
+      size: 43720566
   count_word_repairs:
     cmd: interpretant count-word-repairs
     deps:
