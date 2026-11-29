@@ -2009,3 +2009,128 @@ stages:
       hash: md5
       md5: 499b1838ce87af464e720eaf4b5ee52f
       size: 85099
+  report_gaps:
+    cmd: interpretant report-gaps
+    deps:
+    - path: curated/comparisons.tsv
+      hash: md5
+      md5: fcd85d5d4d423b063745105b3ea5b994
+      size: 2225
+    - path: curated/held_out.tsv
+      hash: md5
+      md5: a011e1e692b0a5a7a31cf172a8d4d575
+      size: 2470
+    - path: curated/held_out_comparisons.tsv
+      hash: md5
+      md5: eea1efb8db8e1130faa6f19e15f0d64d
+      size: 5916
+    - path: curated/words.tsv
+      hash: md5
+      md5: 86f4549e0974b939b4dd6cb2b37385ce
+      size: 2459
+    - path: data/processed/usage_pools.parquet
+      hash: md5
+      md5: 499b1838ce87af464e720eaf4b5ee52f
+      size: 85099
+    - path: data/raw/word_totals
+      hash: md5
+      md5: 3f18c956068ca16273f32f863842cf80.dir
+      size: 11437
+      nfiles: 1
+    - path: src/interpretant/catalog/comparisons.py
+      hash: md5
+      md5: 5011d347dd27a911df8ba4d218247f1e
+      size: 7678
+    - path: src/interpretant/catalog/config.py
+      hash: md5
+      md5: 6dfcd60283420515b0f3b8dfa65c524a
+      size: 3354
+    - path: src/interpretant/catalog/gap_report_tables.py
+      hash: md5
+      md5: 17073b1cdc4d06cbeb4eeee8fa39c0e1
+      size: 5158
+    - path: src/interpretant/catalog/parts.py
+      hash: md5
+      md5: 061281a4ebfbcfeec6c3a6ed7b0af6ba
+      size: 2804
+    - path: src/interpretant/catalog/usage_damage.py
+      hash: md5
+      md5: 1043c74fb54298a2ff0e70a54d610533
+      size: 5813
+    - path: src/interpretant/catalog/words.py
+      hash: md5
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
+    - path: src/interpretant/cli/report_gaps.py
+      hash: md5
+      md5: 66f7531fd1c18c944ecd499b8a655e1c
+      size: 1838
+    - path: src/interpretant/pipelines/params.py
+      hash: md5
+      md5: d0dd90761e281898d925dcf070450742
+      size: 3138
+    - path: src/interpretant/pipelines/progress.py
+      hash: md5
+      md5: f268ab869f3c4e662d3609408619c2ff
+      size: 4811
+    - path: src/interpretant/pipelines/report_gaps.py
+      hash: md5
+      md5: 71267662f6ad42518d90f2d36f19ede6
+      size: 3840
+    - path: src/interpretant/review/gap_report.py
+      hash: md5
+      md5: 50f11b186bda37022e810d975fad7442
+      size: 5967
+    - path: src/interpretant/usages/usage_pools.py
+      hash: md5
+      md5: 0f275f9372aabef02cfe2b00ae3acc15
+      size: 2726
+    params:
+      params.yaml:
+        corpus:
+          fields:
+          - ai
+          - cogpsych
+          - communication
+          - compsci
+          - hci
+          - histphilsci
+          - linguistics
+          - neuroscience
+          - philosophy
+          - psychology
+          - sociology
+          decades:
+          - 1950
+          - 1960
+          - 1970
+          - 1980
+          - 1990
+          - 2000
+          - 2010
+          - 2020
+        report_gaps:
+          floor: 500
+          held_out_floor: 50
+          n_per_period: 500
+          candidate_cap: 300
+          yearly_words:
+          - word: attention
+            field: ai
+          - word: platform
+            field: communication
+          - word: alignment
+            field: ai
+    outs:
+    - path: data/processed/gap_report.md
+      hash: md5
+      md5: 89d3569cc8b0ffd1a6c756e7abb1ffff
+      size: 11941
+    - path: data/processed/gap_report.parquet
+      hash: md5
+      md5: 764ae3d0bced8ebe26bfd94c385058d0
+      size: 5826
+    - path: metrics/gap_report.json
+      hash: md5
+      md5: 606ec1bd30c3c8bef63bcf77bfc28ed2
+      size: 995
