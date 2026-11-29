@@ -515,14 +515,14 @@ stages:
       size: 9415
     - path: data/interim/annotations
       hash: md5
-      md5: 5a571e76f9c55b6206bf996a9c3fa9a2.dir
-      size: 1198846700
-      nfiles: 106
+      md5: 85777678b866142304ae04536fb53110.dir
+      size: 1170752125
+      nfiles: 104
     - path: data/interim/sentence_languages
       hash: md5
-      md5: 8239384b9d04add240687065fe74f6d4.dir
-      size: 24692946
-      nfiles: 106
+      md5: e8eefec027d0c706c297cd219357daaf.dir
+      size: 24147505
+      nfiles: 104
     - path: data/raw/openalex
       hash: md5
       md5: fbf24c1c9c7cc37cf59d7557ae74020c.dir
@@ -530,14 +530,14 @@ stages:
       nfiles: 90
     - path: data/raw/openalex_downloads
       hash: md5
-      md5: f9179db38272fd1b65ab1a337ad2fbc2.dir
-      size: 14956275
-      nfiles: 19
+      md5: 33204724aa0cb9d3ceb133394d4801a1.dir
+      size: 7903104
+      nfiles: 17
     - path: data/raw/openalex_downloads_metadata
       hash: md5
-      md5: b4d0715103a544c69018fe6e6bb40393.dir
-      size: 33265638
-      nfiles: 18
+      md5: 85f07e3ed45ac821514a96e864994d01.dir
+      size: 16593044
+      nfiles: 16
     - path: data/raw/openalex_metadata
       hash: md5
       md5: edda602f82c1254c4f857f845f249ea5.dir
@@ -652,9 +652,9 @@ stages:
     outs:
     - path: data/interim/annotated_abstracts
       hash: md5
-      md5: 4acfdc6d0dbd6b919c7fb06fff7e2965.dir
-      size: 297453536
-      nfiles: 106
+      md5: bd6fbff268a9bbe1d92e9b5fa3e86a39.dir
+      size: 290398865
+      nfiles: 104
   build_linked_tables:
     cmd: interpretant build-linked-tables
     deps:
