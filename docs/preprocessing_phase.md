@@ -607,7 +607,9 @@ run and before any record of the gate's population is judged.
 - the comparisons;
 - the floor and the caps;
 - the 11 old downloads in `data/raw/openalex_words/` (register them, or download again under a
-  plan);
+  plan). On 2026-11-28 the runner's copy moved out of the checkout, to
+  `~/archive/interpretant-bazzite-2026-11-27/data/raw/openalex_words` (a second copy is on its
+  HDD archive); the Mac keeps its own;
 - a full rerun of the corpus-level rules (4.8) or applying the regular corpus's decisions to the
   downloads.
 

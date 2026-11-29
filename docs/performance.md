@@ -432,6 +432,58 @@ The junk gate's labelled sample (4,600 records, two Sonnet judges; `docs/junk_ga
   the runner's resources (API judging), so they don't hold GPU jobs back; a pre-submission check
   in `interpretant submit`.
 
+## Decision models over the whole corpus (2026-11-28)
+
+`score-records` scored all 445,687 records behind drawn usages with `d3-2b-16k` (screening,
+5 h 19 min) and 24,969 of them with Decider Flash (confirming, 1 h 21 min), on the runner's
+Ollama, one request per record.
+
+- **What it ran at.**
+  - The screening model read 22 to 24 records a second, Decider about 5.
+  - The card sat at its 220 W power limit 99% of the time, 86% busy on average, at 72 °C (77 °C
+    peak), with no thermal slowdown. So the throughput is what this card can do: the work reads
+    about 850 tokens a record in one pass, compute-bound, not generation.
+  - GPU memory peaked at 7.2 GB of 12.9.
+  - Ollama's `llama-server` kept about 6 of the 12 cores busy waiting on the GPU, which is harmless
+    alone but competes with any CPU stage run beside it.
+- **One model on the card at a time.** The night before, `d3-2b-16k` ran at 2 records a second
+  instead of 22, because Decider was still loaded and the pair spilled out of the card. The stage
+  unloads each model (`keep_alive: 0`) before the next.
+- **What would have made it faster:**
+  1. **Start a long GPU job the moment its inputs are fixed.** The screening pass needed only the
+     records and the question, both fixed at about 03:30. It started at 10:36, after the stage's
+     code was written. A scratch script started at 03:30 would have finished by morning.
+  2. **A shorter question.** Each request carries the own-prose question's criteria (about 485
+     tokens) beside a median record of about 260 tokens of text, and nothing is cached between
+     requests: even an exact repeat is no faster. Four versions measured over all 3,980 records of
+     L on the runner (`d3-2b-16k`):
+
+     | Criteria | Input tokens | Records a second | AUC against Claude's labels |
+     |---|---|---|---|
+     | the codebook's, as used | 855 | 20.6 | 0.986 |
+     | condensed (one sentence each side) | 512 | 30.4 | 0.988 |
+     | minimal (a one-line gist each side) | 404 | 35.7 | 0.985 |
+     | none (instructions only) | 370 | 38.0 | 0.945 |
+
+     A short gist keeps the accuracy and cuts the screening pass from about 5.3 hours to about 3.
+     Dropping the criteria costs 4 points of AUC. Each request also carries about 25 ms of fixed
+     overhead (HTTP and scheduling), which bounds the gain. The same test on the Mac's engine gave
+     the same accuracies with larger speed-ups (2.4× for the minimal version), since that engine
+     is slower per token. The gate keeps its frozen question, because step 8's top-ups must use the
+     same one.
+  3. **Batching would add little.** Ollama's decision endpoint takes one state per request and has
+     no batch mode. The card is already compute-bound, so a batching server would mostly fill the
+     14% of idle time. A second Ollama server on the card gained 9%.
+  4. **A run Grafana can see from the start.** Progress reaches the dashboard through each run's
+     Prefect progress artifact, which named job flows publish and `submit command`/`repro` runs
+     don't, and a progress label must contain no colon. Two restarts to get there cost about
+     10 minutes; the stage resumed from its saved parts each time.
+- **Not to repeat:** a plain `dvc repro` of a stage added after the locked run rebuilt upstream
+  stages, because every stage depends on `catalog/config.py`. A new stage runs with
+  `dvc repro --single-item`.
+- **Follow-ups:** a progress artifact for `submit command` runs; a `num_thread` setting for the
+  decision-model variants, to stop Ollama spinning six cores while it waits.
+
 ## Measured and not adopted
 
 - **Moving the row-building into the spaCy workers** (2026-11-13): the same time with or
