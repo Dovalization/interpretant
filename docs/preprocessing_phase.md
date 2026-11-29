@@ -787,9 +787,13 @@ the others by decade (a pool of 500); a sample is the target divided by the tria
 - **Thin periods are taken whole:** 8 of the 10 years of *attention* in AI in the 1990s (1,108 of
   OpenAlex's 1,117 works), and 9 of the 10 years of *platform* in communication in the 2000s (577
   of 598).
-- ***platform* in communication in the 2000s** misses 21 works: one year holds 169 and was sampled
-  at the plan's 148 a year. At the trial's yield the cell reaches a pool of about 490, not the 508
-  that every work would give.
+- ***platform* in communication in the 2000s** first missed 21 works: one year holds 169 and was
+  sampled at the plan's 148 a year. The cell needs every work, so the plan's row was amended to 200
+  a year (`de9b380`), the cell's two files were removed and the plan was run again: it now holds
+  all 598 works, and the trees hold 29,935 (registered again). At the trial's yield the cell
+  reaches a pool of about 508.
+- **The plan's manifest** now keeps the cells its earlier runs wrote (`6eed877`); before, a second
+  run of a plan would have recorded only its own cells.
 
 ## Order, gates and runtimes
 
