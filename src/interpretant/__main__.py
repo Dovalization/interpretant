@@ -30,6 +30,7 @@ from interpretant.cli.judge_ollama import judge_ollama_command
 from interpretant.cli.measure_cleaning_sensitivity import measure_cleaning_sensitivity_command
 from interpretant.cli.measure_lemma_sensitivity import measure_lemma_sensitivity_command
 from interpretant.cli.report_corpus import report_corpus_command
+from interpretant.cli.report_gaps import report_gaps_command
 from interpretant.cli.score_records import score_records_command
 from interpretant.cli.score_usage_damage import score_usage_damage_command
 from interpretant.orchestration.commands import runs, submit
@@ -60,6 +61,7 @@ cli.add_command(score_records_command)
 cli.add_command(score_usage_damage_command)
 cli.add_command(count_usable_usages_command)
 cli.add_command(fetch_word_totals_command)
+cli.add_command(report_gaps_command)
 cli.add_command(build_junk_gate_command)
 cli.add_command(report_corpus_command)
 cli.add_command(compare_corpus_command)
