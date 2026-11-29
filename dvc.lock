@@ -1096,9 +1096,9 @@ stages:
     deps:
     - path: data/processed/abstracts
       hash: md5
-      md5: 22f8a56fe67790984e185cb25cdbdc28.dir
-      size: 303535160
-      nfiles: 106
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
     - path: src/interpretant/catalog/abstracts.py
       hash: md5
       md5: a96b4f1a2380be67a9eac4dc4d52d3ef
@@ -1146,9 +1146,9 @@ stages:
     outs:
     - path: data/processed/sentence_view
       hash: md5
-      md5: daf7c8b69ef8f12896a124136da05e06.dir
-      size: 27232889
-      nfiles: 106
+      md5: 876410d56938d6081d21a6586b11e308.dir
+      size: 26566312
+      nfiles: 104
   build_usages:
     cmd: interpretant build-usages
     deps:
