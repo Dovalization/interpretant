@@ -795,6 +795,20 @@ the others by decade (a pool of 500); a sample is the target divided by the tria
 - **The plan's manifest** now keeps the cells its earlier runs wrote (`6eed877`); before, a second
   run of a plan would have recorded only its own cells.
 
+**Decided 2026-11-29** (the author, on Claude's recommendation), after the gap report:
+- **No second private check of the held-out comparisons.** The author's review of 2026-11-19
+  judged every held-out word with its sources (`docs/held_out.md`). The redraft adds no judgement:
+  each comparison's periods follow from the arrival decade of that evidence, with no choice of
+  field, and its rule was checked on the runner by sealed name and count (46 comparisons, the
+  periods split at each arrival, n between 50 and 500).
+- **No downloads for held-out words for now.** The corpus is frozen with 21 of the 24 changes
+  measurable. A download would cover up to 88 cells a word and its text would pass step 7's
+  top-up, and it helps only where OpenAlex holds more than the regular sample: inside single
+  fields, 42 of the first draft's 48 change cells held fewer than 500 matching works; across all
+  fields this is not measured. The confirmation plan estimates the test's power before any
+  held-out word is measured; if the set is too weak then, the words are downloaded by the same
+  procedure. Until then the three changes under the floor are not measurable.
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.

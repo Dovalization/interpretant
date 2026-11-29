@@ -65,6 +65,12 @@ The held-out comparisons are in `curated/held_out_comparisons.tsv`, tracked by D
   changes and the stable words are measured the same way.
 - **Controls** of a comparison over several cells are drawn with the target sample's field and
   decade mix (written into the confirmation plan).
+- **No second review** (the author, 2026-11-29). The comparisons follow from the evidence the
+  author judged on 2026-11-19, the arrival decades above all, with no further choice, so the
+  drafted file is not reviewed again.
+- **No downloads for now** (the author, 2026-11-29). The held-out words keep their regular usages.
+  The confirmation plan estimates the test's power before any of them is measured; if the set is
+  too weak, they are downloaded then, and the three changes under the floor with them.
 
 ## Moved out of git (2026-11-25)
 
