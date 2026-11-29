@@ -16,13 +16,13 @@ import pytest
 
 from interpretant.catalog.download_plans import DownloadRow
 from interpretant.catalog.downloads import (
-    DownloadCell,
     DownloadRoots,
     download_metadata_path,
     list_download_cells,
     load_download_cell,
     save_download_cell,
 )
+from interpretant.catalog.raw import RawCell
 from interpretant.catalog.words import Word
 from interpretant.corpus.openalex import BudgetExhaustedError, cell_filter, period_filter
 from interpretant.corpus.word_downloads import DOWNLOAD_SELECT, build_periods, fetch_word_cell
@@ -178,13 +178,13 @@ def test_a_plan_writes_each_cell_its_metadata_and_a_manifest(tmp_path: Path) -> 
 
     assert (result.written, result.already_written, result.works) == (2, 0, 10 * 30 + 200)
     assert list_download_cells(roots) == [
-        DownloadCell("attention", "ai", 2010),
-        DownloadCell("h-0123456789ab", "ai", 2000),
+        RawCell("ai", 2000, "h-0123456789ab"),
+        RawCell("ai", 2010, "attention"),
     ]
-    attention = list(load_download_cell(roots, DownloadCell("attention", "ai", 2010)))
+    attention = list(load_download_cell(roots, RawCell("ai", 2010, "attention")))
     assert len(attention) == 300
     assert sorted({work.year for work in attention}) == list(range(2010, 2020))
-    metadata = download_metadata_path(roots, DownloadCell("h-0123456789ab", "ai", 2000))
+    metadata = download_metadata_path(roots, RawCell("ai", 2000, "h-0123456789ab"))
     with gzip.open(metadata, "rt", encoding="utf-8") as lines:
         assert sum(1 for _ in lines) == 200
     manifest = json.loads((roots.raw / "manifests" / "2026-11-29.json").read_text())
@@ -210,7 +210,7 @@ def test_written_cells_are_passed_over_so_a_stopped_run_resumes(tmp_path: Path) 
 
 def test_a_written_cell_is_never_overwritten(tmp_path: Path) -> None:
     roots = DownloadRoots(tmp_path / "raw", tmp_path / "metadata")
-    cell = DownloadCell("attention", "ai", 2010)
+    cell = RawCell("ai", 2010, "attention")
     save_download_cell(roots, cell, [], [])
 
     with pytest.raises(FileExistsError, match="already written"):

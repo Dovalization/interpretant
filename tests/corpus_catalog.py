@@ -138,6 +138,8 @@ def write_corpus_catalog(folder: Path) -> Path:
         "gap_report_metrics:\n  path: metrics/gap_report.json\n  format: json\n"
         "raw_downloads:\n  path: raw_downloads\n  format: jsonl.gz\n"
         "download_metadata:\n  path: download_metadata\n  format: jsonl.gz\n"
+        "download_crossref:\n  path: download_crossref\n  format: jsonl.gz\n"
+        "download_pubmed:\n  path: download_pubmed\n  format: jsonl.gz\n"
         "download_plans:\n  path: download_plans\n  format: tsv\n"
         "held_out_download_plans:\n  path: held_out_download_plans\n  format: tsv\n"
         "corpus_report:\n  path: corpus_report.md\n  format: markdown\n"

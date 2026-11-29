@@ -233,3 +233,21 @@ def test_metadata_work_ids_refuses_a_cell_never_fetched(catalog: CatalogConfig) 
     append_work_metadata(catalog, RawCell("ai", 2010), [metadata_record(1)])
     with pytest.raises(FileNotFoundError, match="no work metadata for compsci 2010"):
         metadata_work_ids(catalog, [RawCell("ai", 2010), RawCell("compsci", 2010)])
+
+
+def test_a_word_downloads_cells_are_listed_only_when_asked(catalog: CatalogConfig) -> None:
+    write_raw_cell(catalog, "ai", 2010, [raw_line(1)])
+    download = catalog.raw_downloads.path / "attention" / "ai" / "2010.jsonl.gz"
+    download.parent.mkdir(parents=True)
+    download.write_bytes((catalog.raw_abstracts.path / "ai" / "2010.jsonl.gz").read_bytes())
+    (catalog.raw_downloads.path / "manifests").mkdir()
+    (catalog.raw_downloads.path / "manifests" / "2026-11-29.json").write_text("{}")
+
+    assert list_raw_cells(catalog) == [RawCell("ai", 2010)]
+    assert list_raw_cells(catalog, downloads=True) == [
+        RawCell("ai", 2010),
+        RawCell("ai", 2010, "attention"),
+    ]
+    assert RawCell("ai", 2010, "attention").part.name == "ai_2010.attention"
+    works = list(load_raw_cell(catalog, RawCell("ai", 2010, "attention")))
+    assert [work.work_id for work in works] == ["https://openalex.org/W1"]

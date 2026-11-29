@@ -115,6 +115,8 @@ def catalog_text() -> str:
         "gap_report_metrics:\n  path: metrics/gap_report.json\n  format: json\n"
         "raw_downloads:\n  path: data/raw_downloads\n  format: jsonl.gz\n"
         "download_metadata:\n  path: data/download_metadata\n  format: jsonl.gz\n"
+        "download_crossref:\n  path: data/download_crossref\n  format: jsonl.gz\n"
+        "download_pubmed:\n  path: data/download_pubmed\n  format: jsonl.gz\n"
         "download_plans:\n  path: curated/download_plans\n  format: tsv\n"
         "held_out_download_plans:\n  path: curated/held_out_download_plans\n  format: tsv\n"
         "corpus_report:\n  path: data/corpus_report.md\n  format: markdown\n"

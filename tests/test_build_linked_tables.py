@@ -74,3 +74,28 @@ def test_build_linked_tables_refuses_a_lookup_that_did_not_finish(catalog: Catal
     write_corrections(catalog)
     with pytest.raises(ValueError, match="1 works have no crossref record"):
         build_linked_tables(catalog)
+
+
+def test_a_word_downloads_works_join_the_staging_tables(catalog: CatalogConfig) -> None:
+    prepare_cells(catalog)
+    write_corrections(catalog)
+    download = RawCell("ai", 2010, "attention")
+    append_work_metadata(
+        catalog, download, [linked_metadata_record(1, pmid=True), linked_metadata_record(9)]
+    )
+    append_linked_records(catalog, download, "crossref", [crossref_record(1), crossref_record(9)])
+    append_linked_records(
+        catalog,
+        download,
+        "pubmed",
+        [{"work_id": "https://openalex.org/W1", "identifier": "901", "fetched": FETCHED}],
+    )
+
+    build_linked_tables(catalog)
+
+    openalex = load_staging_table(catalog, "openalex").collect()
+    assert "https://openalex.org/W9" in openalex["work_id"].to_list()
+    assert openalex["work_id"].is_unique().all()
+    assert (catalog.download_metadata.path / "attention" / "ai" / "2010.jsonl.gz").exists()
+    assert (catalog.download_crossref.path / "attention" / "ai" / "2010.jsonl.gz").exists()
+    assert not (catalog.work_metadata.path / "attention").exists()

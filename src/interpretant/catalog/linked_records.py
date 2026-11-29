@@ -1,6 +1,7 @@
 """Each downloaded work's record in another source (Crossref, PubMed), one file per raw cell.
 
-Laid out like the work metadata: ``<field>/<decade>.jsonl.gz`` under the source's catalog path,
+Laid out like the work metadata: ``<field>/<decade>.jsonl.gz`` under the source's catalog path, or
+``<token>/<field>/<decade>.jsonl.gz`` under its downloads' path for a word download's cell,
 one record per line as the source returned it, plus the work id, the identifier it was looked up
 by and the date it was fetched. A work the source does not hold is recorded as missing, so a
 rerun does not ask for it again (decision agenda 4.8, linked sources).
@@ -84,12 +85,16 @@ def fetched_linked_work_ids(
 def load_linked_records_table(
     catalog: CatalogConfig, source: LinkedSource, schema: pl.Schema
 ) -> pl.DataFrame:
-    """Every cell's records from the source as one table, read by Polars with the given fields.
+    """Every cell's records from the source as one table, the regular cells' then the downloads'.
 
-    A work downloaded in several cells has a row per cell; fields a record lacks are null.
+    A work in several cells has a row per cell; fields a record lacks are null.
     """
-    entry = catalog.crossref_records if source == "crossref" else catalog.pubmed_records
-    return read_cell_files(entry.path, schema)
+    return pl.concat(
+        [
+            read_cell_files(_root(catalog, source, downloads=False), schema),
+            read_cell_files(_root(catalog, source, downloads=True), schema, downloads=True),
+        ]
+    )
 
 
 def append_linked_records(
@@ -110,5 +115,12 @@ def append_linked_records(
 
 
 def _path(catalog: CatalogConfig, cell: RawCell, source: LinkedSource) -> Path:
-    entry = catalog.crossref_records if source == "crossref" else catalog.pubmed_records
-    return entry.path / cell.field / f"{cell.decade}.jsonl.gz"
+    return _root(catalog, source, downloads=bool(cell.token)) / cell.relative_path
+
+
+def _root(catalog: CatalogConfig, source: LinkedSource, *, downloads: bool) -> Path:
+    if source == "crossref":
+        entry = catalog.download_crossref if downloads else catalog.crossref_records
+    else:
+        entry = catalog.download_pubmed if downloads else catalog.pubmed_records
+    return entry.path

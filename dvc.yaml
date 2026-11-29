@@ -28,6 +28,7 @@ stages:
       - src/interpretant/catalog/json_lines.py
       - src/interpretant/catalog/linked_records.py
       - src/interpretant/catalog/metadata.py
+      - src/interpretant/catalog/parts.py
       - src/interpretant/catalog/raw.py
       - src/interpretant/catalog/schemas.py
       - src/interpretant/catalog/staging.py
@@ -323,8 +324,8 @@ stages:
       - src/interpretant/catalog/junk_gate.py
       - src/interpretant/catalog/junk_gate_tables.py
       - src/interpretant/catalog/parts.py
-      - src/interpretant/catalog/record_decisions.py
       - src/interpretant/catalog/raw.py
+      - src/interpretant/catalog/record_decisions.py
       - src/interpretant/catalog/schemas.py
       - src/interpretant/catalog/sentence_view.py
       - src/interpretant/catalog/staging.py

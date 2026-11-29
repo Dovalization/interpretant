@@ -58,14 +58,14 @@ def openalex_fetcher(settings: OpenAlexSettings, *, today: date) -> Fetcher:
 def select_raw_cells(
     catalog: CatalogConfig, *, fields: Sequence[str], decades: Sequence[int]
 ) -> list[RawCell]:
-    """The raw cells in the given fields and decades; every raw cell when none are given.
+    """The raw cells, word downloads' too, in the given fields and decades; all when none given.
 
     Raises:
         ValueError: if no raw cell matches.
     """
     cells = [
         cell
-        for cell in list_raw_cells(catalog)
+        for cell in list_raw_cells(catalog, downloads=True)
         if (not fields or cell.field in fields) and (not decades or cell.decade in decades)
     ]
     if not cells:

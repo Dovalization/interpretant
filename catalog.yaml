@@ -310,6 +310,15 @@ download_metadata:
   path: data/raw/openalex_downloads_metadata
   format: jsonl.gz
 
+# The downloaded works' Crossref and PubMed records (fetch-linked-sources), in the downloads' layout.
+download_crossref:
+  path: data/raw/crossref_downloads
+  format: jsonl.gz
+
+download_pubmed:
+  path: data/raw/pubmed_downloads
+  format: jsonl.gz
+
 # The approved download plans, one file per date: development words in git, held-out words
 # tracked by DVC.
 download_plans:

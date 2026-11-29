@@ -16,12 +16,12 @@ from typing import Any
 
 from interpretant.catalog.download_plans import DownloadRow
 from interpretant.catalog.downloads import (
-    DownloadCell,
     DownloadRoots,
     has_download_cell,
     save_download_cell,
     save_download_manifest,
 )
+from interpretant.catalog.raw import RawCell
 from interpretant.catalog.words import Word
 from interpretant.corpus.openalex import BudgetExhaustedError
 from interpretant.corpus.word_downloads import DownloadClient, build_periods, fetch_word_cell
@@ -64,7 +64,7 @@ def download_plan(
     progress.stage("downloading", total=len(rows))
     for row in rows:
         token = by_lemma[row.word].download_token
-        cell = DownloadCell(token, row.field, row.decade)
+        cell = RawCell(row.field, row.decade, token)
         if has_download_cell(roots, cell):
             already += 1
             progress.advance()

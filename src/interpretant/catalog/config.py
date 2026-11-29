@@ -81,6 +81,8 @@ class CatalogConfig(BaseModel):
     gap_report_metrics: DatasetEntry
     raw_downloads: DatasetEntry
     download_metadata: DatasetEntry
+    download_crossref: DatasetEntry
+    download_pubmed: DatasetEntry
     download_plans: DatasetEntry
     held_out_download_plans: DatasetEntry
 

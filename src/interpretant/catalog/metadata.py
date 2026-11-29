@@ -93,12 +93,18 @@ def metadata_work_ids(catalog: CatalogConfig, cells: Sequence[RawCell]) -> set[s
 
 
 def load_work_metadata_table(catalog: CatalogConfig, schema: pl.Schema) -> pl.DataFrame:
-    """Every cell's metadata records as one table, read by Polars with the given fields.
+    """Every cell's metadata records as one table, the regular cells' then the downloads'.
 
-    A work downloaded in several cells has a row per cell; fields a record lacks are null.
+    A work in several cells has a row per cell; fields a record lacks are null.
     """
-    return read_cell_files(catalog.work_metadata.path, schema)
+    return pl.concat(
+        [
+            read_cell_files(catalog.work_metadata.path, schema),
+            read_cell_files(catalog.download_metadata.path, schema, downloads=True),
+        ]
+    )
 
 
 def _path(catalog: CatalogConfig, cell: RawCell) -> Path:
-    return catalog.work_metadata.path / cell.field / f"{cell.decade}{_SUFFIX}"
+    root = catalog.download_metadata.path if cell.token else catalog.work_metadata.path
+    return root / cell.relative_path
