@@ -6,6 +6,9 @@
 # or per year; sample: the works asked for, per decade or per year, the target divided by the
 # word's trial yield with a 25% margin (docs/preprocessing_phase.md, "The download trial"); every
 # matching work is taken where OpenAlex holds fewer. reason: the regular pool the cell holds now.
+# Amended 2026-11-29, after the first run: platform in communication in the 2000s asks for 200 a
+# year, above its fullest year's 169 works, so every work is taken. The first run sampled that
+# year at 148 and left 21 works out; the cell is downloaded again.
 word	field	decade	by	target_pool	sample	reason
 attention	ai	1990	year	100	140	yearly series; regular pool 154
 attention	ai	2000	year	100	140	yearly series; regular pool 146
@@ -15,7 +18,7 @@ attention	psychology	2010	decade	500	696	regular pool 424
 attention	psychology	2020	decade	500	696	one source per word; regular pool 506
 alignment	ai	2010	year	100	134	yearly series; regular pool 99
 alignment	ai	2020	year	100	134	yearly series; regular pool 302
-platform	communication	2000	year	100	148	yearly series; regular pool 124
+platform	communication	2000	year	100	200	yearly series; every work (OpenAlex holds 598); regular pool 124
 platform	communication	2010	year	100	148	yearly series; regular pool 501
 embedding	ai	2010	decade	500	1053	regular pool 179
 embedding	ai	2020	decade	500	1053	regular pool 480
