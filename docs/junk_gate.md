@@ -527,6 +527,93 @@ it would be a targeted sample rather than a random one: about 50 records of the 
 the gate calls junk (does it remove real abstracts?) and about 50 that it keeps (does junk get
 through?). Its design and how it is used will be written here before anything is drawn.
 
+## Revision of the OCR check, 2026-11-28, before any drift is read
+
+"OCR damage and the flags" allows the score one revision. This is it. Nothing above is edited: the
+first score stays as reported, and where the text above says "OCR-heavy usages" it now means the
+usages this section defines.
+
+- **Why.** The first score reaches an area under the ROC curve (AUC) of 0.62 on L against a bar of
+  0.75 (`metrics/junk_gate.json`). A look at L's sentences (2026-11-28) shows why:
+  - the judges mark 14.5% of the 1950s' usages of real abstracts as damaged and 1.4% of the
+    2020s', spread over about 2,000 journals;
+  - in 68% of the damaged sentences the first score finds no unknown word. The damage left after
+    the repairs is mostly at boundaries: a footnote number run into a word, a lost full stop that
+    joins two sentences, a word split into two real words, stray symbols, dropped words;
+  - the two judges agree on the mark (Cohen's kappa 0.90 on L, 0.87 to 0.95 in each decade).
+- **The pilot** (`scripts/evidence/damage_detectors.py`,
+  `data/review/junk_gate/damage_detectors.json`, `cd0b838`). On L's 4,000 sentences, with trained
+  detectors cross-fitted over the junk call's five folds by source and trained on L and E:
+
+  | Detector | AUC | AUC inside decades | Damaged found at its cut |
+  |---|---|---|---|
+  | the first score | 0.62 | 0.62 | 1.5% |
+  | features: counts of boundary and character signals, unknown words, character shapes | 0.84 | 0.82 | 26.5% |
+  | `d3-2b-16k`, the damage question | 0.84 | 0.84 | 40.7% |
+  | Decider Flash v1.3 (`pplx-decider-flash:4b`), the damage question | 0.95 | 0.95 | 85.2% |
+  | features and `d3-2b-16k` | 0.89 | 0.88 | 52.5% |
+  | features and Decider Flash | 0.95 | 0.95 | 85.8% |
+
+  Each detector's cut is the one defined below.
+
+  The choice rule was fixed in the script before the run: among the detectors with an AUC of at
+  least 0.78 on L and 0.73 inside decades, the one that finds the most damaged sentences at its
+  cut, the cheaper one within 2 points. It picks Decider Flash alone.
+- **The detector.** Decider Flash is asked the codebook's damage question about each drawn usage's
+  sentence (`judge_ollama.build_damage_question`: what counts as damage is the codebook's
+  `damaged` definition). The sentence is read as its record's item shows it between the marks, its
+  part of the kept text, with the target in it. The model is not trained here and is given no
+  decade, field or source. Its answer is the usage's damage probability.
+- **The cut** (the author, 2026-11-28). OCR-heavy usages are those at or above the lowest
+  probability where at least half of L's usages at or above it are marked damaged. It replaces the
+  cut with the largest sensitivity plus specificity, which on L would flag a quarter of the usages
+  for a subset one fifth damaged. One cut serves every decade. On L's review items it flags 13.8%
+  of the usages (20% of the 1950s', 8% of the 2020s') and finds 85% of the damaged ones.
+- **The stage.** `score_usage_damage` scores every drawn usage (about 16 hours on the runner, the
+  author's choice over a distilled model), sets the cut on its own scores of L, and writes each
+  usage's probability and flag (`usage_damage_scores`) and `metrics/damage_detector.json`. After a
+  top-up it scores the usages it lacks, and the cut set on L is kept.
+- **The test, read once.** The confirmation samples' damage marks (5,009 items) have been read by
+  no one and by no script: the pilot and the stage read L's and E's alone. On those samples'
+  usages, leaving out the works that are in L or E, the detector must reach:
+  - an AUC of at least 0.75, the pre-registered bar, now on sentences the design never saw;
+  - an AUC inside decades of at least 0.70 (each decade's area, averaged by its damaged count), so
+    that it is not telling old sentences from new ones.
+
+  Reported beside them, with no bar: the sensitivity, the specificity and the damaged share of the
+  flagged at the cut, the share flagged in each decade, and the first score on the same usages.
+  The cut is tuned on L to "half damaged", so that share is not a bar: a bar equal to its tuning
+  target passes by chance (the predictor's deviation). The samples come from flagged cells, 40
+  usages each, so their damage rate need not match L's. The test's script refuses a second run and
+  a checkout that does not hold this section's commit.
+- **If the test fails,** the OCR check at inference is reported as not testable, as "OCR damage
+  and the flags" says.
+- **The remedy** (the author, 2026-11-28). "The checks left for inference" said that OCR
+  correction is considered if OCR-heavy usages move J. It is now: OCR-heavy usages are left out of
+  the main measure in every decade, and both versions are reported. The text is not corrected.
+  Most of the damage is not misspelt words, correctors change clean text and modernise old text
+  (Ehrmann et al. 2026), and a corrected text would mean running the locked usages table again.
+- **The author's check of the marks.** The damage marks come from the Claude judges alone, so the
+  author judges 40 of L's usages from real abstracts blind: 5 in each decade, 20 marked damaged
+  and 20 not, by the smallest `sha256(seed:item id)` with seed 20261411
+  (`scripts/review/damage_check.py`, `data/review/junk_gate/damage_check.json`). Under 32
+  agreeing answers of 40, the author decides before the test is read. Its result is appended here.
+- **What this cannot do.** The judges and the detector are both language models, and the author's
+  check is small. A long sentence is likelier to hold some damage, so more long sentences are
+  flagged; inside each third of sentence length the detector still separates (AUC 0.93 to 0.97 on
+  L). Sentences run together by a lost full stop stay in the text. One cut flags more of the
+  early decades' usages than of the late ones', which is the damage's own slope.
+- **Sources added.**
+  - Nguyen et al. 2019, "Post-OCR error detection by generating plausible candidates", ICDAR:
+    dictionary methods miss errors that form real words.
+  - Ströbel et al. 2022, "Evaluation of HTR models without ground truth material", LREC.
+  - The FineWeb-Edu classifier (Hugging Face, 2024): a small model trained on a large model's
+    labels.
+  - Ehrmann et al. 2026, "ICDAR 2026 HIPE-OCRepair competition on LLM-assisted OCR
+    post-correction for historical documents": over-correction of clean text by language models.
+  - Michail et al. 2025, "Cheap character noise for OCR-robust multilingual embeddings", Findings
+    of ACL: noise anywhere in a sentence moves its vector.
+
 ## Results
 
 *To be appended.*
