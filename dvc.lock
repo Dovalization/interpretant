@@ -1966,16 +1966,16 @@ stages:
       size: 3354
     - path: src/interpretant/catalog/gap_report_tables.py
       hash: md5
-      md5: 9fe51b71d221c883a844064f144fb995
-      size: 5072
+      md5: c1543db0f91a73d4cfa64ca891e2bd22
+      size: 5263
     - path: src/interpretant/catalog/junk_gate_tables.py
       hash: md5
       md5: 583e6c1ccb0ecabdfefb065ce8b738c2
       size: 5863
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 061281a4ebfbcfeec6c3a6ed7b0af6ba
-      size: 2804
+      md5: f9089cf9e29abb00f84635ed605c1918
+      size: 3005
     - path: src/interpretant/catalog/schemas.py
       hash: md5
       md5: 710987f427c34a378079ff53cf823cce
@@ -1994,21 +1994,21 @@ stages:
       size: 1773
     - path: src/interpretant/pipelines/count_usage_pools.py
       hash: md5
-      md5: e744db3af2620d8501ea909824109a9b
-      size: 2786
+      md5: e1764b1b0435185633f5628e1f6e3eea
+      size: 2873
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
       size: 4811
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: 0f275f9372aabef02cfe2b00ae3acc15
-      size: 2726
+      md5: e82bd9ac5eaabb4b2b0378878897022c
+      size: 3810
     outs:
     - path: data/processed/usage_pools.parquet
       hash: md5
-      md5: 499b1838ce87af464e720eaf4b5ee52f
-      size: 85099
+      md5: bf22852379a283b1873f663a36a9d354
+      size: 100092
   report_gaps:
     cmd: interpretant report-gaps
     deps:
