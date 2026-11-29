@@ -1,0 +1,27 @@
+# The download plan of 2026-11-29 (decision agenda 4.8; docs/preprocessing_phase.md, step 8): the
+# development words whose comparison periods are short of n, each downloaded in every cell of its
+# comparisons (one source per word). Committed on the author's approval.
+# word<TAB>field<TAB>decade<TAB>by<TAB>target_pool<TAB>sample<TAB>reason. by: decade, or year for
+# the yearly words in their field (experiment 3); target_pool: the usage pool aimed at, per decade
+# or per year; sample: the works asked for, per decade or per year, the target divided by the
+# word's trial yield with a 25% margin (docs/preprocessing_phase.md, "The download trial"); every
+# matching work is taken where OpenAlex holds fewer. reason: the regular pool the cell holds now.
+word	field	decade	by	target_pool	sample	reason
+attention	ai	1990	year	100	140	yearly series; regular pool 154
+attention	ai	2000	year	100	140	yearly series; regular pool 146
+attention	ai	2010	year	100	140	yearly series; regular pool 300
+attention	ai	2020	year	100	140	yearly series; regular pool 847
+attention	psychology	2010	decade	500	696	regular pool 424
+attention	psychology	2020	decade	500	696	one source per word; regular pool 506
+alignment	ai	2010	year	100	134	yearly series; regular pool 99
+alignment	ai	2020	year	100	134	yearly series; regular pool 302
+platform	communication	2000	year	100	148	yearly series; regular pool 124
+platform	communication	2010	year	100	148	yearly series; regular pool 501
+embedding	ai	2010	decade	500	1053	regular pool 179
+embedding	ai	2020	decade	500	1053	regular pool 480
+component	ai	2010	decade	500	683	regular pool 455
+component	ai	2020	decade	500	683	one source per word; regular pool 531
+having	ai	2010	decade	500	7169	regular pool 177
+having	ai	2020	decade	500	7169	regular pool 122
+consciousness	philosophy	2010	decade	500	738	regular pool 458
+consciousness	philosophy	2020	decade	500	738	one source per word; regular pool 640
