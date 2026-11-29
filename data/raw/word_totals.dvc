@@ -1,0 +1,6 @@
+outs:
+- md5: 3f18c956068ca16273f32f863842cf80.dir
+  size: 11437
+  nfiles: 1
+  hash: md5
+  path: word_totals
