@@ -812,6 +812,41 @@ the others by decade (a pool of 500); a sample is the target divided by the tria
   cells' records were complete, so the run asked nothing about them and left their trees as
   registered.
 
+**The downloads through the corpus stages (2026-11-29)** (the stages run one at a time with
+`dvc repro --single-item`, from the staging tables to the sentence view; the usages with
+`build-usages --resume`, which keeps the regular parts the transformer wrote, then `dvc commit`;
+the last record is `1282a27`).
+- **The regular samples are unchanged.** Checksums of the 795 regular stage files were taken before
+  the run. After it, 708 are byte-identical: the three decision tables and every regular part of
+  the repaired texts, sentences, sentence languages, annotated abstracts, static view, abstracts
+  table, sentence view and usages. The other 87 are files of the spaCy document cache, which is
+  written again on every pass and is not in the DVC store; the stages that read it gave identical
+  outputs.
+- **The corpus rules keep 29,709 of the 29,935 downloaded abstracts (99.2%).** They drop 140
+  near-duplicates, 40 web scrapes, 26 texts not in English and 20 others. A search for a word
+  returns works whose abstract holds it, so few are empty or not abstracts.
+- **The usages:** 24,073 of the downloaded words, 15,252 drawn, before the junk gate's top-up and
+  the damage detector read them.
+
+  | Word | Cell | Works | Drawn usages |
+  |---|---|---|---|
+  | *attention* | AI 1990s, 2000s, 2010s, 2020s | 1,108, 1,400, 1,400, 984 | 1,020, 1,347, 1,373, 962 |
+  | *attention* | psychology 2010s, 2020s | 696, 696 | 632, 662 |
+  | *alignment* | AI 2010s, 2020s | 1,340, 947 | 1,310, 938 |
+  | *platform* | communication 2000s, 2010s | 598, 1,480 | 570, 1,425 |
+  | *embedding* | AI 2010s, 2020s | 1,053, 1,053 | 642, 789 |
+  | *component* | AI 2010s, 2020s | 683, 683 | 673, 680 |
+  | *having* | AI 2010s, 2020s | 7,169, 7,169 | 474, 330 |
+  | *consciousness* | philosophy 2010s, 2020s | 738, 738 | 711, 714 |
+
+- ***having* is short in both cells** before any exclusion: 474 and 330 drawn usages. The trial's
+  share of works holding the form, 10.0% of 200 works in the 2010s, was too high: the download
+  gives 6.6% in the 2010s and 4.6% in the 2020s, which was not trialled. A pool of 500 would need
+  about 9,000 works in the 2010s and about 12,500 in the 2020s, over the limit of 10,000 at which
+  the author decides.
+- ***platform* in communication in the 2000s** holds 570 drawn usages from every work OpenAlex
+  holds; whether its pool reaches 500 depends on the exclusions.
+
 **Decided 2026-11-29** (the author, on Claude's recommendation), after the gap report:
 - **No second private check of the held-out comparisons.** The author's review of 2026-11-19
   judged every held-out word with its sources (`docs/held_out.md`). The redraft adds no judgement:
