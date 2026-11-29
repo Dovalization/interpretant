@@ -9,7 +9,10 @@ import pytest
 from interpretant.catalog.raw import RawWork
 from interpretant.corpus.deduplication import (
     NEAR_DUPLICATE,
+    KeptIndex,
+    build_kept_index,
     build_shingles,
+    mark_download_near_duplicates,
     mark_near_duplicates,
     minhash_signatures,
 )
@@ -147,3 +150,75 @@ def test_mark_near_duplicates_compares_the_kept_text_only() -> None:
         table, threshold=0.5, candidate_threshold=0.4, signatures=signatures_of(table)
     )
     assert dropped_reasons(marked) == {1: None, 2: None}
+
+
+THIRD = " ".join(f"third{index}" for index in range(100)) + "."
+THIRD_REVISED = " ".join(["revised", *THIRD.split()[1:]])
+
+
+def regular_index() -> KeptIndex:
+    """The kept regular works: 1 holds the original text, 2 an unrelated one."""
+    regular = abstracts_table(
+        [abstract_row(1, [ORIGINAL], year=2015), abstract_row(2, [UNRELATED], year=2016)]
+    )
+    return build_kept_index(regular, signatures_of(regular), candidate_threshold=0.6)
+
+
+def download_table() -> pl.DataFrame:
+    """Work 1 again, an earlier revision of its text, and a new text with its later revision."""
+    return abstracts_table(
+        [
+            abstract_row(1, [ORIGINAL], year=2015),
+            abstract_row(3, [REVISED], year=2010),
+            abstract_row(4, [THIRD], year=2012),
+            abstract_row(5, [THIRD_REVISED], year=2014),
+        ]
+    )
+
+
+def test_a_download_is_checked_against_the_kept_regular_works_and_its_own() -> None:
+    download = download_table()
+
+    marked = mark_download_near_duplicates(
+        download, regular_index(), threshold=0.8, signatures=signatures_of(download)
+    )
+
+    # Its own regular copy does not drop work 1; work 3 is dropped though it is the earlier one
+    assert dropped_reasons(marked) == {1: None, 3: NEAR_DUPLICATE, 4: None, 5: NEAR_DUPLICATE}
+    work_ids = download["work_id"]
+    assert marked["duplicate_of"].to_list() == [None, work_ids[0], None, work_ids[2]]
+
+
+def test_the_index_serves_the_next_download_as_it_was() -> None:
+    kept = regular_index()
+    download = download_table()
+    later = abstracts_table([abstract_row(6, [THIRD_REVISED], year=2020)])
+
+    first = mark_download_near_duplicates(
+        download, kept, threshold=0.8, signatures=signatures_of(download)
+    )
+    again = mark_download_near_duplicates(
+        download, kept, threshold=0.8, signatures=signatures_of(download)
+    )
+    other = mark_download_near_duplicates(
+        later, kept, threshold=0.8, signatures=signatures_of(later)
+    )
+
+    assert again.equals(first)
+    # Another download is not compared with the first one's works
+    assert dropped_reasons(other) == {6: None}
+
+
+def test_a_download_ignores_its_abstracts_already_dropped() -> None:
+    download = abstracts_table(
+        [
+            abstract_row(4, [THIRD], year=2012, dropped_reason="too_short"),
+            abstract_row(5, [THIRD_REVISED], year=2014),
+        ]
+    )
+
+    marked = mark_download_near_duplicates(
+        download, regular_index(), threshold=0.8, signatures=signatures_of(download)
+    )
+
+    assert dropped_reasons(marked) == {4: "too_short", 5: None}

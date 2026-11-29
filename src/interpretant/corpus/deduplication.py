@@ -11,6 +11,11 @@ recorded. Shingles are hashed with MurmurHash3 (``mmh3``), the faster
 hash datasketch's documentation shows in place of its default SHA-1, which took 24% of the
 corpus build. Each abstract's signature depends on its text alone, so signatures are made apart
 (``minhash_signatures``, by part in worker processes) and only the comparison runs in order.
+
+A word download (decision agenda 4.8) is checked after the regular samples and changes nothing in
+them: each of its abstracts is compared with the regular abstracts kept at the end of their pass
+and with the download's own earlier abstracts (``build_kept_index``,
+``mark_download_near_duplicates``).
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ from __future__ import annotations
 import gc
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
@@ -36,6 +42,8 @@ PERMUTATION_COUNT = 128
 SEED = 1
 SCHEME = "affine32"
 _SHINGLE_CACHE_SIZE = 50_000
+# Before a download's work id in the index, where the regular works go by their work id alone
+_DOWNLOAD_KEY = "download\0"
 
 
 def build_shingles(text: str, removals: Sequence[Removal]) -> set[bytes]:
@@ -152,6 +160,130 @@ def mark_near_duplicates(
     )
     return (
         abstracts.join(found, on="work_id", how="left", maintain_order="left")
+        .with_columns(
+            pl.when(pl.col("original").is_not_null())
+            .then(pl.lit(NEAR_DUPLICATE))
+            .otherwise(pl.col("dropped_reason"))
+            .alias("dropped_reason"),
+            pl.coalesce("original", "duplicate_of").alias("duplicate_of"),
+        )
+        .drop("original")
+    )
+
+
+@dataclass(frozen=True)
+class KeptIndex:
+    """The kept regular abstracts a download is checked against.
+
+    An LSH index of their signatures by work id, and each one's year, text and removals.
+    """
+
+    lsh: MinHashLSH
+    rows: Mapping[str, tuple[int, str, Sequence[Mapping[str, Any]]]]
+
+
+def build_kept_index(
+    kept: pl.DataFrame,
+    signatures: Mapping[str, np.ndarray],
+    *,
+    candidate_threshold: float,
+    advance: Callable[[int], None] | None = None,
+) -> KeptIndex:
+    """Index the kept abstracts that have a signature, for ``mark_download_near_duplicates``.
+
+    ``kept`` holds the regular abstracts left at the end of their pass; ``advance`` is called
+    with 1 for each, for a progress display.
+    """
+    lsh_index = MinHashLSH(threshold=candidate_threshold, num_perm=PERMUTATION_COUNT)
+    rows = {}
+    with _collector_paused():
+        for work_id, year, text, removals in kept.select(
+            "work_id", "year", "text", "removals"
+        ).iter_rows():
+            if advance is not None:
+                advance(1)
+            signature = signatures.get(work_id)
+            if signature is None:
+                continue
+            lsh_index.insert(work_id, LeanMinHash(seed=SEED, hashvalues=signature, scheme=SCHEME))
+            rows[work_id] = (year, text, removals)
+    return KeptIndex(lsh=lsh_index, rows=rows)
+
+
+def mark_download_near_duplicates(
+    downloads: pl.DataFrame,
+    kept: KeptIndex,
+    *,
+    threshold: float,
+    signatures: Mapping[str, np.ndarray],
+) -> pl.DataFrame:
+    """Drop each abstract of one word download too similar to a kept one, recording that work.
+
+    ``downloads`` holds one source's abstracts. Those not already dropped are visited earliest
+    first (year, then work id), each with its signature from ``signatures``; an abstract without
+    shingles has none and is left as it is. An abstract is a near-duplicate when its exact Jaccard
+    similarity reaches ``threshold`` with a kept regular abstract, or with an earlier abstract of
+    the download that was kept. Its own regular copy, the same work id, does not count: the
+    download keeps the work for its word. The most similar goes into ``duplicate_of``; on a tie,
+    a regular work before the download's own, then the earliest.
+
+    The download's kept abstracts are added to ``kept``'s index as they are visited and taken out
+    again at the end, so the index serves the next download as it was.
+    """
+    candidates = downloads.filter(pl.col("dropped_reason").is_null()).sort("year", "work_id")
+    position = {work_id: place for place, work_id in enumerate(candidates["work_id"])}
+    own_rows = dict(
+        zip(
+            candidates["work_id"],
+            zip(candidates["text"], candidates["removals"], strict=True),
+            strict=True,
+        )
+    )
+
+    @lru_cache(maxsize=_SHINGLE_CACHE_SIZE)
+    def shingles_of(key: str) -> frozenset[bytes]:
+        if key.startswith(_DOWNLOAD_KEY):
+            text, removals = own_rows[key.removeprefix(_DOWNLOAD_KEY)]
+        else:
+            _, text, removals = kept.rows[key]
+        return frozenset(build_shingles(text, [Removal(**removal) for removal in removals]))
+
+    def rank(key: str) -> tuple[int, int, str]:
+        if key.startswith(_DOWNLOAD_KEY):
+            return 1, position[key.removeprefix(_DOWNLOAD_KEY)], ""
+        return 0, kept.rows[key][0], key
+
+    added: list[str] = []
+    duplicate_of: dict[str, str] = {}
+    try:
+        with _collector_paused():
+            for work_id in candidates["work_id"]:
+                signature = signatures.get(work_id)
+                if signature is None:
+                    continue
+                minhash = LeanMinHash(seed=SEED, hashvalues=signature, scheme=SCHEME)
+                own = shingles_of(_DOWNLOAD_KEY + work_id)
+                matches = [
+                    (similarity, key)
+                    for key in kept.lsh.query(minhash)
+                    if key != work_id
+                    and (similarity := _jaccard(own, shingles_of(key))) >= threshold
+                ]
+                if matches:
+                    _, original = min(matches, key=lambda match: (-match[0], rank(match[1])))
+                    duplicate_of[work_id] = original.removeprefix(_DOWNLOAD_KEY)
+                    continue
+                kept.lsh.insert(_DOWNLOAD_KEY + work_id, minhash)
+                added.append(_DOWNLOAD_KEY + work_id)
+    finally:
+        for key in added:
+            kept.lsh.remove(key)
+    found = pl.DataFrame(
+        {"work_id": list(duplicate_of), "original": list(duplicate_of.values())},
+        schema={"work_id": pl.String(), "original": pl.String()},
+    )
+    return (
+        downloads.join(found, on="work_id", how="left", maintain_order="left")
         .with_columns(
             pl.when(pl.col("original").is_not_null())
             .then(pl.lit(NEAR_DUPLICATE))

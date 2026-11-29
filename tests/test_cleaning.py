@@ -13,6 +13,7 @@ from interpretant.corpus.cleaning import (
     TEMPLATE,
     TEMPLATE_SENTENCE,
     TRUNCATED,
+    find_template_sentences,
     mark_author_cap,
     mark_repeated_sentences,
     mark_template_sentences,
@@ -46,6 +47,28 @@ def test_mark_template_sentences_removes_a_sentence_shared_with_digits_masked() 
     assert removals_of(marked, 7) == [
         ("Published under licence in 1997 by the authors.", TEMPLATE_SENTENCE)
     ]
+
+
+def test_find_template_sentences_lists_the_shared_sentences_with_digits_masked() -> None:
+    templates = find_template_sentences(template_table(20), min_abstracts=20)
+
+    assert templates.to_list() == ["Published under licence in 0 by the authors."]
+    assert find_template_sentences(template_table(19), min_abstracts=20).is_empty()
+
+
+def test_a_known_template_is_removed_however_few_abstracts_share_it() -> None:
+    known = find_template_sentences(template_table(20), min_abstracts=20)
+    few = template_table(2)
+
+    alone = mark_template_sentences(few, min_abstracts=20)
+    marked = mark_template_sentences(few, min_abstracts=20, known_templates=known)
+
+    assert removals_of(alone, 1) == []
+    assert removals_of(marked, 1) == [
+        ("Published under licence in 1991 by the authors.", TEMPLATE_SENTENCE)
+    ]
+    none_known = pl.Series(dtype=pl.String())
+    assert mark_template_sentences(few, min_abstracts=20, known_templates=none_known).equals(alone)
 
 
 def test_mark_template_sentences_ignores_sentences_below_the_count() -> None:

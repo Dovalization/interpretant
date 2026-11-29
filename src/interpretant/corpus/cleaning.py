@@ -25,18 +25,44 @@ TEMPLATE_DROP_SHARE = 0.5
 # probably cut off (decision agenda 4b: the review's "truncated or malformed" category).
 _SENTENCE_END = ".!?"
 _CLOSERS = ")]}\"'”’»"
+# A sentence as the template rule compares it: each run of digits replaced with 0
+_MASKED = pl.col("sentence").str.replace_all(r"\d+", "0")
 
 
-def mark_template_sentences(abstracts: pl.DataFrame, *, min_abstracts: int) -> pl.DataFrame:
+def find_template_sentences(abstracts: pl.DataFrame, *, min_abstracts: int) -> pl.Series:
+    """The template sentences of the abstracts not already dropped, digits masked.
+
+    Each sentence that at least ``min_abstracts`` of them share: what ``mark_template_sentences``
+    removes from the same abstracts, as a list another source's abstracts can be checked against.
+    """
+    sentences = _sentence_rows(abstracts.filter(pl.col("dropped_reason").is_null()))
+    shared = (
+        sentences.select("work_id", _MASKED.alias("masked"))
+        .group_by("masked")
+        .agg(pl.col("work_id").n_unique().alias("abstracts"))
+        .filter(pl.col("abstracts") >= min_abstracts)
+    )
+    return shared["masked"]
+
+
+def mark_template_sentences(
+    abstracts: pl.DataFrame, *, min_abstracts: int, known_templates: pl.Series | None = None
+) -> pl.DataFrame:
     """Remove every sentence shared by at least ``min_abstracts`` abstracts, digits masked.
 
     Sentences are spaCy's, compared after replacing each run of digits with ``0``, and counted
     over every source among the abstracts not already dropped. An abstract whose template
     sentences hold more than half of its sentence characters is dropped as ``template``.
+
+    A sentence among ``known_templates`` (``find_template_sentences`` on the regular samples) is
+    a template however few of these abstracts share it: a word download takes the regular
+    samples' list beside its own counts (decision agenda 4.8).
     """
-    masked = pl.col("sentence").str.replace_all(r"\d+", "0")
+    is_template = pl.col("work_id").n_unique().over(_MASKED) >= min_abstracts
+    if known_templates is not None:
+        is_template = is_template | _MASKED.is_in(known_templates.implode())
     sentences = _sentence_rows(abstracts.filter(pl.col("dropped_reason").is_null())).with_columns(
-        (pl.col("work_id").n_unique().over(masked) >= min_abstracts).alias("is_template")
+        is_template.alias("is_template")
     )
     marked = _add_removals(abstracts, sentences.filter("is_template"), reason=TEMPLATE_SENTENCE)
     template_shares = sentences.group_by("work_id").agg(

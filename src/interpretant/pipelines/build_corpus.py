@@ -8,9 +8,18 @@ cap: 2.3, 2.5), flags abstracts for the corpus review from their works' OpenAlex
 from their text (4b), and saves the abstracts table's parts. The rules compare abstracts across
 the corpus, so this stage always reads every part; it takes minutes, so changing a rule's
 threshold never redoes the pass.
+
+The word downloads (decision agenda 4.8) are passed after the regular samples, one download at a
+time, and change nothing in them: the regular samples' rules are decided on the regular samples
+alone. A download takes the regular samples' template sentences beside its own, and each of its
+abstracts is compared with the regular abstracts kept and with the download's own; the other rules
+read one abstract or one cell of the download at a time.
 """
 
 from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 import polars as pl
@@ -19,15 +28,22 @@ from pydantic_settings import SettingsConfigDict
 
 from interpretant.catalog.abstracts import load_annotated_abstracts, save_abstracts
 from interpretant.catalog.config import CatalogConfig
-from interpretant.catalog.curated import load_record_kinds
+from interpretant.catalog.curated import RecordKind, load_record_kinds
 from interpretant.catalog.staging import StagingSource, load_staging_table
 from interpretant.corpus.cleaning import (
+    find_template_sentences,
     mark_author_cap,
     mark_repeated_sentences,
     mark_template_sentences,
     mark_truncated,
 )
-from interpretant.corpus.deduplication import mark_near_duplicates, minhash_signatures
+from interpretant.corpus.deduplication import (
+    KeptIndex,
+    build_kept_index,
+    mark_download_near_duplicates,
+    mark_near_duplicates,
+    minhash_signatures,
+)
 from interpretant.corpus.record_types import (
     SIGNAL_COLUMNS,
     decide_record_types,
@@ -35,7 +51,14 @@ from interpretant.corpus.record_types import (
     mark_record_types,
 )
 from interpretant.corpus.work_metadata import check_work_metadata, mark_metadata_flags
-from interpretant.pipelines.corpus import CorpusResult, corpus_cells, part_name, summarise
+from interpretant.pipelines.corpus import (
+    CorpusResult,
+    corpus_cells,
+    corpus_parts,
+    download_cells,
+    part_name,
+    summarise,
+)
 from interpretant.pipelines.params import CorpusSelection, ParamsSettings
 from interpretant.pipelines.progress import SILENT, Progress
 from interpretant.pipelines.workers import map_parts
@@ -76,6 +99,7 @@ def build_corpus(
     """
     cells = corpus_cells(catalog, selection)
     parts = [part_name(cell.field, cell.decade) for cell in cells]
+    download_parts = corpus_parts(download_cells(catalog, selection))
     progress.stage("loading the annotated parts")
     annotated = load_annotated_abstracts(catalog, parts)
     table = pl.concat(
@@ -96,6 +120,12 @@ def build_corpus(
     )
     table = mark_record_types(table, decide_record_types(signals, kinds), kinds)
     progress.stage("template sentences")
+    # The regular samples' template list, for the downloads: read before the rule marks it
+    templates = (
+        find_template_sentences(table, min_abstracts=settings.template_min_abstracts)
+        if download_parts
+        else pl.Series(dtype=pl.String())
+    )
     table = mark_template_sentences(table, min_abstracts=settings.template_min_abstracts)
     progress.stage("repeated sentences")
     table = mark_repeated_sentences(table)
@@ -117,11 +147,90 @@ def build_corpus(
     progress.stage("review flags")
     table = mark_truncated(mark_metadata_flags(table, staging["openalex"]))
     tables = {part: table.filter(pl.col(_PART) == part).drop(_PART) for part in parts}
+    if download_parts:
+        progress.stage("indexing the kept regular works", total=table.height)
+        kept = build_kept_index(
+            table.filter(pl.col("dropped_reason").is_null()),
+            signatures,
+            candidate_threshold=settings.near_duplicate_candidate_threshold,
+            advance=progress.advance,
+        )
+        del signatures
+        rules = _DownloadRules(settings, kinds, staging, templates, kept)
+        tables |= _build_downloads(
+            catalog, download_parts, rules, process_count=process_count, progress=progress
+        )
     progress.stage("saving the parts", total=len(tables))
     for part, rows in tables.items():
         save_abstracts(catalog, rows, part=part)
         progress.advance()
     return summarise(tables)
+
+
+@dataclass(frozen=True)
+class _DownloadRules:
+    """What the downloads' pass takes from the regular samples' pass, and the rules' settings."""
+
+    settings: BuildCorpusSettings
+    kinds: Mapping[str, RecordKind]
+    staging: Mapping[StagingSource, pl.DataFrame]
+    templates: pl.Series
+    kept: KeptIndex
+
+
+def _build_downloads(
+    catalog: CatalogConfig,
+    parts: Sequence[str],
+    rules: _DownloadRules,
+    *,
+    process_count: int,
+    progress: Progress,
+) -> dict[str, pl.DataFrame]:
+    """The word downloads' parts with the corpus-level rules applied, one download at a time.
+
+    Inside one download a work has one record, so each rule runs as on the regular samples.
+
+    Raises:
+        ValueError: if a downloaded work has no row in OpenAlex's staging table.
+        FileNotFoundError: naming the download parts the spaCy pass has not annotated yet.
+    """
+    progress.stage("loading the downloads' annotated parts")
+    annotated = load_annotated_abstracts(catalog, parts)
+    table = pl.concat(
+        part.with_columns(pl.lit(name).alias(_PART)) for name, part in annotated.items()
+    )
+    check_work_metadata(table, rules.staging["openalex"])
+    by_source = table.partition_by("source", as_dict=True, maintain_order=True)
+    progress.stage("the downloads' corpus rules", total=table.height)
+    built = [
+        _apply_download_rules(rows, rules, process_count=process_count, progress=progress)
+        for rows in by_source.values()
+    ]
+    done = pl.concat(built) if built else table
+    return {part: done.filter(pl.col(_PART) == part).drop(_PART) for part in parts}
+
+
+def _apply_download_rules(
+    rows: pl.DataFrame, rules: _DownloadRules, *, process_count: int, progress: Progress
+) -> pl.DataFrame:
+    """One download's abstracts with every corpus-level rule applied, in the regular order."""
+    settings, staging = rules.settings, rules.staging
+    signals = join_record_signals(rows, staging["openalex"], staging["crossref"], staging["pubmed"])
+    rows = mark_record_types(rows, decide_record_types(signals, rules.kinds), rules.kinds)
+    rows = mark_template_sentences(
+        rows, min_abstracts=settings.template_min_abstracts, known_templates=rules.templates
+    )
+    rows = mark_repeated_sentences(rows)
+    candidates = rows.filter(pl.col("dropped_reason").is_null())
+    signatures = _signatures(candidates, process_count=process_count, progress=progress)
+    rows = mark_download_near_duplicates(
+        rows, rules.kept, threshold=settings.near_duplicate_threshold, signatures=signatures
+    )
+    progress.advance(rows.height - candidates.height)
+    rows = mark_author_cap(
+        rows, max_share=settings.author_cap_share, floor=settings.author_cap_floor
+    )
+    return mark_truncated(mark_metadata_flags(rows, staging["openalex"]))
 
 
 def _signatures(
