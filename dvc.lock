@@ -791,14 +791,14 @@ stages:
       nfiles: 90
     - path: data/raw/openalex_downloads
       hash: md5
-      md5: f9179db38272fd1b65ab1a337ad2fbc2.dir
-      size: 14956275
-      nfiles: 19
+      md5: 33204724aa0cb9d3ceb133394d4801a1.dir
+      size: 7903104
+      nfiles: 17
     - path: data/raw/openalex_downloads_metadata
       hash: md5
-      md5: b4d0715103a544c69018fe6e6bb40393.dir
-      size: 33265638
-      nfiles: 18
+      md5: 85f07e3ed45ac821514a96e864994d01.dir
+      size: 16593044
+      nfiles: 16
     - path: data/raw/openalex_metadata
       hash: md5
       md5: edda602f82c1254c4f857f845f249ea5.dir
@@ -946,9 +946,9 @@ stages:
       size: 2275222
     - path: data/interim/repaired_texts
       hash: md5
-      md5: 1d6170ca167eb9b379a53fb629a28eb1.dir
-      size: 266251781
-      nfiles: 106
+      md5: b259f9261bcd90d1b6a103d5f8250d66.dir
+      size: 259973577
+      nfiles: 104
     - path: data/interim/split_words.parquet
       hash: md5
       md5: 70a3616732f2a3b25b39530607317b55
