@@ -128,9 +128,19 @@ def _refuse_repeated_cells(rows: Sequence[DownloadRow]) -> None:
         seen.add(key)
 
 
+def read_download_plan(path: Path) -> list[DownloadRow]:
+    """One plan file's rows, unchecked against the word table.
+
+    Raises:
+        ValueError: if the file's header isn't its columns.
+        pydantic.ValidationError: if a row is malformed.
+    """
+    return [DownloadRow.model_validate(row) for row in _read_rows(path)]
+
+
 def _read_folder(folder: Path) -> list[DownloadRow]:
     files = sorted(folder.glob(f"*{_SUFFIX}")) if folder.exists() else []
-    return [DownloadRow.model_validate(row) for path in files for row in _read_rows(path)]
+    return [row for path in files for row in read_download_plan(path)]
 
 
 def _read_rows(path: Path) -> list[dict[str, str]]:

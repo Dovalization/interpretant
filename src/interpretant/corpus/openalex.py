@@ -236,8 +236,14 @@ def work_record(work: dict[str, Any]) -> dict[str, object]:
 
 
 def cell_filter(field: str, decade: int) -> str:
+    """The filter of a field's research prose with abstracts, in English, in a decade."""
+    return period_filter(field, decade, decade + 9)
+
+
+def period_filter(field: str, first_year: int, last_year: int) -> str:
+    """The filter of a field's research prose with abstracts, in English, over a span of years."""
     return (
-        f"{FIELDS[field]},publication_year:{decade}-{decade + 9},language:en,"
+        f"{FIELDS[field]},publication_year:{first_year}-{last_year},language:en,"
         f"has_abstract:true,type:{'|'.join(RESEARCH_TYPES)}"
     )
 
@@ -310,7 +316,7 @@ def cell_path(raw_dir: Path, field: str, decade: int) -> Path:
     return raw_dir / field / f"{decade}.jsonl.gz"
 
 
-_SELECT = "id,publication_year,type,authorships,abstract_inverted_index"
+WORK_SELECT = "id,publication_year,type,authorships,abstract_inverted_index"
 IDS_PER_REQUEST = 50  # OpenAlex accepts up to 50 values in one OR filter
 
 
@@ -325,21 +331,25 @@ class OpenAlexClient:
     def count(self, filters: str) -> int:
         return int(self._get({"filter": filters, "per-page": 1, "select": "id"})["meta"]["count"])
 
-    def sample_page(self, filters: str, sample: int, seed: int, page: int) -> list[dict[str, Any]]:
+    def sample_page(
+        self, filters: str, sample: int, seed: int, page: int, select: str = WORK_SELECT
+    ) -> list[dict[str, Any]]:
         params = {
             "filter": filters,
             "sample": sample,
             "seed": seed,
             "per-page": PAGE_SIZE,
             "page": page,
-            "select": _SELECT,
+            "select": select,
         }
         results: list[dict[str, Any]] = self._get(params)["results"]
         return results
 
-    def cursor_page(self, filters: str, cursor: str) -> tuple[list[dict[str, Any]], str | None]:
+    def cursor_page(
+        self, filters: str, cursor: str, select: str = WORK_SELECT
+    ) -> tuple[list[dict[str, Any]], str | None]:
         """Return one page of every matching work and the cursor for the next page."""
-        params = {"filter": filters, "per-page": PAGE_SIZE, "cursor": cursor, "select": _SELECT}
+        params = {"filter": filters, "per-page": PAGE_SIZE, "cursor": cursor, "select": select}
         data = self._get(params)
         return data["results"], data["meta"].get("next_cursor")
 

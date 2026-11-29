@@ -19,6 +19,7 @@ from interpretant.cli.compare_corpus import compare_corpus_command
 from interpretant.cli.count_usable_usages import count_usable_usages_command
 from interpretant.cli.count_word_repairs import count_word_repairs_command
 from interpretant.cli.detect_languages import detect_languages_command
+from interpretant.cli.download_abstracts import download_abstracts_command
 from interpretant.cli.draw_junk_gate import draw_junk_gate_command
 from interpretant.cli.draw_usages_audit import draw_usages_audit_command
 from interpretant.cli.fetch_linked_sources import fetch_linked_sources_command
@@ -60,6 +61,7 @@ cli.add_command(build_usages_command)
 cli.add_command(score_records_command)
 cli.add_command(score_usage_damage_command)
 cli.add_command(count_usable_usages_command)
+cli.add_command(download_abstracts_command)
 cli.add_command(fetch_word_totals_command)
 cli.add_command(report_gaps_command)
 cli.add_command(build_junk_gate_command)
