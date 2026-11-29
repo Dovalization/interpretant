@@ -1,6 +1,6 @@
 """OpenAlex's word totals for the comparison cells under the floor (decision agenda 4.8).
 
-For each comparison cell (a comparison and one of its decades) with fewer usable usages than the
+For each comparison cell (a comparison and one of its decades) whose usage pool is under the
 floor, OpenAlex's count of works in that field and decade whose abstract holds the target, with
 the filters a word download uses (``corpus.openalex.cell_filter`` and ``abstract.search``): how
 far a download could raise the cell. Run by hand, not as a stage; its file is registered with
@@ -17,19 +17,19 @@ from typing import Any
 from interpretant.catalog.comparisons import Comparison
 from interpretant.corpus.openalex import cell_filter
 
-# The usable usages by (lemma, field, decade)
-UsableCounts = Mapping[tuple[str, str, int], int]
+# The usage pools by (lemma, field, decade)
+PoolCounts = Mapping[tuple[str, str, int], int]
 
 
 @dataclass(frozen=True)
 class CellUnderFloor:
-    """A comparison cell under the floor: its comparison, target, field, decade and usages."""
+    """A comparison cell under the floor: its comparison, target, field, decade and pool."""
 
     comparison: str
     target: str
     field: str
     decade: int
-    usable: int
+    pool: int
 
 
 class TooManyRequestsError(RuntimeError):
@@ -37,14 +37,14 @@ class TooManyRequestsError(RuntimeError):
 
 
 def find_cells_under_floor(
-    comparisons: Sequence[Comparison], usable: UsableCounts, *, floor: int
+    comparisons: Sequence[Comparison], pools: PoolCounts, *, floor: int
 ) -> list[CellUnderFloor]:
-    """Every comparison cell with fewer usable usages than the floor, in the comparisons' order."""
+    """Every comparison cell whose pool is under the floor, in the comparisons' order."""
     return [
-        CellUnderFloor(comparison.comparison, comparison.target, comparison.field, decade, count)
+        CellUnderFloor(comparison.comparison, comparison.target, comparison.field, decade, pool)
         for comparison in comparisons
         for decade in comparison.decades
-        if (count := usable.get((comparison.target, comparison.field, decade), 0)) < floor
+        if (pool := pools.get((comparison.target, comparison.field, decade), 0)) < floor
     ]
 
 

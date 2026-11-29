@@ -74,7 +74,7 @@ class CatalogConfig(BaseModel):
     damage_detector_metrics: DatasetEntry
     comparisons: DatasetEntry
     held_out_comparisons: DatasetEntry
-    usable_usages: DatasetEntry
+    usage_pools: DatasetEntry
     word_totals: DatasetEntry
     gap_report: DatasetEntry
     gap_report_cells: DatasetEntry

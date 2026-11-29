@@ -900,18 +900,18 @@ sources, the list typed into `build_vector_store.py` and the scope part of `long
 static and contextual target lists barely overlap today: 39 against 11).
 
 **4.8 Downloads** are a curated decision, not a stage. The pipeline reports gaps (word, field,
-period, usable usages, OpenAlex's total of abstracts containing the word, estimated cost); the
+period, usage pool, OpenAlex's total of abstracts containing the word, estimated cost); the
 author approves a committed **download plan** (word, cells, reason); the download script carries
 out only the plan, after the author's go, records what it fetched (counts, totals, seed), and its
 output is registered with `dvc add` (step 9). Order: the plan is drafted from existing counts and
 provisional values; downloads run before the full spaCy pass, so one pass cleans the regular
-samples and the downloads together; after the pass, the gap report counts usable usages in final
+samples and the downloads together; after the pass, the gap report counts usage pools in final
 terms (4.1, 4.2) and any cell still under the floor gets a small curated top-up, after which the
 corpus-level rules (templates, near-duplicates) rerun in full, not as a patch. The thin words are
 sized per year, not per decade, for the yearly series (experiment 3); first candidates:
 *attention* (AI), *platform* (communication), *alignment* (AI). OpenAlex's total of matching
 abstracts is recorded per cell (the share sampled); when it is small, the whole set is
-downloaded; fetching continues until the floor of usable usages is met, since OpenAlex's stemmed
+downloaded; fetching continues until the floor is met, since OpenAlex's stemmed
 search returns related forms. Kept rules: one source per word (a word's cells all regular or all
 downloaded); downloaded cells never feed the static pipeline (the abstracts table marks each
 abstract's source). The floor (500) is provisional. Cost: OpenAlex gives each account $1 of usage
@@ -921,8 +921,9 @@ not added, withdrawn or reclassified (4b), which is why downloads are registered
 *Amended 2026-11-29 (the author):* the corpus-level rules do not rerun in full. The regular
 corpus's decisions (word repairs, templates, near-duplicates) are frozen and applied to the
 downloads, so the regular corpus stays byte-identical and step 7's results stay valid
-(`docs/preprocessing_phase.md`, step 8). The yearly words are downloaded to 100 usable usages a
-year.
+(`docs/preprocessing_phase.md`, step 8). The yearly words are downloaded to a pool of 100 usages
+a year. *Amended 2026-11-29 (the author):* the floor counts each cell's usage pool, the drawn
+usages less the junk exclusions and the OCR-heavy usages, which the main measure leaves out.
 
 **Work metadata.** The raw cells keep only each work's id, year, type, author ids and abstract, so
 an abstract cannot be told from a digitised archive record (4b). Every downloaded work's OpenAlex

@@ -21,7 +21,7 @@ from interpretant.catalog.comparisons import Comparison
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.words import Word
 
-COLUMNS = ["word", "field", "decade", "by", "target_usable", "sample", "reason"]
+COLUMNS = ["word", "field", "decade", "by", "target_pool", "sample", "reason"]
 _SUFFIX = ".tsv"
 
 
@@ -29,7 +29,7 @@ class DownloadRow(BaseModel):
     """One planned cell: a word in a field and decade, sampled per decade or per year.
 
     ``sample`` is the number of works asked for in the decade, or in each of its years when ``by``
-    is ``year``; ``target_usable`` the usable usages the sample aims at, per decade or per year.
+    is ``year``; ``target_pool`` the usage pool the sample aims at, per decade or per year.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -38,7 +38,7 @@ class DownloadRow(BaseModel):
     field: str
     decade: int
     by: Literal["decade", "year"]
-    target_usable: int = Field(gt=0)
+    target_pool: int = Field(gt=0)
     sample: int = Field(gt=0)
     reason: str
 

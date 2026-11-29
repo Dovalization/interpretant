@@ -423,11 +423,11 @@ stages:
       - ${damage_detector_metrics.path}:
           cache: false
 
-  # Every word's usable usages per field and year (docs/preprocessing_phase.md, step 8): drawn
-  # usages of kept regular abstracts, less the junk gate's exclusions, the damage detector's
-  # OCR-heavy usages counted beside them. The gap report and the held-out draft read it.
-  count_usable_usages:
-    cmd: interpretant count-usable-usages
+  # Every word's usage pool per field and year (docs/preprocessing_phase.md, step 8): drawn
+  # usages of kept regular abstracts, less the junk gate's exclusions and the damage detector's
+  # OCR-heavy usages, counted beside the pool. The gap report and the held-out draft read it.
+  count_usage_pools:
+    cmd: interpretant count-usage-pools
     deps:
       - src/interpretant/catalog/abstracts.py
       - src/interpretant/catalog/config.py
@@ -437,20 +437,20 @@ stages:
       - src/interpretant/catalog/schemas.py
       - src/interpretant/catalog/usage_damage.py
       - src/interpretant/catalog/usages.py
-      - src/interpretant/cli/count_usable_usages.py
-      - src/interpretant/pipelines/count_usable_usages.py
+      - src/interpretant/cli/count_usage_pools.py
+      - src/interpretant/pipelines/count_usage_pools.py
       - src/interpretant/pipelines/progress.py
-      - src/interpretant/usages/usable_usages.py
+      - src/interpretant/usages/usage_pools.py
       - ${usages.path}
       - ${abstracts.path}
       - ${junk_exclusions.path}
       - ${usage_damage_scores.path}
     outs:
-      - ${usable_usages.path}
+      - ${usage_pools.path}
 
   # The gap report (decision agenda 4.8; docs/preprocessing_phase.md, step 8): each comparison
-  # cell against the floor, from the comparisons (the held-out ones tracked by DVC), the usable
-  # usages and OpenAlex's word totals (fetch-word-totals, by hand, registered with dvc add).
+  # cell against the floor, from the comparisons (the held-out ones tracked by DVC), the usage
+  # pools and OpenAlex's word totals (fetch-word-totals, by hand, registered with dvc add).
   report_gaps:
     cmd: interpretant report-gaps
     deps:
@@ -465,12 +465,12 @@ stages:
       - src/interpretant/pipelines/progress.py
       - src/interpretant/pipelines/report_gaps.py
       - src/interpretant/review/gap_report.py
-      - src/interpretant/usages/usable_usages.py
+      - src/interpretant/usages/usage_pools.py
       - ${comparisons.path}
       - ${held_out_comparisons.path}
       - ${words.path}
       - ${held_out_words.path}
-      - ${usable_usages.path}
+      - ${usage_pools.path}
       - ${word_totals.path}
     params:
       - corpus

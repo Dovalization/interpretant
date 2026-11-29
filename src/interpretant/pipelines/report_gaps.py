@@ -1,6 +1,6 @@
 """The gap report (decision agenda 4.8; docs/preprocessing_phase.md, step 8).
 
-Reads the comparisons (development and held-out), the usable usages and OpenAlex's word totals,
+Reads the comparisons (development and held-out), the usage pools and OpenAlex's word totals,
 and writes each comparison cell against the floor (``review.gap_report``) as a table and a page,
 with its counts by purpose in git. The yearly words' usages are reported per year.
 """
@@ -14,7 +14,7 @@ import polars as pl
 from interpretant.catalog.comparisons import load_comparisons
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.gap_report_tables import (
-    load_usable_usages,
+    load_usage_pools,
     load_word_totals,
     save_gap_report,
 )
@@ -26,7 +26,7 @@ from interpretant.review.gap_report import (
     render_gap_page,
     summarize_gaps,
 )
-from interpretant.usages.usable_usages import sum_by_decade
+from interpretant.usages.usage_pools import sum_by_decade
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,7 @@ def report_gaps(
     """Write the gap report.
 
     Raises:
-        FileNotFoundError: if the held-out comparisons, the usable usages or a word table is
+        FileNotFoundError: if the held-out comparisons, the usage pools or a word table is
             missing.
         ValueError: if a comparison breaks a rule of the table.
     """
@@ -56,10 +56,10 @@ def report_gaps(
     comparisons = load_comparisons(
         catalog, load_words(catalog), fields=corpus.fields, decades=corpus.decades
     )
-    usable = load_usable_usages(catalog)
+    pools = load_usage_pools(catalog)
     counts = {
-        (word, field, decade): (count, ocr_heavy)
-        for word, field, decade, count, ocr_heavy in sum_by_decade(usable).iter_rows()
+        (word, field, decade): (pool, ocr_heavy)
+        for word, field, decade, pool, ocr_heavy in sum_by_decade(pools).iter_rows()
     }
     totals = {
         (comparison, decade): total
@@ -71,8 +71,8 @@ def report_gaps(
         schema={"word": pl.String(), "field": pl.String()},
         orient="row",
     )
-    yearly = usable.join(yearly_pairs, on=["word", "field"], how="semi").select(
-        "word", "field", "year", "usable"
+    yearly = pools.join(yearly_pairs, on=["word", "field"], how="semi").select(
+        "word", "field", "year", "pool"
     )
     summary = summarize_gaps(cells, floor=settings.floor, n_per_period=settings.n_per_period)
     page = render_gap_page(cells, yearly, floor=settings.floor, n_per_period=settings.n_per_period)

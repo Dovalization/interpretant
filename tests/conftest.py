@@ -108,7 +108,7 @@ def catalog_text() -> str:
         "damage_detector_metrics:\n  path: metrics/damage_detector.json\n  format: json\n"
         "comparisons:\n  path: curated/comparisons.tsv\n  format: tsv\n"
         "held_out_comparisons:\n  path: curated/held_out_comparisons.tsv\n  format: tsv\n"
-        "usable_usages:\n  path: data/usable_usages.parquet\n  format: parquet\n"
+        "usage_pools:\n  path: data/usage_pools.parquet\n  format: parquet\n"
         "word_totals:\n  path: data/word_totals\n  format: json\n"
         "gap_report:\n  path: data/gap_report.md\n  format: markdown\n"
         "gap_report_cells:\n  path: data/gap_report.parquet\n  format: parquet\n"

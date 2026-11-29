@@ -604,9 +604,10 @@ deviations there.
    table, valid fields and periods), approved by the author.
 2. **The `params.yaml` section `report_gaps`:** floor 500 (provisional), caps by role (candidates
    300), and words sized by year (*attention* AI, *platform* communication, *alignment* AI).
-3. **`usages/…count_usable_usages`:** kept regular abstracts with at least one drawn in-scope
-   usage, per word × field × decade or year.
-   - The floor applies to these usable usages, not to abstracts in general. That is how the
+3. **`usages/…count_usage_pools`:** each word's usage pool per field and year, summed per
+   decade: its drawn usages in kept regular abstracts, less the junk gate's exclusions and the
+   OCR-heavy usages, which are counted beside the pool.
+   - The floor applies to these pools, not to abstracts in general. That is how the
      literature sets floors: 100 uses per period in SemEval-2020 and DWUG, at least 50 in
      Montariol et al. 2021. So 500 is generous.
    - The report adds each word's dispersion over abstracts (Gries 2008, DP) per cell.
@@ -648,10 +649,10 @@ exclusions:
 - **The held-out comparisons** go in `curated/held_out_comparisons.tsv`, tracked by DVC beside
   `curated/held_out.tsv`. A script drafts them from the held-out evidence: a change compares the
   decade before its arrival with the arrival decade (the rule of 50 the set was built on), in the
-  evidence field with the most usable usages in the smaller period; a stable word takes the
-  adjacent decades and the evidence field with the most usable usages in its smaller period. The
+  evidence field with the largest usage pool in the smaller period; a stable word takes the
+  adjacent decades and the evidence field with the largest pool in its smaller period. The
   author checks the words privately; outputs name them by their sealed names.
-- **The floor stays 500** usable usages per comparison cell. The cells under it are mostly the
+- **The floor stays 500** usages per comparison cell. The cells under it are mostly the
   documented changes' early periods (*attention* AI 2010s 328, *alignment* AI 2010s 102,
   *platform* communication 2000s 135), the same three words the yearly series downloads anyway.
 - **n is 500** usages per period for every comparison, target and controls alike (6.3's cap). At
@@ -669,7 +670,7 @@ exclusions:
   damage scores). `compare-corpus` must show no change in a regular cell, stricter than the 0.1%
   bar.
 - **The yearly words** (*attention* in AI, *platform* in communication, *alignment* in AI) are
-  downloaded to 100 usable usages a year, over the years of their compared decades; thin years are
+  downloaded to a pool of 100 usages a year, over the years of their compared decades; thin years are
   pooled as experiment 3 allows. Every other downloaded cell aims at the floor.
 - **The 11 old downloads stay archived and unregistered.** Every word is downloaded again under one
   procedure: the current filters, the work metadata in the same request, a seed and a manifest.
@@ -681,6 +682,15 @@ exclusions:
 - **Names.** A download part is `<field>_<decade>.<token>`, with source `download:<token>`; the
   token is the lemma, or `h-` and the sealed name's hex digits for a held-out word, so no name or
   path shows a held-out word.
+
+**Decided 2026-11-29** (the author), after step 7 closed:
+- **The floor counts the usage pool:** a cell's drawn usages in kept regular abstracts, less
+  the junk exclusions and the OCR-heavy usages, since the main measure leaves out both (step 7's
+  remedies). The OCR-heavy usages are counted beside the pool, for the version of the measures
+  reported with them. The count first planned ("usable usages") kept the OCR-heavy usages in,
+  so a cell at the floor could give the main measure fewer than n usages: about 20% of the
+  1950s' usages are OCR-heavy. More cells fall under the floor, mostly in early decades, and the
+  top-up grows with them.
 
 ## Order, gates and runtimes
 

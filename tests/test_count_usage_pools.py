@@ -1,4 +1,4 @@
-"""The count-usable-usages stage on synthetic records: what counts as a usable usage.
+"""The count-usage-pools stage on synthetic records: what a word's pool holds.
 
 Records 1 to 40 in the 1990s (years 1990 to 1999 by record number) and 41 to 60 in 2005, every
 fifth also holding the held-out word. Record 7 is dropped and record 8 is not from a regular
@@ -17,11 +17,11 @@ import pytest
 
 from interpretant.catalog.abstracts import load_abstracts_part, save_abstracts
 from interpretant.catalog.config import read_catalog
-from interpretant.catalog.gap_report_tables import USABLE_USAGES_COLUMNS, load_usable_usages
+from interpretant.catalog.gap_report_tables import USAGE_POOLS_COLUMNS, load_usage_pools
 from interpretant.catalog.junk_gate_tables import save_junk_exclusions
 from interpretant.catalog.usage_damage import USAGE_DAMAGE_SCORES_COLUMNS, save_usage_damage_scores
-from interpretant.pipelines.count_usable_usages import count_usable_usages
-from interpretant.usages.usable_usages import sum_by_decade
+from interpretant.pipelines.count_usage_pools import count_usage_pools
+from interpretant.usages.usage_pools import sum_by_decade
 from tests.junk_gate_records import SyntheticRecord, work_id, write_records, write_words
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -77,27 +77,31 @@ def corpus(tmp_path: Path) -> SimpleNamespace:
     return SimpleNamespace(catalog=catalog, damage=damage)
 
 
-def expected(numbers: range, word: str) -> int:
+def expected(numbers: range, word: str) -> tuple[int, int]:
+    """The pool and the OCR-heavy usages beside it: every fourth record is flagged."""
     held = word == "network"
     excluded = {10} if held else {3}
-    return sum(
-        1
+    counted = [
+        number
         for number in numbers
         if (not held or number in WITH_NETWORK)
         and number not in NOT_COUNTED
         and number not in excluded
-    )
+    ]
+    flagged = sum(1 for number in counted if number % 4 == 0)
+    return len(counted) - flagged, flagged
 
 
-def test_usable_usages_leave_out_dropped_downloaded_and_excluded_usages(
+def test_pools_leave_out_dropped_downloaded_excluded_and_ocr_heavy_usages(
     corpus: SimpleNamespace,
 ) -> None:
-    result = count_usable_usages(corpus.catalog)
+    result = count_usage_pools(corpus.catalog)
 
-    usable = load_usable_usages(corpus.catalog)
-    assert usable.schema == USABLE_USAGES_COLUMNS
+    pools = load_usage_pools(corpus.catalog)
+    assert pools.schema == USAGE_POOLS_COLUMNS
     by_decade = {
-        (word, decade): count for word, _, decade, count, _ in sum_by_decade(usable).iter_rows()
+        (word, decade): (pool, ocr_heavy)
+        for word, _, decade, pool, ocr_heavy in sum_by_decade(pools).iter_rows()
     }
     assert by_decade == {
         ("attention", 1990): expected(range(1, 41), "attention"),
@@ -105,22 +109,27 @@ def test_usable_usages_leave_out_dropped_downloaded_and_excluded_usages(
         ("network", 1990): expected(range(1, 41), "network"),
         ("network", 2000): expected(range(41, 61), "network"),
     }
-    assert result.usable == sum(by_decade.values())
-    assert set(usable["field"]) == {"ai"}
+    assert result.pool == sum(pool for pool, _ in by_decade.values())
+    assert result.ocr_heavy == sum(flagged for _, flagged in by_decade.values())
+    assert set(pools["field"]) == {"ai"}
 
 
-def test_the_count_is_per_year_and_counts_the_ocr_heavy_usages(corpus: SimpleNamespace) -> None:
-    count_usable_usages(corpus.catalog)
+def test_the_count_is_per_year_with_the_ocr_heavy_usages_beside_the_pool(
+    corpus: SimpleNamespace,
+) -> None:
+    count_usage_pools(corpus.catalog)
 
-    usable = load_usable_usages(corpus.catalog)
-    attention_1994 = usable.filter((pl.col("word") == "attention") & (pl.col("year") == 1994))
-    # Records 4, 14, 24 and 34: all counted, and 4, 24 flagged (every fourth record)
-    assert attention_1994.select("usable", "ocr_heavy").row(0) == (4, 2)
-    assert sorted(set(usable.filter(pl.col("decade") == 1990)["year"])) == list(range(1990, 2000))
+    pools = load_usage_pools(corpus.catalog)
+    attention_1994 = pools.filter((pl.col("word") == "attention") & (pl.col("year") == 1994))
+    # Records 4, 14, 24 and 34: 4 and 24 are flagged (every fourth record), 14 and 34 pooled
+    assert attention_1994.select("pool", "ocr_heavy").row(0) == (2, 2)
+    assert sorted(set(pools.filter(pl.col("decade") == 1990)["year"])) == list(range(1990, 2000))
 
 
-def test_a_usable_usage_without_a_damage_score_stops_the_stage(corpus: SimpleNamespace) -> None:
+def test_a_non_junk_usage_without_a_damage_score_stops_the_stage(corpus: SimpleNamespace) -> None:
     save_usage_damage_scores(corpus.catalog, corpus.damage.slice(1))
 
-    with pytest.raises(ValueError, match="1 usable usages of ai have no damage score"):
-        count_usable_usages(corpus.catalog)
+    with pytest.raises(
+        ValueError, match="1 usages of ai outside the junk exclusions have no damage score"
+    ):
+        count_usage_pools(corpus.catalog)

@@ -118,7 +118,7 @@ def test_a_thin_period_and_a_missing_decade_before_are_flagged() -> None:
 
     assert thin.flags == ()
     assert draft(change(fields=("artificial intelligence",)), stable(), counts={})[0].flags == (
-        "under 50 usable usages in a period",
+        "a pool under 50 in a period",
     )
     assert early.comparison.decades == (1970, 1980)
     assert "no decade before the arrival" in early.flags

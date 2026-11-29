@@ -118,7 +118,7 @@ build_usages:
   name_labels: [PERSON, NORP, FAC, ORG, GPE, LOC, PRODUCT, EVENT, WORK_OF_ART, LAW, LANGUAGE]
 
 # The gap report (preprocessing step 8; decision agenda 4.8): a comparison cell needs at least
-# floor usable usages (provisional, kept by the author 2026-11-28); every comparison draws
+# floor usages in its pool (provisional, kept by the author 2026-11-28); every comparison draws
 # n_per_period usages per period, target and controls alike (agenda 6.3's cap, 500: at 1,000 too
 # few controls reach n in a regular cell); candidates keep a lower cap. The yearly words are counted
 # per year in their field (experiment 3).

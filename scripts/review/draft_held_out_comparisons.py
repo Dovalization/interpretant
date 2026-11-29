@@ -1,21 +1,21 @@
-"""Draft the held-out comparisons from the held-out evidence and the usable usages (step 8).
+"""Draft the held-out comparisons from the held-out evidence and the usage pools (step 8).
 
 The rule (the author, 2026-11-28; docs/preprocessing_phase.md, step 8):
 
 - **A change** compares the decade before its arrival decade with the arrival decade, the rule of
-  50 the set was built on (docs/held_out.md). Its field is the evidence field with the most usable
-  usages in the smaller of the two periods.
-- **A stable word** takes the pair of adjacent decades and the evidence field with the most usable
-  usages in the smaller period.
+  50 the set was built on (docs/held_out.md). Its field is the evidence field with the largest
+  usage pool in the smaller of the two periods.
+- **A stable word** takes the pair of adjacent decades and the evidence field with the largest
+  usage pool in the smaller period.
 
 A tie goes to more usages over both periods, then to the later pair, then to the first field in
 the corpus's order. A comparison is flagged when its arrival decade has no decade before it in the
-corpus (the check then refuses it), or when its smaller period holds fewer than 50 usable usages.
+corpus (the check then refuses it), or when its smaller period's pool holds fewer than 50 usages.
 
 It writes ``curated/held_out_comparisons.tsv`` (tracked by DVC, never git) and prints only sealed
 names, fields, decades, counts and flags, so no output names a held-out word. It refuses to replace
 an existing file without ``--replace``. Run on the runner from the repository root, after
-``count-usable-usages``: ``python scripts/review/draft_held_out_comparisons.py``.
+``count-usage-pools``: ``python scripts/review/draft_held_out_comparisons.py``.
 """
 
 from __future__ import annotations
@@ -36,10 +36,10 @@ from interpretant.catalog.comparisons import (
     check_comparisons,
 )
 from interpretant.catalog.config import CatalogConfig, read_catalog
-from interpretant.catalog.gap_report_tables import load_usable_usages
+from interpretant.catalog.gap_report_tables import load_usage_pools
 from interpretant.catalog.words import Word, load_words
 from interpretant.pipelines.params import CorpusSelection
-from interpretant.usages.usable_usages import sum_by_decade
+from interpretant.usages.usage_pools import sum_by_decade
 
 # The evidence names fields in words; the corpus by code
 FIELD_CODES = {
@@ -60,16 +60,16 @@ RULE_OF_FIFTY = 50
 HEADER = """\
 # The held-out comparisons (decision agenda 4.7 and 6.2; docs/preprocessing_phase.md, step 8),
 # drafted by scripts/review/draft_held_out_comparisons.py from curated/held_out_evidence.jsonl and
-# the usable usages, by the author's rule of 2026-11-28. Tracked by DVC with the held-out words;
+# the usage pools, by the author's rule of 2026-11-28. Tracked by DVC with the held-out words;
 # never committed to git. Columns as in curated/comparisons.tsv.
 """
-# Counts of usable usages by (lemma, field code, decade)
+# The usage pools by (lemma, field code, decade)
 Counts = Mapping[tuple[str, str, int], int]
 
 
 @dataclass(frozen=True)
 class Draft:
-    """One drafted comparison, its two periods' usable usages and its flags."""
+    """One drafted comparison, its two periods' pools and its flags."""
 
     comparison: Comparison
     usages: tuple[int, int]
@@ -127,7 +127,7 @@ def draft_comparison(
     if pair[0] not in decades:
         flags.append("no decade before the arrival")
     if min(early, late) < RULE_OF_FIFTY:
-        flags.append(f"under {RULE_OF_FIFTY} usable usages in a period")
+        flags.append(f"a pool under {RULE_OF_FIFTY} in a period")
     comparison = Comparison(
         comparison=build_comparison_id(word.reported_name, code, pair[0]),
         target=word.lemma,
@@ -186,9 +186,9 @@ def describe(drafts: Sequence[Draft], words: Sequence[Word]) -> str:
 
 
 def load_counts(catalog: CatalogConfig) -> dict[tuple[str, str, int], int]:
-    """The usable usages by lemma, field and decade."""
-    by_decade = sum_by_decade(load_usable_usages(catalog))
-    return {(word, code, decade): usable for word, code, decade, usable, _ in by_decade.iter_rows()}
+    """The usage pools by lemma, field and decade."""
+    by_decade = sum_by_decade(load_usage_pools(catalog))
+    return {(word, code, decade): pool for word, code, decade, pool, _ in by_decade.iter_rows()}
 
 
 def main() -> None:

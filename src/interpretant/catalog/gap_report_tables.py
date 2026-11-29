@@ -1,7 +1,8 @@
 """The gap report's tables (docs/preprocessing_phase.md, step 8; decision agenda 4.8).
 
-- **The usable usages** (``usable_usages``): every word's usable usages per field and year, the
-  OCR-heavy ones among them counted, written by ``count_usable_usages``. A word is its lemma.
+- **The usage pools** (``usage_pools``): every word's pool per field and year, the usages its
+  samples are drawn from, with the OCR-heavy usages left out of it counted beside it, written by
+  ``count_usage_pools``. A word is its lemma.
 - **The word totals** (``word_totals``): OpenAlex's count of works whose abstract holds a word,
   per comparison cell under the floor, one JSON file per fetch date (``fetch-word-totals``),
   registered with ``dvc add``. A word appears by its reported name.
@@ -20,13 +21,13 @@ import polars as pl
 
 from interpretant.catalog.config import CatalogConfig
 
-USABLE_USAGES_COLUMNS = pl.Schema(
+USAGE_POOLS_COLUMNS = pl.Schema(
     {
         "word": pl.String(),
         "field": pl.String(),
         "decade": pl.Int64(),
         "year": pl.Int64(),
-        "usable": pl.Int64(),
+        "pool": pl.Int64(),
         "ocr_heavy": pl.Int64(),
     }
 )
@@ -45,7 +46,7 @@ GAP_REPORT_CELLS_COLUMNS = pl.Schema(
         "field": pl.String(),
         "period": pl.String(),
         "decade": pl.Int64(),
-        "usable": pl.Int64(),
+        "pool": pl.Int64(),
         "ocr_heavy": pl.Int64(),
         "short_by": pl.Int64(),
         "openalex_total": pl.Int64(),
@@ -54,28 +55,28 @@ GAP_REPORT_CELLS_COLUMNS = pl.Schema(
 _WORD_TOTALS_SUFFIX = ".json"
 
 
-def save_usable_usages(catalog: CatalogConfig, usable: pl.DataFrame) -> Path:
-    """Write the usable usages, replacing the file.
+def save_usage_pools(catalog: CatalogConfig, pools: pl.DataFrame) -> Path:
+    """Write the usage pools, replacing the file.
 
     Raises:
-        ValueError: if the columns are not the table's (``USABLE_USAGES_COLUMNS``).
+        ValueError: if the columns are not the table's (``USAGE_POOLS_COLUMNS``).
     """
-    return _save_table(catalog.usable_usages.path, usable, USABLE_USAGES_COLUMNS)
+    return _save_table(catalog.usage_pools.path, pools, USAGE_POOLS_COLUMNS)
 
 
-def load_usable_usages(catalog: CatalogConfig) -> pl.DataFrame:
-    """The usable usages.
+def load_usage_pools(catalog: CatalogConfig) -> pl.DataFrame:
+    """The usage pools.
 
     Raises:
-        FileNotFoundError: if ``count_usable_usages`` has not written them.
+        FileNotFoundError: if ``count_usage_pools`` has not written them.
         ValueError: if the columns are not the table's.
     """
-    path = catalog.usable_usages.path
+    path = catalog.usage_pools.path
     if not path.exists():
-        raise FileNotFoundError(f"no usable usages at {path}: run count-usable-usages first")
-    usable = pl.read_parquet(path)
-    _check_columns(usable, USABLE_USAGES_COLUMNS, path)
-    return usable
+        raise FileNotFoundError(f"no usage pools at {path}: run count-usage-pools first")
+    pools = pl.read_parquet(path)
+    _check_columns(pools, USAGE_POOLS_COLUMNS, path)
+    return pools
 
 
 def save_word_totals(

@@ -24,9 +24,9 @@ from interpretant.pipelines.report_gaps import report_gaps
     help="The catalog file naming the inputs and outputs.",
 )
 def report_gaps_command(catalog_file: Path) -> None:
-    """Report each comparison cell's usable usages against the floor (decision agenda 4.8).
+    """Report each comparison cell's usage pool against the floor (decision agenda 4.8).
 
-    Reads the comparisons, the usable usages and OpenAlex's word totals (params.yaml's
+    Reads the comparisons, the usage pools and OpenAlex's word totals (params.yaml's
     report_gaps); writes data/processed/gap_report.md and .parquet and metrics/gap_report.json.
     """
     run_on_command_line(

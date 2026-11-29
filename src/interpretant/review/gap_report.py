@@ -1,7 +1,7 @@
 """The gap report (decision agenda 4.8; docs/preprocessing_phase.md, step 8).
 
-Each comparison cell (a comparison and one of its two decades) against the floor: its usable
-usages, how many of them the damage detector flags OCR-heavy, how far it falls short, and
+Each comparison cell (a comparison and one of its two decades) against the floor: its usage pool,
+the OCR-heavy usages left out of the pool, how far the pool falls short, and
 OpenAlex's total of works holding the word when it was fetched. The yearly words' usages are
 counted per year. A comparison appears by its id, which names a held-out word only by its sealed
 name, so the report never shows one.
@@ -17,7 +17,7 @@ import polars as pl
 from interpretant.catalog.comparisons import Comparison, Purpose
 from interpretant.catalog.gap_report_tables import GAP_REPORT_CELLS_COLUMNS
 
-# The usable and OCR-heavy usages by (lemma, field, decade)
+# The pool and the OCR-heavy usages beside it by (lemma, field, decade)
 DecadeCounts = Mapping[tuple[str, str, int], tuple[int, int]]
 # OpenAlex's totals by (comparison id, decade)
 Totals = Mapping[tuple[str, int], int]
@@ -37,7 +37,7 @@ def build_gap_cells(
     rows = []
     for comparison in comparisons:
         for period, decade in (("early", comparison.early), ("late", comparison.late)):
-            usable, ocr_heavy = counts.get((comparison.target, comparison.field, decade), (0, 0))
+            pool, ocr_heavy = counts.get((comparison.target, comparison.field, decade), (0, 0))
             rows.append(
                 (
                     comparison.comparison,
@@ -45,9 +45,9 @@ def build_gap_cells(
                     comparison.field,
                     period,
                     decade,
-                    usable,
+                    pool,
                     ocr_heavy,
-                    max(0, floor - usable),
+                    max(0, floor - pool),
                     totals.get((comparison.comparison, decade)),
                 )
             )
@@ -81,17 +81,17 @@ def render_gap_page(
 ) -> str:
     """The report as a page: a table per purpose, then the yearly words' counts.
 
-    ``yearly`` holds the yearly words' usable usages per year (word, field, year, usable).
+    ``yearly`` holds the yearly words' pools per year (word, field, year, pool).
     """
     summary = summarize_gaps(cells, floor=floor, n_per_period=n_per_period)
     lines = [
         "# The gap report",
         "",
-        f"Each comparison cell against the floor of {floor} usable usages; every comparison draws "
-        f"{n_per_period} usages per period. Usable usages are drawn usages of kept regular "
-        "abstracts, less the junk gate's exclusions; the OCR-heavy ones are counted among them "
-        "and leave the main measure only if damage moves J. Held-out comparisons appear by their "
-        "sealed names.",
+        f"Each comparison cell's usage pool against the floor of {floor}; every comparison draws "
+        f"{n_per_period} usages per period from its pools. A pool holds the drawn usages of kept "
+        "regular abstracts, less the junk gate's exclusions and the OCR-heavy usages, which the "
+        "main measure leaves out; the OCR-heavy usages are counted beside it. Held-out "
+        "comparisons appear by their sealed names.",
         "",
         f"**{summary['cells_under_floor']} of {cells.height} cells are under the floor.**",
     ]
@@ -103,7 +103,7 @@ def render_gap_page(
             "",
             f"## {purpose.replace('_', ' ').capitalize()}",
             "",
-            "| Comparison | Period | Decade | Usable | OCR-heavy | Short by | OpenAlex total |",
+            "| Comparison | Period | Decade | Pool | OCR-heavy | Short by | OpenAlex total |",
             "|---|---|---|---|---|---|---|",
         ]
         for row in rows.iter_rows(named=True):
@@ -111,7 +111,7 @@ def render_gap_page(
             short = f"**{row['short_by']:,}**" if row["short_by"] else "0"
             lines.append(
                 f"| {row['comparison']} | {row['period']} | {row['decade']}s | "
-                f"{row['usable']:,} | {row['ocr_heavy']:,} | {short} | {total} |"
+                f"{row['pool']:,} | {row['ocr_heavy']:,} | {short} | {total} |"
             )
     if not yearly.is_empty():
         lines += ["", "## The yearly words", ""]
@@ -119,7 +119,7 @@ def render_gap_page(
             "word", "field", maintain_order=True
         ):
             counts = ", ".join(
-                f"{year}: {usable:,}" for year, usable in years.select("year", "usable").iter_rows()
+                f"{year}: {pool:,}" for year, pool in years.select("year", "pool").iter_rows()
             )
             lines.append(f"- **{word}** ({field}): {counts}")
     return "\n".join(lines) + "\n"

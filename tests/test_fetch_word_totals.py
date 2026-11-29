@@ -40,7 +40,7 @@ COMPARISONS = [
         evidence="arrival 2000",
     ),
 ]
-USABLE = {
+POOLS = {
     ("attention", "ai", 2010): 328,
     ("attention", "ai", 2020): 886,
     ("network", "psychology", 2000): 700,
@@ -48,9 +48,9 @@ USABLE = {
 
 
 def test_only_the_cells_under_the_floor_are_found() -> None:
-    cells = find_cells_under_floor(COMPARISONS, USABLE, floor=500)
+    cells = find_cells_under_floor(COMPARISONS, POOLS, floor=500)
 
-    assert [(cell.comparison, cell.decade, cell.usable) for cell in cells] == [
+    assert [(cell.comparison, cell.decade, cell.pool) for cell in cells] == [
         ("attention-ai-2010", 2010, 328),
         (f"{SEALED}-psychology-1990", 1990, 0),
     ]
@@ -63,7 +63,7 @@ def test_each_cell_is_asked_with_a_word_downloads_filter_under_its_comparison() 
         asked.append(filters)
         return 1234
 
-    cells = find_cells_under_floor(COMPARISONS, USABLE, floor=500)
+    cells = find_cells_under_floor(COMPARISONS, POOLS, floor=500)
     totals = fetch_word_totals(cells, count, fetched="2026-11-29", max_requests=10)
 
     assert asked == [
@@ -90,7 +90,7 @@ def test_more_cells_than_allowed_asks_nothing() -> None:
         asked.append(filters)
         return 0
 
-    cells = find_cells_under_floor(COMPARISONS, USABLE, floor=500)
+    cells = find_cells_under_floor(COMPARISONS, POOLS, floor=500)
 
     with pytest.raises(TooManyRequestsError, match="2 cells are under the floor"):
         fetch_word_totals(cells, count, fetched="2026-11-29", max_requests=1)

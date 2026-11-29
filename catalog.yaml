@@ -273,10 +273,10 @@ held_out_comparisons:
   path: curated/held_out_comparisons.tsv
   format: tsv
 
-# Every word's usable usages per field and decade, and per year for the yearly words: drawn
-# usages of kept regular abstracts, the junk exclusions left out, with the OCR-heavy ones counted.
-usable_usages:
-  path: data/processed/usable_usages.parquet
+# Every word's usage pool per field and year: drawn usages of kept regular abstracts, the junk
+# exclusions and the OCR-heavy usages left out, the OCR-heavy ones counted beside the pool.
+usage_pools:
+  path: data/processed/usage_pools.parquet
   format: parquet
 
 # OpenAlex's count of works whose abstract holds the word, per comparison cell under the floor

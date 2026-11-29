@@ -131,7 +131,7 @@ def write_corpus_catalog(folder: Path) -> Path:
         "damage_detector_metrics:\n  path: metrics/damage_detector.json\n  format: json\n"
         "comparisons:\n  path: comparisons.tsv\n  format: tsv\n"
         "held_out_comparisons:\n  path: held_out_comparisons.tsv\n  format: tsv\n"
-        "usable_usages:\n  path: usable_usages.parquet\n  format: parquet\n"
+        "usage_pools:\n  path: usage_pools.parquet\n  format: parquet\n"
         "word_totals:\n  path: word_totals\n  format: json\n"
         "gap_report:\n  path: gap_report.md\n  format: markdown\n"
         "gap_report_cells:\n  path: gap_report.parquet\n  format: parquet\n"

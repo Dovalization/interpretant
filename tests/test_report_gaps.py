@@ -13,8 +13,8 @@ from interpretant.catalog.comparisons import COLUMNS, Comparison
 from interpretant.catalog.config import CatalogConfig, read_catalog
 from interpretant.catalog.gap_report_tables import (
     GAP_REPORT_CELLS_COLUMNS,
-    USABLE_USAGES_COLUMNS,
-    save_usable_usages,
+    USAGE_POOLS_COLUMNS,
+    save_usage_pools,
     save_word_totals,
 )
 from interpretant.pipelines.params import CorpusSelection, ReportGapsSettings, YearlyWord
@@ -62,7 +62,7 @@ def test_each_comparison_cell_is_set_against_the_floor() -> None:
 
     assert cells.schema == GAP_REPORT_CELLS_COLUMNS
     assert cells.select(
-        "comparison", "period", "decade", "usable", "ocr_heavy", "short_by", "openalex_total"
+        "comparison", "period", "decade", "pool", "ocr_heavy", "short_by", "openalex_total"
     ).rows() == [
         ("attention-ai-2010", "early", 2010, 328, 30, 172, 4200),
         ("attention-ai-2010", "late", 2020, 886, 12, 0, None),
@@ -97,7 +97,7 @@ def test_the_page_names_held_out_comparisons_only_by_their_sealed_names() -> Non
             "word": ["attention", "attention"],
             "field": ["ai", "ai"],
             "year": [2019, 2018],
-            "usable": [40, 30],
+            "pool": [40, 30],
         }
     )
 
@@ -122,7 +122,7 @@ def catalog(tmp_path: Path) -> CatalogConfig:
         path.parent.mkdir(parents=True, exist_ok=True)
         row = "\t".join(str(getattr(comparison, column)) for column in COLUMNS)
         path.write_text("\t".join(COLUMNS) + "\n" + row + "\n", encoding="utf-8")
-    usable = pl.DataFrame(
+    pools = pl.DataFrame(
         [
             ("attention", "ai", 2010, 2014, 200, 20),
             ("attention", "ai", 2010, 2017, 128, 10),
@@ -130,10 +130,10 @@ def catalog(tmp_path: Path) -> CatalogConfig:
             ("network", "ai", 1990, 1995, 700, 90),
             ("network", "ai", 2000, 2003, 650, 40),
         ],
-        schema=USABLE_USAGES_COLUMNS,
+        schema=USAGE_POOLS_COLUMNS,
         orient="row",
     )
-    save_usable_usages(catalog, usable)
+    save_usage_pools(catalog, pools)
     save_word_totals(
         catalog,
         "2026-11-29",
@@ -154,7 +154,7 @@ def test_the_stage_writes_the_table_the_page_and_the_counts(catalog: CatalogConf
 
     assert (result.comparisons, result.cells, result.cells_under_floor) == (2, 4, 1)
     cells = pl.read_parquet(catalog.gap_report_cells.path)
-    assert cells.filter(pl.col("short_by") > 0).select("comparison", "decade", "usable").rows() == [
+    assert cells.filter(pl.col("short_by") > 0).select("comparison", "decade", "pool").rows() == [
         ("attention-ai-2010", 2010, 328)
     ]
     page = catalog.gap_report.path.read_text(encoding="utf-8")

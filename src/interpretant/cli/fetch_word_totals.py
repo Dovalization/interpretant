@@ -10,7 +10,7 @@ from rich.console import Console
 
 from interpretant.catalog.comparisons import load_comparisons
 from interpretant.catalog.config import CATALOG_FILE, CatalogConfig
-from interpretant.catalog.gap_report_tables import load_usable_usages, save_word_totals
+from interpretant.catalog.gap_report_tables import load_usage_pools, save_word_totals
 from interpretant.catalog.words import load_words
 from interpretant.cli.jobs import run_on_command_line
 from interpretant.corpus.openalex import OpenAlexClient, OpenAlexSettings
@@ -20,7 +20,7 @@ from interpretant.pipelines.fetch_word_totals import (
 )
 from interpretant.pipelines.params import CorpusSelection, ReportGapsSettings
 from interpretant.pipelines.progress import Progress
-from interpretant.usages.usable_usages import sum_by_decade
+from interpretant.usages.usage_pools import sum_by_decade
 
 
 @click.command("fetch-word-totals")
@@ -63,11 +63,11 @@ def run_fetch_word_totals(
     comparisons = load_comparisons(
         catalog, load_words(catalog), fields=corpus.fields, decades=corpus.decades
     )
-    usable = {
-        (word, field, decade): count
-        for word, field, decade, count, _ in sum_by_decade(load_usable_usages(catalog)).iter_rows()
+    pools = {
+        (word, field, decade): pool
+        for word, field, decade, pool, _ in sum_by_decade(load_usage_pools(catalog)).iter_rows()
     }
-    cells = find_cells_under_floor(comparisons, usable, floor=settings.floor)
+    cells = find_cells_under_floor(comparisons, pools, floor=settings.floor)
     progress.stage("asking OpenAlex", total=len(cells))
     client = OpenAlexClient(OpenAlexSettings().openalex_api_key)
 

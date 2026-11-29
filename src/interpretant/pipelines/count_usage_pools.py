@@ -1,8 +1,8 @@
-"""Every word's usable usages per field and year (preprocessing step 8; decision agenda 4.8).
+"""Every word's usage pool per field and year (preprocessing step 8; decision agenda 4.8).
 
-Part by part, the drawn usages of kept regular abstracts, less the junk gate's exclusions, with the
-damage detector's OCR-heavy usages counted beside them (``usages.usable_usages``). The gap report
-and the held-out comparisons' draft read the table.
+Part by part, the drawn usages of kept regular abstracts, less the junk gate's exclusions and the
+damage detector's OCR-heavy usages, which are counted beside the pool (``usages.usage_pools``).
+The gap report and the held-out comparisons' draft read the table.
 """
 
 from __future__ import annotations
@@ -13,45 +13,43 @@ import polars as pl
 
 from interpretant.catalog.abstracts import abstracts_parts, load_abstracts_part
 from interpretant.catalog.config import CatalogConfig
-from interpretant.catalog.gap_report_tables import USABLE_USAGES_COLUMNS, save_usable_usages
+from interpretant.catalog.gap_report_tables import USAGE_POOLS_COLUMNS, save_usage_pools
 from interpretant.catalog.junk_gate_tables import load_junk_exclusions
 from interpretant.catalog.parts import parse_part
 from interpretant.catalog.usage_damage import USAGE_KEY, load_usage_damage_scores
 from interpretant.catalog.usages import load_usages_part
 from interpretant.pipelines.progress import SILENT, Progress
-from interpretant.usages.usable_usages import count_part_usable_usages
+from interpretant.usages.usage_pools import count_part_usage_pools
 
 
 @dataclass(frozen=True)
-class UsableUsagesResult:
-    """What the stage counted: the rows written and the usable and OCR-heavy usages."""
+class UsagePoolsResult:
+    """What the stage counted: the rows written, the usages in the pools and the OCR-heavy ones."""
 
     rows: int
-    usable: int
+    pool: int
     ocr_heavy: int
 
 
-def count_usable_usages(
-    catalog: CatalogConfig, *, progress: Progress = SILENT
-) -> UsableUsagesResult:
-    """Count every part's usable usages and write the table.
+def count_usage_pools(catalog: CatalogConfig, *, progress: Progress = SILENT) -> UsagePoolsResult:
+    """Count every part's usage pools and write the table.
 
     Raises:
         FileNotFoundError: if the abstracts table has no part, or the exclusions or the damage
             scores are missing.
-        ValueError: if a usable usage has no damage score.
+        ValueError: if a usage outside the junk exclusions has no damage score.
     """
     parts = abstracts_parts(catalog)
     if not parts:
         raise FileNotFoundError(f"no part of the abstracts table under {catalog.abstracts.path}")
     exclusions = load_junk_exclusions(catalog)
     damage = load_usage_damage_scores(catalog).select(*USAGE_KEY, "ocr_heavy")
-    progress.stage("counting usable usages", total=len(parts))
+    progress.stage("counting usage pools", total=len(parts))
     counted = []
     for part in parts:
         field = parse_part(part).field
         counted.append(
-            count_part_usable_usages(
+            count_part_usage_pools(
                 load_usages_part(catalog, part, [*USAGE_KEY, "drawn"]),
                 load_abstracts_part(
                     catalog, part, ["work_id", "year", "decade", "source", "dropped_reason"]
@@ -62,12 +60,12 @@ def count_usable_usages(
             )
         )
         progress.advance()
-    usable = pl.concat([pl.DataFrame(schema=USABLE_USAGES_COLUMNS), *counted]).sort(
+    pools = pl.concat([pl.DataFrame(schema=USAGE_POOLS_COLUMNS), *counted]).sort(
         "word", "field", "year"
     )
-    save_usable_usages(catalog, usable)
-    return UsableUsagesResult(
-        rows=usable.height,
-        usable=int(usable["usable"].sum()),
-        ocr_heavy=int(usable["ocr_heavy"].sum()),
+    save_usage_pools(catalog, pools)
+    return UsagePoolsResult(
+        rows=pools.height,
+        pool=int(pools["pool"].sum()),
+        ocr_heavy=int(pools["ocr_heavy"].sum()),
     )
