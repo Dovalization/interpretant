@@ -126,21 +126,21 @@ stages:
       size: 6583
     - path: data/interim/annotated_abstracts
       hash: md5
-      md5: 4acfdc6d0dbd6b919c7fb06fff7e2965.dir
-      size: 297453536
-      nfiles: 106
+      md5: bd6fbff268a9bbe1d92e9b5fa3e86a39.dir
+      size: 290398865
+      nfiles: 104
     - path: data/interim/crossref_works.parquet
       hash: md5
-      md5: cb833b7a1807e2d44f993755d2238414
-      size: 107840947
+      md5: e4b3997d04b050fd6611fcc4950bc67e
+      size: 105607363
     - path: data/interim/openalex_works.parquet
       hash: md5
-      md5: c40ffa04c90ca394a76e6c1674a85762
-      size: 40094595
+      md5: b3488424e037c69f5b51962f4e759ec8
+      size: 39201185
     - path: data/interim/pubmed_works.parquet
       hash: md5
-      md5: ce5aca2168f42b8b2f4de6baed7e8125
-      size: 43720566
+      md5: 868d05790f22dc8aff6f7f94a0aaf431
+      size: 43301691
     - path: data/raw/openalex
       hash: md5
       md5: fbf24c1c9c7cc37cf59d7557ae74020c.dir
@@ -148,9 +148,9 @@ stages:
       nfiles: 90
     - path: data/raw/openalex_downloads
       hash: md5
-      md5: f9179db38272fd1b65ab1a337ad2fbc2.dir
-      size: 14956275
-      nfiles: 19
+      md5: 33204724aa0cb9d3ceb133394d4801a1.dir
+      size: 7903104
+      nfiles: 17
     - path: src/interpretant/catalog/abstracts.py
       hash: md5
       md5: a96b4f1a2380be67a9eac4dc4d52d3ef
@@ -280,9 +280,9 @@ stages:
     outs:
     - path: data/processed/abstracts
       hash: md5
-      md5: 22f8a56fe67790984e185cb25cdbdc28.dir
-      size: 303535160
-      nfiles: 106
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
   report_corpus:
     cmd: interpretant report-corpus
     deps:
