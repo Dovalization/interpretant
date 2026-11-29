@@ -2030,8 +2030,8 @@ stages:
       size: 2459
     - path: data/processed/usage_pools.parquet
       hash: md5
-      md5: 499b1838ce87af464e720eaf4b5ee52f
-      size: 85099
+      md5: bf22852379a283b1873f663a36a9d354
+      size: 100092
     - path: data/raw/word_totals
       hash: md5
       md5: 3f18c956068ca16273f32f863842cf80.dir
@@ -2039,20 +2039,20 @@ stages:
       nfiles: 1
     - path: src/interpretant/catalog/comparisons.py
       hash: md5
-      md5: 5011d347dd27a911df8ba4d218247f1e
-      size: 7678
+      md5: f96d5b788644995f360e4715803beb70
+      size: 8086
     - path: src/interpretant/catalog/config.py
       hash: md5
       md5: 6dfcd60283420515b0f3b8dfa65c524a
       size: 3354
     - path: src/interpretant/catalog/gap_report_tables.py
       hash: md5
-      md5: 17073b1cdc4d06cbeb4eeee8fa39c0e1
-      size: 5158
+      md5: c1543db0f91a73d4cfa64ca891e2bd22
+      size: 5263
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 061281a4ebfbcfeec6c3a6ed7b0af6ba
-      size: 2804
+      md5: f9089cf9e29abb00f84635ed605c1918
+      size: 3005
     - path: src/interpretant/catalog/usage_damage.py
       hash: md5
       md5: 1043c74fb54298a2ff0e70a54d610533
@@ -2079,12 +2079,12 @@ stages:
       size: 3840
     - path: src/interpretant/review/gap_report.py
       hash: md5
-      md5: 50f11b186bda37022e810d975fad7442
-      size: 5967
+      md5: 083df7f6946858d9053c40b4a768aa91
+      size: 6017
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: 0f275f9372aabef02cfe2b00ae3acc15
-      size: 2726
+      md5: e82bd9ac5eaabb4b2b0378878897022c
+      size: 3810
     params:
       params.yaml:
         corpus:
@@ -2124,13 +2124,13 @@ stages:
     outs:
     - path: data/processed/gap_report.md
       hash: md5
-      md5: 89d3569cc8b0ffd1a6c756e7abb1ffff
-      size: 11941
+      md5: ab7f4040a1e61d4614828ec947b4d3df
+      size: 11937
     - path: data/processed/gap_report.parquet
       hash: md5
-      md5: 764ae3d0bced8ebe26bfd94c385058d0
-      size: 5826
+      md5: 6ae2e4888a598a7ed43cd9152ef3c9d6
+      size: 5818
     - path: metrics/gap_report.json
       hash: md5
-      md5: 606ec1bd30c3c8bef63bcf77bfc28ed2
-      size: 995
+      md5: 06697f76c633b4261e00359cab6e25a2
+      size: 962

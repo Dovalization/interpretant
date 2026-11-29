@@ -3,7 +3,7 @@
  "held_out_floor": 50,
  "n_per_period": 500,
  "comparisons": 57,
- "periods_short": 16,
+ "periods_short": 15,
  "by_purpose": {
   "documented_change": {
    "comparisons": 5,
@@ -17,10 +17,9 @@
   },
   "stable_check": {
    "comparisons": 4,
-   "periods_short": 6,
+   "periods_short": 5,
    "comparisons_short": [
     "attention-ai-1990",
-    "attention-psychology-2010",
     "component-ai-2010",
     "having-ai-2010"
    ]
