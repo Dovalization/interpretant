@@ -5,9 +5,9 @@ stages:
     deps:
     - path: data/interim/repaired_texts
       hash: md5
-      md5: 1d6170ca167eb9b379a53fb629a28eb1.dir
-      size: 266251781
-      nfiles: 106
+      md5: b259f9261bcd90d1b6a103d5f8250d66.dir
+      size: 259973577
+      nfiles: 104
     - path: src/interpretant/catalog/annotations.py
       hash: md5
       md5: 941b22a4f1940a9af8ca57748c72edc9
@@ -109,14 +109,14 @@ stages:
     outs:
     - path: data/interim/annotations
       hash: md5
-      md5: 5a571e76f9c55b6206bf996a9c3fa9a2.dir
-      size: 1198846700
-      nfiles: 106
+      md5: 85777678b866142304ae04536fb53110.dir
+      size: 1170752125
+      nfiles: 104
     - path: data/interim/sentences
       hash: md5
-      md5: 2db2fc022d3b30100f89a83dd5f71cb2.dir
-      size: 23595080
-      nfiles: 106
+      md5: 4b4c361465d222a7a79b50ebb9f8284b.dir
+      size: 23055181
+      nfiles: 104
   build_corpus:
     cmd: interpretant build-corpus
     deps:
