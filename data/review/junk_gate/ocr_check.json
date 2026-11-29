@@ -1,0 +1,65 @@
+{
+ "revision": "481984c",
+ "model": "pplx-decider-flash:4b",
+ "cut": 0.06093724161962328,
+ "usages": 4958,
+ "damaged": 457,
+ "auc": 0.9417,
+ "auc_bar": 0.75,
+ "auc_inside_decades": 0.9416,
+ "auc_inside_decades_bar": 0.7,
+ "passes": true,
+ "at_the_cut": {
+  "flagged": 823,
+  "flagged_share": 0.166,
+  "sensitivity": 0.8512,
+  "specificity": 0.9036,
+  "damaged_share_of_flagged": 0.4727
+ },
+ "by_decade": {
+  "1950": {
+   "usages": 347,
+   "damaged": 47,
+   "flagged_share": 0.196
+  },
+  "1960": {
+   "usages": 273,
+   "damaged": 33,
+   "flagged_share": 0.1905
+  },
+  "1970": {
+   "usages": 787,
+   "damaged": 118,
+   "flagged_share": 0.2186
+  },
+  "1980": {
+   "usages": 827,
+   "damaged": 96,
+   "flagged_share": 0.1778
+  },
+  "1990": {
+   "usages": 941,
+   "damaged": 85,
+   "flagged_share": 0.1658
+  },
+  "2000": {
+   "usages": 875,
+   "damaged": 46,
+   "flagged_share": 0.1383
+  },
+  "2010": {
+   "usages": 515,
+   "damaged": 15,
+   "flagged_share": 0.1087
+  },
+  "2020": {
+   "usages": 393,
+   "damaged": 17,
+   "flagged_share": 0.1298
+  }
+ },
+ "first_score": {
+  "usages_with_a_score": 4825,
+  "auc": 0.6281
+ }
+}
