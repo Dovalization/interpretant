@@ -21,8 +21,9 @@ from interpretant.pipelines.judge_ollama import (
     JudgeKind,
     OllamaJudging,
     OllamaRequestError,
-    ask_not_own_prose,
+    ask_question,
     build_chat_request,
+    build_damage_question,
     build_decision_questions,
     build_decision_request,
     build_http_transport,
@@ -232,7 +233,7 @@ def test_a_decision_response_without_every_answer_is_invalid() -> None:
         parse_decision_answer(decision_response(1.2, 0.1, "fragment"), "Text.")
 
 
-def test_the_own_prose_question_alone_is_asked_and_its_complement_returned() -> None:
+def test_one_question_is_asked_alone_and_its_probability_returned() -> None:
     sent: list[tuple[str, dict[str, Any] | None]] = []
 
     def transport(path: str, body: dict[str, Any] | None) -> dict[str, Any]:
@@ -240,9 +241,9 @@ def test_the_own_prose_question_alone_is_asked_and_its_complement_returned() -> 
         return {"answers": {"own_prose": {"type": "noul", "noul": 0.25}}}
 
     question = build_own_prose_question(CODEBOOK.read_text(encoding="utf-8"))
-    probability = ask_not_own_prose(transport, "d3:2b", "A text.", question, "2m")
+    probability = ask_question(transport, "d3:2b", "A text.", question, "2m")
 
-    assert probability == pytest.approx(0.75)
+    assert probability == pytest.approx(0.25)
     assert list(question) == ["own_prose"]
     assert sent == [
         (
@@ -255,11 +256,43 @@ def test_the_own_prose_question_alone_is_asked_and_its_complement_returned() -> 
 @pytest.mark.parametrize(
     "response", [{}, {"answers": {}}, {"answers": {"own_prose": {"noul": 1.5}}}]
 )
-def test_an_own_prose_answer_that_is_not_a_probability_is_invalid(
-    response: dict[str, Any],
-) -> None:
+def test_an_answer_that_is_not_a_probability_is_invalid(response: dict[str, Any]) -> None:
+    question = {"own_prose": {"type": "noul", "instructions": "A question?"}}
+
     with pytest.raises(InvalidAnswerError):
-        ask_not_own_prose(lambda path, body: response, "d3:2b", "A text.", {}, "2m")
+        ask_question(lambda path, body: response, "d3:2b", "A text.", question, "2m")
+
+
+def test_only_one_question_is_asked_at_a_time() -> None:
+    questions = build_decision_questions(CODEBOOK.read_text(encoding="utf-8"))
+
+    with pytest.raises(ValueError, match="one question"):
+        ask_question(lambda path, body: {}, "d3:2b", "A text.", questions, "2m")
+    with pytest.raises(ValueError, match="one question"):
+        ask_question(lambda path, body: {}, "d3:2b", "A text.", {}, "2m")
+
+
+def test_the_damage_question_takes_what_counts_as_damage_from_the_codebook() -> None:
+    sent: list[dict[str, Any] | None] = []
+
+    def transport(path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+        sent.append(body)
+        return {"answers": {"damaged": {"type": "noul", "noul": 0.9}}}
+
+    question = build_damage_question(CODEBOOK.read_text(encoding="utf-8"))
+    probability = ask_question(transport, "d3:2b", "A sen tence.", question, "2m")
+
+    assert list(question) == ["damaged"]
+    assert question["damaged"]["type"] == "noul"
+    assert "words glued together or split apart" in question["damaged"]["criteria"]["true"]
+    assert "two sentences run together with no stop" in question["damaged"]["criteria"]["true"]
+    assert probability == pytest.approx(0.9)
+    assert sent[0] is not None and sent[0]["state"] == "A sen tence."
+
+
+def test_the_damage_question_refuses_a_codebook_without_the_definition() -> None:
+    with pytest.raises(ValueError, match="damaged"):
+        build_damage_question("- **`abstract`**: the work's own prose.\n")
 
 
 def test_unloading_sends_an_empty_generate_request_with_keep_alive_zero() -> None:

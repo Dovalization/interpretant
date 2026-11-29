@@ -59,6 +59,8 @@ OWN_PROSE_QUESTION = (
 )
 KIND_QUESTION = "If the text is not the work's own prose, what kind of text is it?"
 SENTENCE_QUESTION = "Is the sentence marked between ⟦ and ⟧ part of the work's own prose?"
+DAMAGE_QUESTION = "Does the sentence show damage from scanning or conversion?"
+NO_DAMAGE_DESCRIPTION = "The sentence shows no such damage."
 # Sends a JSON body to a path of the server (a GET when the body is None); returns its JSON object.
 Transport = Callable[[str, dict[str, Any] | None], dict[str, Any]]
 # One item to its answer, in one request (raises OllamaRequestError or InvalidAnswerError).
@@ -305,15 +307,43 @@ def build_own_prose_question(codebook: str) -> dict[str, Any]:
     return {"own_prose": build_decision_questions(codebook)["own_prose"]}
 
 
-def ask_not_own_prose(
-    transport: Transport, model: str, text: str, questions: dict[str, Any], keep_alive: str
-) -> float:
-    """The probability, by one request, that the text is not the work's own prose.
+def build_damage_question(codebook: str) -> dict[str, Any]:
+    """The damage question alone: what counts as damage is the codebook's ``damaged`` definition.
 
     Raises:
+        ValueError: if the codebook does not define ``damaged``.
+    """
+    definitions = _definitions(codebook)
+    if "damaged" not in definitions:
+        raise ValueError("the codebook must define damaged")
+    return {
+        "damaged": {
+            "type": "noul",
+            "instructions": DAMAGE_QUESTION,
+            "criteria": {
+                "true": "\n".join(definitions["damaged"]),
+                "false": NO_DAMAGE_DESCRIPTION,
+            },
+        }
+    }
+
+
+def ask_question(
+    transport: Transport, model: str, text: str, questions: dict[str, Any], keep_alive: str
+) -> float:
+    """The probability, by one request, that the answer to the one yes-or-no question is yes.
+
+    ``questions`` holds that one question (``build_own_prose_question``,
+    ``build_damage_question``), asked about ``text``.
+
+    Raises:
+        ValueError: if ``questions`` does not hold exactly one question.
         OllamaRequestError: if the request fails.
         InvalidAnswerError: if the answer is missing or not a probability.
     """
+    if len(questions) != 1:
+        raise ValueError(f"one question is asked at a time, not {len(questions)}")
+    name = next(iter(questions))
     response = transport(
         DECISION_PATH,
         {"model": model, "state": text, "questions": questions, "keep_alive": keep_alive},
@@ -321,7 +351,7 @@ def ask_not_own_prose(
     answers = response.get("answers")
     if not isinstance(answers, dict):
         raise InvalidAnswerError("the response has no answers")
-    return 1.0 - _probability((answers.get("own_prose") or {}).get("noul"), "own_prose")
+    return _probability((answers.get(name) or {}).get("noul"), name)
 
 
 def unload_model(transport: Transport, model: str) -> None:

@@ -2,7 +2,7 @@
 
 The junk gate's call since the deviation of 2026-11-28. Each record is read as the gate shows it,
 its kept text cut for length with no sentence marked (``review.junk_gate.render_record``), and
-asked the codebook's own-prose question alone (``judge_ollama.ask_not_own_prose``).
+asked the codebook's own-prose question alone (``judge_ollama.ask_question``).
 
 - **The screening model** scores every record.
 - **The confirming model** scores L's and E's records and every record whose screening probability
@@ -46,7 +46,7 @@ from interpretant.pipelines.judge_ollama import (
     OWN_PROSE_QUESTION,
     Clock,
     Transport,
-    ask_not_own_prose,
+    ask_question,
     build_own_prose_question,
     generate_item_answer,
     unload_model,
@@ -201,10 +201,8 @@ def score_pass(
     progress.stage(label, total=sum(len(works) for works in missing.values()))
 
     def judge(item: dict[str, Any]) -> dict[str, Any]:
-        probability = ask_not_own_prose(
-            transport, model, item["text"], questions, settings.keep_alive
-        )
-        return {"probability": probability}
+        own_prose = ask_question(transport, model, item["text"], questions, settings.keep_alive)
+        return {"probability": 1.0 - own_prose}
 
     scored, failed = 0, {}
     for part, works in missing.items():
