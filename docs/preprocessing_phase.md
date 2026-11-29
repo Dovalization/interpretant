@@ -847,6 +847,15 @@ the last record is `1282a27`).
 - ***platform* in communication in the 2000s** holds 570 drawn usages from every work OpenAlex
   holds; whether its pool reaches 500 depends on the exclusions.
 
+**Decided 2026-11-29** (the author), after the downloads went through the corpus stages:
+***having* is dropped as a comparison.** A pool of 500 would need about 9,000 and 12,500 works in
+its two cells; nineteen of twenty works OpenAlex returns for it hold only *have* or *has*. It was
+the only verb among the comparisons, and *component* is the same kind of check, a general word in
+AI from the 2010s to the 2020s. The stable checks are now three comparisons: *attention* in AI
+from the 1990s to the 2000s and in psychology from the 2010s to the 2020s, and *component*. The
+word stays in the word table with its regular usages. Its two download cells (14,338 works) and
+their records are removed, its rows leave the download plan, and the corpus stages are run again.
+
 **Decided 2026-11-29** (the author, on Claude's recommendation), after the gap report:
 - **No second private check of the held-out comparisons.** The author's review of 2026-11-19
   judged every held-out word with its sources (`docs/held_out.md`). The redraft adds no judgement:

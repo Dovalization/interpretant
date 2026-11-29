@@ -2,6 +2,9 @@
 # the author's choices of that day: the documented changes and stable checks the agenda names, plus
 # embedding in AI and two exploratory comparisons from past rounds. prompt, hallucination,
 # transformer and cloud are arriving senses with too few early usages, left to the anachronism test.
+# having in AI, a stable check of the agenda, was dropped by the author on 2026-11-29: its download
+# gave 474 and 330 drawn usages, and a pool of 500 needs more works than the author's limit
+# (docs/preprocessing_phase.md, step 8). The word stays in curated/words.tsv.
 # comparison<TAB>target<TAB>field<TAB>early<TAB>late<TAB>n<TAB>purpose<TAB>evidence. comparison:
 # the id, <target>-<field>-<last decade of the early period>; target: a word of curated/words.tsv;
 # field: a field's code (all, the whole corpus, in the held-out comparisons); early, late: the two
@@ -19,6 +22,5 @@ embedding-ai-2010	embedding	ai	2010	2020	500	documented_change	Mikolov et al. 20
 attention-ai-1990	attention	ai	1990	2000	500	stable_check	quiet transition (round X)
 attention-psychology-2010	attention	psychology	2010	2020	500	stable_check	quiet transition (round X)
 component-ai-2010	component	ai	2010	2020	500	stable_check	check 2b, pairs judged by the author
-having-ai-2010	having	ai	2010	2020	500	stable_check	check 2b, pairs judged by the author
 consciousness-philosophy-2010	consciousness	philosophy	2010	2020	500	exploratory	predictions R5 and L7
 representation-ai-1980	representation	ai	1980	2010	500	exploratory	prediction P3

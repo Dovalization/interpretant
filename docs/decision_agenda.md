@@ -878,7 +878,8 @@ Roles follow from the data: a target heads a comparison, a control is listed und
 has three comparisons (AI 2010s→2020s, AI 1990s→2000s, psychology 2010s→2020s), each with its own
 controls; a check that no word is both target and control is a join. Held-out words are filtered
 from every development output (6.2). *component* and *having* are stable checks (check 2b's
-author-judged words, 7.1); the six-word shortlist gets a role after checking its history. *Built (2026-11-17,
+author-judged words, 7.1; *having* was dropped as a comparison on 2026-11-29,
+`docs/preprocessing_phase.md`, step 8); the six-word shortlist gets a role after checking its history. *Built (2026-11-17,
 the author):* `curated/words.tsv` holds 46 words and the 7 phrase targets, the shortlist included
 (roles wait for `comparisons.tsv`). A word lists a **set** of parts of speech, not one: the small
 tagger reads many noun uses as other parts of speech (*learning* in "the learning process" as a

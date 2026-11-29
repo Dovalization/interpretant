@@ -226,7 +226,7 @@ def test_the_committed_comparisons_keep_the_rules() -> None:
     ]
 
     check_comparisons(development, words, fields=corpus.fields, decades=corpus.decades)
-    assert len(development) == 11
+    assert len(development) == 10
     assert not any(comparison.is_held_out for comparison in development)
     assert {comparison.n for comparison in development} == {ReportGapsSettings().n_per_period}
     assert all(
