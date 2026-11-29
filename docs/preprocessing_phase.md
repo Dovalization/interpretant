@@ -573,6 +573,25 @@ usages are drawn". The working table has drawn usages already, and the audits of
 them. The rule that holds is this plan's: the pre-registration is committed before step 6's locked
 run and before any record of the gate's population is judged.
 
+**Results (2026-11-28)** are in `docs/junk_gate.md`, "Results"; the plan changed twice, as dated
+deviations there.
+- **The call.** No single predictor met its bar, and the bar itself could not tell good models
+  apart (it equalled the cut-offs' tuning target). The call became "both decision models agree"
+  (`d3-2b-16k` screens, Decider Flash confirms): 87 of 100 junk records found and 3,835 of 3,880
+  abstracts cleared on L. The classifier and its record vectors were removed.
+- **The gate.** It fails by its own rules: the 1950s and 1960s carry significantly more junk
+  (about 6% of their usages against 0.3% to 3.7%), and one of the 126 flagged cells fails. So the
+  usages of every record called junk are left out for every word: 20,928 of 1,055,201 drawn usages
+  (2.0%). Junk is spread over the words of a decade, not gathered in some of them.
+- **The OCR check** missed its bar (AUC 0.62) and is revised once: a decision model asked the
+  codebook's damage question about each usage's sentence (AUC 0.95 on L), scored over every drawn
+  usage, with a one-time test on the confirmation samples. Damage found on L comes from two
+  sources: print OCR errors, which fall from the 1950s to none in the 2020s, and extraction
+  failures (markup stripped without spaces, titles and bylines run into the text), about 1% to 3%
+  of usages in every decade. The text is not corrected; damaged usages are left out if they move J.
+- **Spent:** 30.88 dollars of the API's 36-dollar cap for the judges; the decision models ran on
+  the runner (about 7 hours for the call, about 16 for the damage pass).
+
 ## Step 8: the gap report (4.8)
 
 1. **`curated/comparisons.tsv`** (4.7), with `catalog/comparisons.py` (each target in the word

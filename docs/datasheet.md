@@ -201,6 +201,17 @@ added or sent back rules are recorded there with their records.
 
 - **Residual junk** of about 8% (5–13%), mostly kinds with no clean pattern; the 2% target is
   not met, and the check moves to stage 7's gate on target usages.
+  - **The gate (2026-11-28, `docs/junk_gate.md`, "Results").** On target usages the junk share is
+    about 6% in the 1950s and 1960s and 0.3% to 3.7% later. The gate's call (two decision models
+    that must agree) finds 87% of junk records and clears 98.8% of abstracts. The usages of the
+    11,459 records it calls junk (20,928 drawn usages, 2.0%) are left out of the main measure for
+    every word, and the measures are reported with and without them. Its false alarms are higher
+    in the 1950s and 1960s (2.6% of abstracts, against 0.2% to 1.8% later). Junk sentences inside
+    real abstracts stay (27 of 4,000 sampled usages).
+  - **Damage** from scanning or conversion marks about 14.5% of the 1950s' sampled usages and
+    1.4% of the 2020s'. It has two sources: print OCR errors, which fade by the 2010s, and
+    extraction failures (markup stripped without spaces, titles run into the text), about 1% to 3%
+    in every decade. It is scored per usage, not corrected (stage 7's revised OCR check).
 - **Field labels** come from OpenAlex's topic classifier: nested fields overlap, sparse early
   cells are noisy (the 1950s "HCI" works were studies of eye movements in the November probe),
   and the October 2026 reclassification may have moved works between fields.

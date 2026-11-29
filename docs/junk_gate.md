@@ -621,4 +621,59 @@ usages this section defines.
 
 ## Results
 
-*To be appended.*
+### The gate, scored 2026-11-28
+
+Scored once from the amendment `9c76951` (`data/review/junk_gate/results.json`, `48dd561`). The
+gate fails by its own rules: two decades carry more junk than the rest. So the remedy it fixed in
+advance applies, and the usages of every record the call names junk are left out of the main
+measure, for every word.
+
+- **The judges' calibration.**
+  - Step 1, run 3's records: 194 of 197 agree with the author (bar 178), 28 of 31 junk records
+    found (bar 27), 0 of 166 abstracts called junk (bar 6, `calibration.json`).
+  - Step 2, the author's second look at the disputes: against it, the judges find all 28 junk
+    records and call none of 169 abstracts junk (`run3_second_look.json`).
+  - Step 3, the fresh 30: 25 of 30 (bar 27) failed and led to the third amendment. The redrawn 30
+    under it: 29 of 30, passed (`fresh.json`, `fresh_redraw.json`).
+- **The labels.** L (4,000 usages) and E (600), then the confirmation samples (5,009). The two
+  judges agree on 4,581 of L's and E's 4,600 items and on 4,980 of the confirmation's 5,009; the
+  adjudicator settles the rest. Of L's 4,000 items, the judges call 101 records junk and 17 mixed;
+  with 27 marked sentences that are not the work's own, 128 usages (3.2%) are junk usages. Spent:
+  30.88 dollars of the 36-dollar cap.
+- **The call** (both decision models must agree; "Deviation, 2026-11-28: the predictor"), on L,
+  cross-fitted by source (`metrics/junk_gate.json`):
+  - junk found: 87 of 100 records (0.870, Wilson interval 0.790 to 0.922);
+  - abstracts cleared: 3,835 of 3,880 (0.988, 0.985 to 0.991): the bar is met;
+  - 11,459 of the 445,687 records behind drawn usages are called junk (2.6%);
+  - false alarms by decade: 2.6% of the 1950s' and 1960s' abstracts, 0.2% to 1.8% of the later
+    decades', so the exclusions take slightly more real abstracts from the oldest decades;
+  - the judges' labels minus the call, by decade: every interval holds 0.
+- **The decade rule** (L's junk usages of 500 per decade; bar 52; Fisher's exact test of each
+  decade against the others at 0.05/8):
+
+  | Decade | Junk usages | Corrected share (interval) | p against the rest | Result |
+  |---|---|---|---|---|
+  | 1950s | 31 | 6.0% (4.4 to 8.7) | 0.00015 | fails the comparison |
+  | 1960s | 30 | 5.8% (4.2 to 8.4) | 0.00037 | fails the comparison |
+  | 1970s | 15 | 2.7% (1.8 to 4.9) | 0.65 | passes |
+  | 1980s | 15 | 2.7% (1.8 to 4.9) | 0.65 | passes |
+  | 1990s | 20 | 3.7% (2.6 to 6.1) | 0.17 | passes |
+  | 2000s | 7 | 1.1% (0.7 to 2.9) | 1.00 | passes |
+  | 2010s | 7 | 1.1% (0.7 to 2.9) | 1.00 | passes |
+  | 2020s | 3 | 0.3% (0.2 to 1.8) | 1.00 | passes |
+
+  Every decade is under the bar of 52; the 1950s and 1960s fail the comparison.
+- **The cell rule.** Of the 788 word × decade cells, 613 hold at least 100 drawn usages and are
+  gated; the screen flags 126. In their samples of 40, one cell fails (`held-out:7dc7c59f90ed`,
+  1990s, 9 junk usages: the threshold). The median flagged cell holds 2, and 19 hold none: the
+  junk is spread over the words of a decade, not gathered in some of them.
+- **The exclusions.** A decade fails, so the scope is every word: 20,928 drawn usages (2.0%) of
+  11,459 records, over all 99 words (`data/review/junk_gate/exclusions.parquet`, registered in
+  DVC, `2a17f58`). The main measure leaves them out; the measures are reported with and without
+  them, and the inference check of whether predicted junk moves J runs as written.
+- **What the gate does not settle.**
+  - The labels come from Claude judges calibrated against one author.
+  - Junk sentences inside real abstracts are not excluded: 27 of L's 4,000 usages are a sentence
+    the judges call `other` in a record they call an abstract.
+  - The call's false alarms are higher in the 1950s and 1960s.
+  - The OCR check is revised (above); its result is added here after its one-time test.
