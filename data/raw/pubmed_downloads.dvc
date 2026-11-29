@@ -1,6 +1,6 @@
 outs:
-- md5: bd2125cbda598dc70acd732c65a00de5.dir
-  size: 1184997
-  nfiles: 18
+- md5: 3154a5b1b063f09dd315f8753373cd6a.dir
+  size: 625940
+  nfiles: 16
   hash: md5
   path: pubmed_downloads

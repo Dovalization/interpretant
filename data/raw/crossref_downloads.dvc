@@ -1,6 +1,6 @@
 outs:
-- md5: bcde7dfbc9d0cde34b9a017b238c5393.dir
-  size: 6849300
-  nfiles: 18
+- md5: 617ad342b9442823cfc51a01f02df7dc.dir
+  size: 3384015
+  nfiles: 16
   hash: md5
   path: crossref_downloads
