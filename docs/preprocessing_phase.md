@@ -856,6 +856,13 @@ from the 1990s to the 2000s and in psychology from the 2010s to the 2020s, and *
 word stays in the word table with its regular usages. Its two download cells (14,338 works) and
 their records are removed, its rows leave the download plan, and the corpus stages are run again.
 
+**The corpus stages without *having* (2026-11-29)** (the downloads registered again, `e072da3`;
+the last record is `beb9657`): 16 download parts of six words hold 15,597 abstracts. The corpus
+rules keep 15,447 (99.0%), dropping 104 near-duplicates, 26 texts not in English and 20 others.
+They give 23,201 usages of the downloaded words, 14,448 drawn: the table above without its
+*having* row. Each part's usages were checked against the texts of its kept abstracts. The regular
+samples' 708 stage files outside the document cache are byte-identical to the snapshot again.
+
 **Decided 2026-11-29** (the author, on Claude's recommendation), after the gap report:
 - **No second private check of the held-out comparisons.** The author's review of 2026-11-19
   judged every held-out word with its sources (`docs/held_out.md`). The redraft adds no judgement:
