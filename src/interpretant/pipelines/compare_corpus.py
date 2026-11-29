@@ -2,7 +2,9 @@
 
 Not a DVC stage: an earlier build is not one of this build's inputs. Run it after each build,
 before its record is committed: by default it compares with the build recorded at ``HEAD``, read
-from the DVC cache, so the earlier build needs no copy set aside.
+from the DVC cache, so the earlier build needs no copy set aside. Both builds are compared on
+their regular samples: a word download (decision agenda 4.8) must leave them as they were, and its
+own abstracts, some of them copies of regular works, are not part of the comparison.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from interpretant.catalog.abstracts import load_abstracts
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.glued_words import load_glued_words
 from interpretant.catalog.lower_glued_words import load_lower_glued_words
+from interpretant.catalog.parts import REGULAR_SOURCE
 from interpretant.catalog.reports import save_corpus_comparison
 from interpretant.catalog.revisions import load_abstracts_at, load_decision_tables_at
 from interpretant.catalog.split_words import load_split_words
@@ -45,8 +48,9 @@ def compare_corpus(
         FileNotFoundError: if either build has no part of the abstracts table.
     """
     progress.stage("loading both builds")
-    current = load_abstracts(catalog).collect()
-    earlier = load_abstracts_at(catalog, repository, revision)
+    regular = pl.col("source") == REGULAR_SOURCE
+    current = load_abstracts(catalog).filter(regular).collect()
+    earlier = load_abstracts_at(catalog, repository, revision).filter(regular)
     earlier_decisions = load_decision_tables_at(catalog, repository, revision)
     current_decisions = {
         name: load(catalog)

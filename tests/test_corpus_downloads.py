@@ -12,7 +12,9 @@ from interpretant.catalog.abstracts import load_abstracts_part, load_annotated_a
 from interpretant.catalog.config import CatalogConfig, read_catalog
 from interpretant.catalog.languages import load_sentence_languages
 from interpretant.catalog.repaired_texts import load_repaired_texts
+from interpretant.catalog.reports import load_corpus_metrics
 from interpretant.pipelines.build_corpus import BuildCorpusSettings, build_corpus
+from interpretant.pipelines.report_corpus import report_corpus
 from tests.corpus_catalog import (
     PARAGRAPH,
     SELECTION,
@@ -144,3 +146,18 @@ def test_the_corpus_rules_leave_the_regular_parts_and_check_the_download_against
     }
     assert set(downloaded["source"]) == {"download:attention"}
     assert load_abstracts_part(catalog, "compsci_2010.attention").is_empty()
+
+
+def test_the_corpus_report_describes_the_regular_samples_alone(catalog_file: Path) -> None:
+    catalog = read_catalog(catalog_file)
+    prepare_annotated_corpus(catalog)
+    build_corpus(catalog, SELECTION, BuildCorpusSettings())
+    report_corpus(catalog)
+    alone = load_corpus_metrics(catalog)
+    write_downloads(catalog_file)
+    prepare_annotated_corpus(catalog)
+    build_corpus(catalog, SELECTION, BuildCorpusSettings())
+
+    report_corpus(catalog)
+
+    assert load_corpus_metrics(catalog) == alone

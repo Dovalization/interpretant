@@ -2,15 +2,19 @@
 
 Reads the abstracts table and each work's primary source from OpenAlex's staging table, and
 writes the report the author reads before the corpus review, with its metrics for DVC. The
-report opens with every count that changed since the metrics were last written.
+report opens with every count that changed since the metrics were last written. It describes the
+regular samples: the word downloads' abstracts (decision agenda 4.8) are left out.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
+import polars as pl
+
 from interpretant.catalog.abstracts import load_abstracts
 from interpretant.catalog.config import CatalogConfig
+from interpretant.catalog.parts import REGULAR_SOURCE
 from interpretant.catalog.reports import (
     load_corpus_metrics,
     save_corpus_metrics,
@@ -33,7 +37,8 @@ def report_corpus(catalog: CatalogConfig, *, progress: Progress = SILENT) -> Pat
         FileNotFoundError: if the abstracts table or the staging tables have not been built.
     """
     progress.stage("loading the abstracts table")
-    abstracts = load_abstracts(catalog).collect()
+    # The report describes the regular samples; the word downloads are counted in the usage pools
+    abstracts = load_abstracts(catalog).filter(pl.col("source") == REGULAR_SOURCE).collect()
     progress.stage("reading the works' sources")
     sources = load_staging_table(catalog, "openalex").select("work_id", "source_name").collect()
     progress.stage("writing the report and its metrics")
