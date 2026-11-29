@@ -588,7 +588,13 @@ deviations there.
   usage, with a one-time test on the confirmation samples. Damage found on L comes from two
   sources: print OCR errors, which fall from the 1950s to none in the 2020s, and extraction
   failures (markup stripped without spaces, titles and bylines run into the text), about 1% to 3%
-  of usages in every decade. The text is not corrected; damaged usages are left out if they move J.
+  of usages in every decade.
+- **The OCR check's test (2026-11-29)** passes: on the confirmation samples, which the cut never
+  saw, the AUC is 0.942 and 0.942 inside decades, against bars of 0.75 and 0.70 (the first score:
+  0.628). 115,071 drawn usages (10.9%) are OCR-heavy: 20.3% of the 1950s' and 6.6% of the 2020s'.
+  About half of the flagged usages are damaged, and the cut finds 85% of the damaged ones. The
+  text is not corrected; OCR-heavy usages are left out of the main measure, and both versions are
+  reported.
 - **Spent:** 30.88 dollars of the API's 36-dollar cap for the judges; the decision models ran on
   the runner (about 7 hours for the call, about 16 for the damage pass).
 

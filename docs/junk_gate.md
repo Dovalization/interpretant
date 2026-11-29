@@ -676,4 +676,41 @@ measure, for every word.
   - Junk sentences inside real abstracts are not excluded: 27 of L's 4,000 usages are a sentence
     the judges call `other` in a record they call an abstract.
   - The call's false alarms are higher in the 1950s and 1960s.
-  - The OCR check is revised (above); its result is added here after its one-time test.
+  - The OCR check is revised (above); its one-time test passes (below).
+
+### The OCR check's revision, tested 2026-11-29
+
+- **The stage.** `score_usage_damage` scored all 1,055,201 drawn usages on the runner in about 16
+  hours (2026-11-28 22:31 to 2026-11-29 14:16). 1,027 answers failed on the first pass and were
+  scored on the second, which the stage allows. The lock is `ff535c9`.
+- **On L** (`metrics/damage_detector.json`, where the cut is set): an AUC of 0.954, and 0.950
+  inside decades. The cut is a probability of 0.061. It flags 13.8% of L's usages and finds 85.2%
+  of the damaged ones.
+- **The test, read once** from the revision `481984c` (`data/review/junk_gate/ocr_check.json`,
+  `7a54185`). It used 4,958 of the confirmation samples' usages, leaving out the works in L or E;
+  457 of them are marked damaged.
+  - An AUC of 0.942, against the bar of 0.75.
+  - An AUC inside decades of 0.942, against the bar of 0.70. The test passes.
+  - At the cut, with no bar: 16.6% are flagged. The cut finds 85.1% of the damaged usages
+    (sensitivity) and leaves 90.4% of the undamaged ones unflagged (specificity); 47.3% of the
+    flagged usages are damaged.
+  - The first score, on the 4,825 of these usages that have one: an AUC of 0.628.
+- **The OCR-heavy usages:** 115,071 of the 1,055,201 drawn usages (10.9%). Each decade's share is
+  below, beside the test's usages. The test's samples come from flagged cells, so their damage
+  rates need not match the corpus's.
+
+  | Decade | OCR-heavy share of drawn usages | Test usages | Marked damaged | Flagged in the test |
+  |---|---|---|---|---|
+  | 1950s | 20.3% | 347 | 47 | 19.6% |
+  | 1960s | 17.6% | 273 | 33 | 19.1% |
+  | 1970s | 14.5% | 787 | 118 | 21.9% |
+  | 1980s | 11.5% | 827 | 96 | 17.8% |
+  | 1990s | 11.4% | 941 | 85 | 16.6% |
+  | 2000s | 11.3% | 875 | 46 | 13.8% |
+  | 2010s | 10.7% | 515 | 15 | 10.9% |
+  | 2020s | 6.6% | 393 | 17 | 13.0% |
+
+- **What follows.** The OCR check is testable at inference. By the remedy fixed above, OCR-heavy
+  usages are left out of the main measure in every decade, and both versions are reported. The
+  flag is generous by design: about half of the flagged usages are damaged, and about 15% of the
+  damaged ones are not flagged.

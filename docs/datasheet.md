@@ -212,6 +212,11 @@ added or sent back rules are recorded there with their records.
     1.4% of the 2020s'. It has two sources: print OCR errors, which fade by the 2010s, and
     extraction failures (markup stripped without spaces, titles run into the text), about 1% to 3%
     in every decade. It is scored per usage, not corrected (stage 7's revised OCR check).
+    The detector, a decision model asked the codebook's damage question, passes its one-time test
+    on unseen samples (AUC 0.94, and 0.94 inside decades). It flags 115,071 drawn usages (10.9%)
+    as OCR-heavy: 20.3% of the 1950s' and 6.6% of the 2020s'. About half of the flagged usages
+    are damaged, and it finds 85% of the damaged ones. OCR-heavy usages are left out of the main
+    measure, and the measures are reported with and without them.
 - **Field labels** come from OpenAlex's topic classifier: nested fields overlap, sparse early
   cells are noisy (the 1950s "HCI" works were studies of eye movements in the November probe),
   and the October 2026 reclassification may have moved works between fields.
