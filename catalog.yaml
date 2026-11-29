@@ -245,3 +245,20 @@ junk_exclusions:
 junk_gate_metrics:
   path: metrics/junk_gate.json
   format: json
+
+# The damage detector's probabilities (the OCR check's revision): numbered parts of each drawn
+# usage's probability that its sentence is damaged, and a manifest of the model, codebook,
+# question and rendering. Kept between runs, so a run resumes.
+usage_damage_decisions:
+  path: data/interim/usage_damage_decisions
+  format: parquet
+
+# Every drawn usage's damage probability and whether it is OCR-heavy (at or above the cut set on L).
+usage_damage_scores:
+  path: data/processed/junk_gate/usage_damage_scores.parquet
+  format: parquet
+
+# The detector against the judges' damage marks on L and what its cut flags, with no word named.
+damage_detector_metrics:
+  path: metrics/damage_detector.json
+  format: json

@@ -89,10 +89,18 @@ def render_record(text: str, removals: Sequence[Removal], sentence: Span | None 
     kept = kept_text(text, removals)
     if sentence is None:
         return _cut(kept, None)
-    start = _kept_offset(text, removals, sentence[0])
-    end = _kept_offset(text, removals, _start_of_removal_around(removals, sentence[1]))
+    start, end = _find_kept_span(text, removals, sentence)
     shown = f"{kept[:start]}{OPEN_MARK}{kept[start:end]}{CLOSE_MARK}{kept[end:]}"
     return _cut(shown, (start, end + len(OPEN_MARK) + len(CLOSE_MARK)))
+
+
+def read_kept_sentence(text: str, removals: Sequence[Removal], sentence: Span) -> str:
+    """A sentence as its record's item shows it between the marks: its part of the kept text.
+
+    ``sentence`` is the sentence's span in ``text``, before removals.
+    """
+    start, end = _find_kept_span(text, removals, sentence)
+    return kept_text(text, removals)[start:end]
 
 
 def parse_removals(rows: Sequence[Mapping[str, Any]]) -> list[Removal]:
@@ -334,6 +342,13 @@ def count_sample(
         "enrichment_strata": dict(strata_sizes),
         "held_out_words": sum(word.held_out for word in words.values()),
     }
+
+
+def _find_kept_span(text: str, removals: Sequence[Removal], sentence: Span) -> Span:
+    """The sentence's span in the kept text: a removed range at its end is left outside."""
+    start = _kept_offset(text, removals, sentence[0])
+    end = _kept_offset(text, removals, _start_of_removal_around(removals, sentence[1]))
+    return start, end
 
 
 def _kept_offset(text: str, removals: Sequence[Removal], position: int) -> int:

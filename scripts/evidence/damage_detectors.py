@@ -70,7 +70,12 @@ from interpretant.pipelines.progress import SILENT
 from interpretant.pipelines.workers import map_parts, worker_pool
 from interpretant.review.junk_calls import build_folds, build_sources
 from interpretant.review.junk_gate import CLOSE_MARK, OPEN_MARK
-from interpretant.review.ocr_damage import WORD, build_corpus_words
+from interpretant.review.ocr_damage import (
+    WORD,
+    build_corpus_words,
+    compute_auc_inside_groups,
+    find_mostly_damaged_cut,
+)
 
 SAMPLE = Path("data/review/junk_gate/sample")
 CODEBOOK = Path("curated/judging/junk_gate/prompt.md")
@@ -238,41 +243,19 @@ def build_shape(sentence: str) -> str:
     )
 
 
-def find_mostly_damaged_cut(
-    scores: NDArray[np.float64], damaged: NDArray[np.bool_]
-) -> float | None:
-    """The lowest score where at least half of the sentences at or above it are marked damaged.
-
-    None when no score has that many damaged sentences at or above it.
-    """
-    order = np.argsort(-scores, kind="stable")
-    ordered = scores[order]
-    shares = np.cumsum(damaged[order]) / np.arange(1, scores.size + 1)
-    ends_a_score = np.append(ordered[1:] != ordered[:-1], True)
-    reaching = np.flatnonzero(ends_a_score & (shares >= DAMAGED_SHARE))
-    return float(ordered[reaching[-1]]) if reaching.size else None
-
-
 def describe(scores: NDArray[np.float64], items: Items, rows: NDArray[np.bool_]) -> dict[str, Any]:
     """A detector's figures on the chosen rows of L (see the module's text)."""
     values, damaged, decades = scores[rows], items.damaged[rows], items.decades[rows]
     lengths = np.array([len(items.sentences[row].split()) for row in np.flatnonzero(rows)])
-    inside = [
-        (roc_auc_score(damaged[decades == decade], values[decades == decade]), n)
-        for decade in sorted(set(decades.tolist()))
-        if 0 < (n := int(damaged[decades == decade].sum())) < int((decades == decade).sum())
-    ]
     thirds = np.digitize(lengths, np.quantile(lengths, [1 / 3, 2 / 3]))
-    cut = find_mostly_damaged_cut(values, damaged)
+    cut = find_mostly_damaged_cut(values, damaged, share=DAMAGED_SHARE)
     flagged = values >= cut if cut is not None else np.zeros(values.size, dtype=bool)
     order = np.argsort(-values, kind="stable")
     return {
         "sentences": int(values.size),
         "damaged": int(damaged.sum()),
         "auc": round(float(roc_auc_score(damaged, values)), 4),
-        "auc_inside_decades": round(
-            sum(auc * n for auc, n in inside) / sum(n for _, n in inside), 4
-        ),
+        "auc_inside_decades": round(compute_auc_inside_groups(values, damaged, decades), 4),
         "auc_by_decade": {
             str(decade): round(
                 float(roc_auc_score(damaged[decades == decade], values[decades == decade])), 3

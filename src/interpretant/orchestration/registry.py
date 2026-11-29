@@ -59,6 +59,13 @@ JOBS: dict[str, Job] = {
             stage="build_junk_gate",
             tracked_outputs=("metrics/junk_gate.json",),
         ),
+        # About 16 hours at 18 sentences a second; a stopped run resumes
+        Job(
+            "score-usage-damage",
+            24 * HOUR,
+            stage="score_usage_damage",
+            tracked_outputs=("metrics/damage_detector.json",),
+        ),
         # The fetchers resume where they stopped, so a failed run (an API outage, a rate limit)
         # is retried twice, ten minutes apart
         Job(

@@ -143,3 +143,13 @@ junk_gate:
     min_letters: 3
     min_words: 5
     min_known_works: 20
+  # The damage detector (score-usage-damage; the OCR check's revision): the decision model asked
+  # the codebook's damage question about each drawn usage's sentence. A usage is OCR-heavy at or
+  # above the lowest probability where at least damaged_share of L's usages at or above it are
+  # marked damaged. The keep-alive and the chunk only trade speed.
+  damage:
+    codebook: curated/judging/junk_gate/prompt.md
+    model: pplx-decider-flash:4b
+    damaged_share: 0.5
+    keep_alive: 5m
+    chunk_size: 2000

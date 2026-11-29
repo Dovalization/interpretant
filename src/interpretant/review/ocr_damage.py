@@ -1,4 +1,11 @@
-"""The junk gate's OCR damage score (`docs/junk_gate.md`, "OCR damage and the flags").
+"""The junk gate's OCR damage scores (`docs/junk_gate.md`, "OCR damage and the flags").
+
+The first score is below. Its revision (the same document, "Revision of the OCR check") is a
+decision model's probability that a sentence is damaged; this module holds how such a detector is
+read against the judges' marks: its area under the ROC curve, over all sentences and inside
+groups, and its mostly-damaged cut.
+
+The first score:
 
 A sentence's score is the share of its lower-case words of 3 or more letters, the target left out,
 that are unknown. A word is known when spaCy's dictionary knows it (``corpus.dictionary``) or when
@@ -27,6 +34,8 @@ from interpretant.corpus.dictionary import is_dictionary_word
 WORD = re.compile(r"[^\W\d_]+")
 # The score must separate the damaged sentences at least this well (area under the ROC curve)
 AUC_BAR = 0.75
+# The revised detector must also separate them this well inside the decades, on average
+INSIDE_DECADES_AUC_BAR = 0.70
 FREQUENCIES_SCHEMA = pl.Schema({"word": pl.String(), "works": pl.UInt32()})
 # A character range of a text: its start and end
 Span = tuple[int, int]
@@ -51,6 +60,27 @@ class OcrCheck:
     def meets_bar(self) -> bool:
         """Whether the area under the ROC curve is at least 0.75."""
         return self.auc >= AUC_BAR
+
+
+@dataclass(frozen=True)
+class DamageCheck:
+    """How a detector's scores separate the sentences marked damaged, and its mostly-damaged cut.
+
+    ``auc_inside_groups`` is the area under the ROC curve inside each group (the decades),
+    averaged by the groups' damaged counts. ``cut`` is the lowest score where at least the asked
+    share of the sentences at or above it are marked damaged (None when no score reaches it): a
+    sentence at or above it is flagged. ``found_share`` is the share of damaged sentences flagged,
+    ``damaged_share_of_flagged`` the share of flagged sentences that are damaged.
+    """
+
+    sentences: int
+    damaged: int
+    auc: float
+    auc_inside_groups: float
+    cut: float | None
+    flagged_share: float
+    found_share: float
+    damaged_share_of_flagged: float | None
 
 
 def find_lower_case_words(
@@ -122,4 +152,69 @@ def compute_ocr_check(scores: NDArray[np.float64], damaged: NDArray[np.bool_]) -
         best_cut=float(thresholds[best]),
         sensitivity=float(true_positive_rates[best]),
         specificity=float(1 - false_positive_rates[best]),
+    )
+
+
+def find_mostly_damaged_cut(
+    scores: NDArray[np.float64], damaged: NDArray[np.bool_], *, share: float
+) -> float | None:
+    """The lowest score where at least ``share`` of the sentences at or above it are marked damaged.
+
+    None when no score has that share of damaged sentences at or above it.
+    """
+    order = np.argsort(-scores, kind="stable")
+    ordered = scores[order]
+    shares = np.cumsum(damaged[order]) / np.arange(1, scores.size + 1)
+    ends_a_score = np.append(ordered[1:] != ordered[:-1], True)
+    reaching = np.flatnonzero(ends_a_score & (shares >= share))
+    return float(ordered[reaching[-1]]) if reaching.size else None
+
+
+def compute_auc_inside_groups(
+    scores: NDArray[np.float64], damaged: NDArray[np.bool_], groups: NDArray[np.int64]
+) -> float:
+    """The area under the ROC curve inside each group, averaged by the groups' damaged counts.
+
+    A group whose sentences are all damaged or all undamaged has no curve and is left out.
+
+    Raises:
+        ValueError: if no group has both damaged and undamaged sentences.
+    """
+    areas, weights = [], []
+    for group in np.unique(groups):
+        inside = groups == group
+        count = int(damaged[inside].sum())
+        if 0 < count < int(inside.sum()):
+            areas.append(float(roc_auc_score(damaged[inside], scores[inside])))
+            weights.append(count)
+    if not areas:
+        raise ValueError("no group has both damaged and undamaged sentences")
+    return float(np.average(areas, weights=weights))
+
+
+def compute_damage_check(
+    scores: NDArray[np.float64],
+    damaged: NDArray[np.bool_],
+    groups: NDArray[np.int64],
+    *,
+    share: float,
+) -> DamageCheck:
+    """A detector's scores against the damage marks: its areas, its cut and what the cut flags.
+
+    Raises:
+        ValueError: if the sentences are all damaged or none is, or no group has both.
+    """
+    if damaged.all() or not damaged.any():
+        raise ValueError("the check needs both damaged and undamaged sentences")
+    cut = find_mostly_damaged_cut(scores, damaged, share=share)
+    flagged = scores >= cut if cut is not None else np.zeros(scores.size, dtype=np.bool_)
+    return DamageCheck(
+        sentences=int(damaged.size),
+        damaged=int(damaged.sum()),
+        auc=float(roc_auc_score(damaged, scores)),
+        auc_inside_groups=compute_auc_inside_groups(scores, damaged, groups),
+        cut=cut,
+        flagged_share=float(flagged.mean()),
+        found_share=float(damaged[flagged].sum() / damaged.sum()),
+        damaged_share_of_flagged=float(damaged[flagged].mean()) if flagged.any() else None,
     )

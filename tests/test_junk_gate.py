@@ -28,6 +28,7 @@ from interpretant.review.junk_gate import (
     draw_confirmation,
     draw_enrichment,
     draw_labelled,
+    read_kept_sentence,
     render_record,
 )
 from interpretant.usages.identifiers import build_draw_key
@@ -51,6 +52,17 @@ def test_render_record_marks_the_sentence_in_the_kept_text() -> None:
     shown = render_record(TEXT, REMOVALS, span_of(TEXT, "It matters a lot."))
 
     assert shown == "We study attention. ⟦It matters a lot.⟧"
+
+
+def test_a_kept_sentence_is_what_the_record_shows_between_the_marks() -> None:
+    whole = span_of(TEXT, "It matters a lot.")
+    into_the_removal = (TEXT.index("It matters"), COPYRIGHT + 5)
+
+    assert read_kept_sentence(TEXT, REMOVALS, whole) == "It matters a lot."
+    for sentence in (whole, into_the_removal, span_of(TEXT, "We study attention.")):
+        shown = render_record(TEXT, REMOVALS, sentence)
+        marked = shown.split("⟦", 1)[1].split("⟧", 1)[0]
+        assert read_kept_sentence(TEXT, REMOVALS, sentence) == marked
 
 
 def test_render_record_without_a_sentence_shows_the_kept_text_only() -> None:

@@ -369,6 +369,59 @@ stages:
       - ${junk_gate_metrics.path}:
           cache: false
 
+  # The damage detector (docs/junk_gate.md, the revision of the OCR check), on the runner's
+  # Ollama: the decision model answers the codebook's damage question about every drawn usage's
+  # sentence, and L's usages give the cut at or above which a usage is OCR-heavy. The decisions
+  # persist between runs, so a stopped run resumes; their manifest refuses decisions made
+  # otherwise. The labels are git-tracked; only L's damage marks are read.
+  score_usage_damage:
+    cmd: interpretant score-usage-damage
+    deps:
+      - src/interpretant/catalog/abstracts.py
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/curated.py
+      - src/interpretant/catalog/junk_gate.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/raw.py
+      - src/interpretant/catalog/schemas.py
+      - src/interpretant/catalog/sentence_view.py
+      - src/interpretant/catalog/usage_damage.py
+      - src/interpretant/catalog/usages.py
+      - src/interpretant/catalog/words.py
+      - src/interpretant/cli/score_usage_damage.py
+      - src/interpretant/corpus/cleaning.py
+      - src/interpretant/corpus/dictionary.py
+      - src/interpretant/corpus/language.py
+      - src/interpretant/corpus/removals.py
+      - src/interpretant/corpus/repair.py
+      - src/interpretant/corpus/sentence_view.py
+      - src/interpretant/corpus/works.py
+      - src/interpretant/pipelines/judge_ollama.py
+      - src/interpretant/pipelines/params.py
+      - src/interpretant/pipelines/progress.py
+      - src/interpretant/pipelines/score_usage_damage.py
+      - src/interpretant/review/judging.py
+      - src/interpretant/review/junk_gate.py
+      - src/interpretant/review/ocr_damage.py
+      - src/interpretant/review/usages_audit.py
+      - src/interpretant/usages/identifiers.py
+      - ${usages.path}
+      - ${abstracts.path}
+      - ${junk_labels.path}
+      - ${words.path}
+      - ${held_out_words.path}
+      - curated/judging/junk_gate/prompt.md
+    params:
+      - junk_gate.damage
+    outs:
+      - ${usage_damage_decisions.path}:
+          persist: true
+      - ${usage_damage_scores.path}
+    metrics:
+      # Kept in git, with no word named
+      - ${damage_detector_metrics.path}:
+          cache: false
+
   clean_corpus:
     cmd: interpretant clean-corpus
     deps:

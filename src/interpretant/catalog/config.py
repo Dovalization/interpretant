@@ -69,6 +69,9 @@ class CatalogConfig(BaseModel):
     junk_cells: DatasetEntry
     junk_exclusions: DatasetEntry
     junk_gate_metrics: DatasetEntry
+    usage_damage_decisions: DatasetEntry
+    usage_damage_scores: DatasetEntry
+    damage_detector_metrics: DatasetEntry
 
 
 def read_catalog(catalog_file: Path = CATALOG_FILE) -> CatalogConfig:

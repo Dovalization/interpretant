@@ -98,6 +98,11 @@ deployments:
     <<: *runner
 
   - name: runner
+    description: "Score every drawn usage's sentence for damage with the decision model on the runner's Ollama, on the runner, from the submitted commit"
+    entrypoint: src/interpretant/orchestration/flows.py:score_usage_damage
+    <<: *runner
+
+  - name: runner
     description: "Fetch OpenAlex's record of every raw work, resuming where it stopped, on the runner, from the submitted commit"
     entrypoint: src/interpretant/orchestration/flows.py:fetch_metadata
     <<: *runner

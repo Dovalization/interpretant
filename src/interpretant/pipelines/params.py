@@ -48,6 +48,18 @@ class CorpusSelection(ParamsSettings):
     decades: tuple[int, ...] = Field(min_length=1)
 
 
+class DamageSettings(ParamsSettings):
+    """The ``junk_gate.damage`` section of ``params.yaml``: the damage detector and its cut."""
+
+    model_config = SettingsConfigDict(yaml_config_section="junk_gate.damage")
+
+    codebook: Path
+    model: str
+    damaged_share: float = Field(gt=0, le=1)
+    keep_alive: str
+    chunk_size: int = Field(gt=0)
+
+
 class DecisionSettings(ParamsSettings):
     """The ``junk_gate.decision`` section of ``params.yaml``: the two models and their cut-offs."""
 

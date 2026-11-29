@@ -36,6 +36,7 @@ from interpretant.cli.judge_ollama import run_judge_ollama
 from interpretant.cli.options import default_process_count
 from interpretant.cli.report_corpus import run_report_corpus
 from interpretant.cli.score_records import DEFAULT_HOST, run_score_records
+from interpretant.cli.score_usage_damage import run_score_usage_damage
 from interpretant.orchestration.jobs import run_job
 from interpretant.orchestration.registry import JOBS
 from interpretant.orchestration.steps import (
@@ -306,6 +307,24 @@ def score_records(
     run_job(
         JOBS["score-records"],
         lambda catalog, progress, console: run_score_records(
+            catalog, host, limit, out, progress=progress, console=console
+        ),
+        pull=pull,
+    )
+
+
+@flow(name="score-usage-damage", timeout_seconds=JOBS["score-usage-damage"].timeout_seconds)
+def score_usage_damage(
+    host: str = DEFAULT_HOST,
+    limit: int | None = None,
+    out: Path | None = None,
+    *,
+    pull: list[str] | None = None,
+) -> None:
+    """Score every drawn usage's sentence for damage with the decision model."""
+    run_job(
+        JOBS["score-usage-damage"],
+        lambda catalog, progress, console: run_score_usage_damage(
             catalog, host, limit, out, progress=progress, console=console
         ),
         pull=pull,
