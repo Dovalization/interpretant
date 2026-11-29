@@ -262,3 +262,39 @@ usage_damage_scores:
 damage_detector_metrics:
   path: metrics/damage_detector.json
   format: json
+
+# The comparisons (agenda 4.7; preprocessing step 8): development ones in git, held-out ones
+# tracked by DVC beside the held-out words.
+comparisons:
+  path: curated/comparisons.tsv
+  format: tsv
+
+held_out_comparisons:
+  path: curated/held_out_comparisons.tsv
+  format: tsv
+
+# Every word's usable usages per field and decade, and per year for the yearly words: drawn
+# usages of kept regular abstracts, the junk exclusions left out, with the OCR-heavy ones counted.
+usable_usages:
+  path: data/processed/usable_usages.parquet
+  format: parquet
+
+# OpenAlex's count of works whose abstract holds the word, per comparison cell under the floor
+# (fetch-word-totals, by hand), one file per fetch date, registered with dvc add.
+word_totals:
+  path: data/raw/word_totals
+  format: json
+
+# The gap report (agenda 4.8): each comparison cell against the floor, as a page and a table, and
+# its counts by purpose in git, held-out comparisons under their sealed names.
+gap_report:
+  path: data/processed/gap_report.md
+  format: markdown
+
+gap_report_cells:
+  path: data/processed/gap_report.parquet
+  format: parquet
+
+gap_report_metrics:
+  path: metrics/gap_report.json
+  format: json

@@ -72,6 +72,13 @@ class CatalogConfig(BaseModel):
     usage_damage_decisions: DatasetEntry
     usage_damage_scores: DatasetEntry
     damage_detector_metrics: DatasetEntry
+    comparisons: DatasetEntry
+    held_out_comparisons: DatasetEntry
+    usable_usages: DatasetEntry
+    word_totals: DatasetEntry
+    gap_report: DatasetEntry
+    gap_report_cells: DatasetEntry
+    gap_report_metrics: DatasetEntry
 
 
 def read_catalog(catalog_file: Path = CATALOG_FILE) -> CatalogConfig:
