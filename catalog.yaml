@@ -235,9 +235,10 @@ junk_cells:
   format: parquet
 
 # The usages the measures leave out, a work and a word per row: predicted junk of the words with a
-# failing cell, or of every word when a decade fails.
+# failing cell, or of every word when a decade fails. The gate's scorer writes it once, so it is
+# registered in DVC beside the gate's other results (`exclusions.parquet.dvc`).
 junk_exclusions:
-  path: data/processed/junk_gate/exclusions.parquet
+  path: data/review/junk_gate/exclusions.parquet
   format: parquet
 
 # The gate's counts for the datasheet and the run log, with held-out words under their sealed names.
