@@ -1,0 +1,5 @@
+outs:
+- md5: 57135093590f3a0f56d12d48d6157b4c
+  size: 113003
+  hash: md5
+  path: exclusions.parquet
