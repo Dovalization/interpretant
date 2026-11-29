@@ -47,6 +47,14 @@ JUNK_GATE = PreregisteredAudit(
 )
 
 
+# The OCR check's revision (docs/junk_gate.md): its test on the confirmation samples
+OCR_CHECK = PreregisteredAudit(
+    scorer="scripts/review/score_damage_check.py",
+    plan_files=("docs/junk_gate.md",),
+    fixed_files=("curated/judging/junk_gate/prompt.md",),
+)
+
+
 class PreregistrationError(RuntimeError):
     """The checkout doesn't keep the pre-registration, so the audit isn't scored from it."""
 
