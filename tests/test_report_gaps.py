@@ -47,9 +47,12 @@ HELD_OUT = Comparison(
 COUNTS = {
     ("attention", "ai", 2010): (328, 30),
     ("attention", "ai", 2020): (886, 12),
-    ("network", "ai", 1990): (700, 90),
-    ("network", "psychology", 2000): (50, 5),
-    ("network", "ai", 2010): (100, 3),
+    # Over all fields, each work once: a field's own rows are not added to them
+    ("network", "all", 1990): (700, 90),
+    ("network", "all", 2000): (50, 5),
+    ("network", "all", 2010): (100, 3),
+    ("network", "ai", 1990): (650, 80),
+    ("network", "psychology", 1990): (120, 20),
 }
 SIZES = {"floor": 500, "held_out_floor": 50, "n_per_period": 500}
 SETTINGS = ReportGapsSettings(
@@ -131,9 +134,10 @@ def catalog(tmp_path: Path) -> CatalogConfig:
             ("attention", "ai", 2010, 2014, 200, 20),
             ("attention", "ai", 2010, 2017, 128, 10),
             ("attention", "ai", 2020, 2021, 886, 12),
+            ("network", "all", 1990, 1995, 700, 90),
+            ("network", "all", 2000, 2003, 650, 40),
+            ("network", "all", 2010, 2012, 130, 8),
             ("network", "ai", 1990, 1995, 700, 90),
-            ("network", "ai", 2000, 2003, 650, 40),
-            ("network", "psychology", 2010, 2012, 130, 8),
         ],
         schema=USAGE_POOLS_COLUMNS,
         orient="row",

@@ -23,6 +23,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from interpretant.catalog.config import CatalogConfig
+from interpretant.catalog.parts import ALL_FIELDS
 from interpretant.catalog.words import Word
 
 Purpose = Literal[
@@ -30,8 +31,6 @@ Purpose = Literal[
 ]
 HELD_OUT_PURPOSES: tuple[Purpose, ...] = ("held_out_change", "held_out_stable")
 COLUMNS = ["comparison", "target", "field", "early", "late", "n", "purpose", "evidence"]
-# The field of a comparison over the whole corpus
-ALL_FIELDS = "all"
 _YEARS_PER_DECADE = 10
 
 
@@ -91,9 +90,19 @@ class Comparison(BaseModel):
         return ("early", self.early), ("late", self.late)
 
     def cells(self, period: Period, fields: Sequence[str]) -> list[tuple[str, int]]:
-        """The (field, decade) cells of one of its periods; ``fields`` are the corpus's."""
+        """The (field, decade) cells of one of its periods; ``fields`` are the corpus's.
+
+        The cells a download covers: a comparison over all fields has one per field and decade.
+        """
         own = list(fields) if self.field == ALL_FIELDS else [self.field]
         return [(field, decade) for field in own for decade in period.decades]
+
+    def pool_cells(self, period: Period) -> list[tuple[str, int]]:
+        """The usage pools' (field, decade) rows that one of its periods adds up.
+
+        Its own field in each decade: over all fields, the rows that count each work once.
+        """
+        return [(self.field, decade) for decade in period.decades]
 
 
 def build_comparison_id(name: str, field: str, early_last: int) -> str:

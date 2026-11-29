@@ -22,6 +22,9 @@ _CORPUS_PART = re.compile(
 # The source of the regular OpenAlex samples, as the abstracts table records it
 REGULAR_SOURCE = "regular"
 DOWNLOAD_SOURCE_PREFIX = "download:"
+# In place of a field's code: the whole corpus, each work once (a comparison over all fields, and
+# the usage pools' rows that count a work sampled for several fields a single time)
+ALL_FIELDS = "all"
 
 
 @dataclass(frozen=True, order=True)

@@ -1,7 +1,7 @@
 """The gap report (decision agenda 4.8; docs/preprocessing_phase.md, step 8).
 
 Each comparison period against the comparison's n, the usages it draws per period: the period's
-usage pool summed over its cells, the OCR-heavy usages left out of the pool, how far the pool falls
+usage pool over its decades, the OCR-heavy usages left out of the pool, how far the pool falls
 short of n, and OpenAlex's total of works holding the word when the period is one cell and it was
 fetched. The yearly words' usages are counted per year. A comparison appears by its id, which names
 a held-out word only by its sealed name, so the report never shows one.
@@ -44,13 +44,14 @@ def build_gap_cells(
     rows = []
     for comparison in comparisons:
         for name, period in comparison.periods:
-            cells = comparison.cells(period, fields)
             in_cells = [
-                counts.get((comparison.target, field, decade), (0, 0)) for field, decade in cells
+                counts.get((comparison.target, field, decade), (0, 0))
+                for field, decade in comparison.pool_cells(period)
             ]
             pool = sum(pooled for pooled, _ in in_cells)
-            # A total is one cell's: a period over several cells has none
-            total = totals.get((comparison.comparison, period.first)) if len(cells) == 1 else None
+            # A total is one download cell's: a period over several cells has none
+            one_cell = len(comparison.cells(period, fields)) == 1
+            total = totals.get((comparison.comparison, period.first)) if one_cell else None
             rows.append(
                 (
                     comparison.comparison,

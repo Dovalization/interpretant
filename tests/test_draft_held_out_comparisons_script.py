@@ -15,7 +15,6 @@ from interpretant.catalog.comparisons import Period
 from interpretant.catalog.words import Word
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-FIELDS = ["ai", "cogpsych", "neuroscience"]
 DECADES = [1980, 1990, 2000, 2010]
 SEALED = {
     "shifted": "held-out:aaaaaaaaaaaa",
@@ -58,20 +57,21 @@ def stable(lemma: str = "steady") -> dict[str, Any]:
 
 
 COUNTS = {
-    # The change: 90 usages before the 2000s over two fields, 800 from then on
-    ("shifted", "ai", 1980): 10,
-    ("shifted", "ai", 1990): 60,
-    ("shifted", "neuroscience", 1990): 20,
-    ("shifted", "ai", 2000): 300,
-    ("shifted", "neuroscience", 2010): 500,
+    # The change: 90 usages before the 2000s, 800 from then on
+    ("shifted", "all", 1980): 10,
+    ("shifted", "all", 1990): 80,
+    ("shifted", "all", 2000): 300,
+    ("shifted", "all", 2010): 500,
     # The stable word: 240 before the 2000s, 1,380 from then on
-    ("steady", "cogpsych", 1980): 40,
-    ("steady", "cogpsych", 1990): 200,
-    ("steady", "cogpsych", 2000): 450,
-    ("steady", "cogpsych", 2010): 500,
-    ("steady", "neuroscience", 2000): 430,
+    ("steady", "all", 1980): 40,
+    ("steady", "all", 1990): 200,
+    ("steady", "all", 2000): 880,
+    ("steady", "all", 2010): 500,
+    # A field's own rows are not added to the rows over all fields
+    ("shifted", "ai", 1990): 80,
+    ("shifted", "neuroscience", 1990): 30,
     # A development word is never drafted
-    ("attention", "ai", 2010): 999,
+    ("attention", "all", 2010): 999,
 }
 
 
@@ -83,7 +83,7 @@ def draft(
         words(*(record["lemma"] for record in records)),
         COUNTS if counts is None else counts,
         decades=DECADES,
-        sizes=script.Sizes(floor=50, cap=500, fields=FIELDS),
+        sizes=script.Sizes(floor=50, cap=500),
     )
     return drafts
 
@@ -118,10 +118,10 @@ def test_a_stable_word_takes_a_changes_periods_and_n() -> None:
 
 def test_n_is_the_smaller_pool_between_the_floor_and_the_cap() -> None:
     large = {
-        ("shifted", "ai", 1990): 700,
-        ("shifted", "ai", 2000): 900,
-        ("steady", "ai", 1990): 300,
-        ("steady", "ai", 2010): 800,
+        ("shifted", "all", 1990): 700,
+        ("shifted", "all", 2000): 900,
+        ("steady", "all", 1990): 300,
+        ("steady", "all", 2010): 800,
     }
 
     [shifted, steady] = draft(change(), stable(), counts=large)
@@ -132,7 +132,7 @@ def test_n_is_the_smaller_pool_between_the_floor_and_the_cap() -> None:
 
 
 def test_a_change_with_a_pool_under_the_floor_is_flagged_and_not_mirrored() -> None:
-    counts = COUNTS | {("moved", "ai", 1980): 20, ("moved", "ai", 2000): 400}
+    counts = COUNTS | {("moved", "all", 1980): 20, ("moved", "all", 2000): 400}
 
     [moved, shifted, steady] = draft(
         change("moved", arrival=1990), change(), stable(), counts=counts
@@ -146,7 +146,7 @@ def test_a_change_with_a_pool_under_the_floor_is_flagged_and_not_mirrored() -> N
 
 def test_the_stable_words_take_the_measurable_changes_in_a_seeded_order() -> None:
     counts = {
-        (lemma, "ai", decade): 100
+        (lemma, "all", decade): 100
         for lemma in ("shifted", "moved", "steady", "calm", "quiet")
         for decade in DECADES
     }
@@ -173,7 +173,7 @@ def test_the_stable_words_take_the_measurable_changes_in_a_seeded_order() -> Non
 
 
 def test_the_evidence_must_name_the_held_out_words_once() -> None:
-    sizes = script.Sizes(floor=50, cap=500, fields=FIELDS)
+    sizes = script.Sizes(floor=50, cap=500)
 
     with pytest.raises(ValueError, match="do not name the same words"):
         script.draft_comparisons(

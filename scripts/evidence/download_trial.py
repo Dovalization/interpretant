@@ -32,11 +32,11 @@ from pathlib import Path
 
 import polars as pl
 
-from interpretant.catalog.abstracts import load_abstracts_part
+from interpretant.catalog.abstracts import abstracts_parts, load_abstracts_part
 from interpretant.catalog.config import CatalogConfig, read_catalog
 from interpretant.catalog.downloads import DownloadRoots, load_download_cell
 from interpretant.catalog.junk_gate_tables import load_junk_exclusions
-from interpretant.catalog.parts import REGULAR_SOURCE
+from interpretant.catalog.parts import REGULAR_SOURCE, parse_part
 from interpretant.catalog.raw import MANIFESTS, RawCell, load_raw_cell
 from interpretant.catalog.usage_damage import USAGE_KEY, load_usage_damage_scores
 from interpretant.catalog.usages import load_usages_part
@@ -125,21 +125,29 @@ def count_works_needed(target: int, usage_yield: float, total: int) -> int:
 
 
 def find_pooled_works(
-    catalog: CatalogConfig, word: str, part: str, exclusions: pl.DataFrame, damage: pl.DataFrame
+    catalog: CatalogConfig, word: str, decade: int, exclusions: pl.DataFrame, damage: pl.DataFrame
 ) -> set[str]:
-    """The works of a regular part that give a usage to the word's pool (``usages.usage_pools``)."""
-    kept = load_abstracts_part(catalog, part, ["work_id", "source", "dropped_reason"]).filter(
-        pl.col("dropped_reason").is_null() & (pl.col("source") == REGULAR_SOURCE)
-    )
-    drawn = load_usages_part(catalog, part, [*USAGE_KEY, "drawn"]).filter(
-        pl.col("drawn") & (pl.col("word") == word)
-    )
-    pooled = (
-        drawn.join(kept, on="work_id", how="semi")
-        .join(exclusions.select("work_id", "word"), on=["work_id", "word"], how="anti")
-        .join(damage.filter(~pl.col("ocr_heavy")).select(USAGE_KEY), on=USAGE_KEY, how="semi")
-    )
-    return set(pooled["work_id"])
+    """The regular works of a decade that give a usage to the word's pool (``usages.usage_pools``).
+
+    Every regular part of the decade is read: a work sampled for several fields is kept in the
+    part of its first field.
+    """
+    works: set[str] = set()
+    parts = [name for name in abstracts_parts(catalog) if parse_part(name).decade == decade]
+    for part in parts:
+        kept = load_abstracts_part(catalog, part, ["work_id", "source", "dropped_reason"]).filter(
+            pl.col("dropped_reason").is_null() & (pl.col("source") == REGULAR_SOURCE)
+        )
+        drawn = load_usages_part(catalog, part, [*USAGE_KEY, "drawn"]).filter(
+            pl.col("drawn") & (pl.col("word") == word)
+        )
+        pooled = (
+            drawn.join(kept, on="work_id", how="semi")
+            .join(exclusions.select("work_id", "word"), on=["work_id", "word"], how="anti")
+            .join(damage.filter(~pl.col("ocr_heavy")).select(USAGE_KEY), on=USAGE_KEY, how="semi")
+        )
+        works.update(pooled["work_id"])
+    return works
 
 
 def render(trials: list[CellTrial], target: int) -> str:
@@ -186,7 +194,7 @@ def main() -> None:
                 word,
                 {work.work_id: work.text for work in load_download_cell(roots, cell)},
                 {work.work_id: work.text for work in load_raw_cell(catalog, regular_cell)},
-                find_pooled_works(catalog, word.lemma, regular_cell.part.name, exclusions, damage),
+                find_pooled_works(catalog, word.lemma, cell.decade, exclusions, damage),
                 total=sum(period["total"] for period in entry["periods"]),
             )
         )

@@ -3,7 +3,7 @@
 Records 1 to 40 in the 1990s (years 1990 to 1999 by record number) and 41 to 60 in 2005, every
 fifth also holding the held-out word. Record 7 is dropped and record 8 is not from a regular
 sample; the junk gate excludes record 3's *attention* and record 10's held-out usage; the damage
-detector flags the usages of every fourth record.
+detector flags the usages of every fourth record. Record 13 was sampled for psychology too.
 """
 
 from __future__ import annotations
@@ -40,7 +40,13 @@ def corpus(tmp_path: Path) -> SimpleNamespace:
     catalog = read_catalog(tmp_path / "catalog.yaml")
     write_words(catalog)
     records = [
-        SyntheticRecord(number, year_of(number), is_junk=False, has_network=number in WITH_NETWORK)
+        SyntheticRecord(
+            number,
+            year_of(number),
+            is_junk=False,
+            has_network=number in WITH_NETWORK,
+            fields=("ai", "psychology") if number == 13 else ("ai",),
+        )
         for number in NUMBERS
     ]
     usages = write_records(catalog, records)
@@ -101,7 +107,8 @@ def test_pools_leave_out_dropped_downloaded_excluded_and_ocr_heavy_usages(
     assert pools.schema == USAGE_POOLS_COLUMNS
     by_decade = {
         (word, decade): (pool, ocr_heavy)
-        for word, _, decade, pool, ocr_heavy in sum_by_decade(pools).iter_rows()
+        for word, field, decade, pool, ocr_heavy in sum_by_decade(pools).iter_rows()
+        if field == "ai"
     }
     assert by_decade == {
         ("attention", 1990): expected(range(1, 41), "attention"),
@@ -111,7 +118,23 @@ def test_pools_leave_out_dropped_downloaded_excluded_and_ocr_heavy_usages(
     }
     assert result.pool == sum(pool for pool, _ in by_decade.values())
     assert result.ocr_heavy == sum(flagged for _, flagged in by_decade.values())
-    assert set(pools["field"]) == {"ai"}
+    assert set(pools["field"]) == {"ai", "psychology", "all"}
+
+
+def test_a_work_counts_in_each_of_its_fields_and_once_over_all_fields(
+    corpus: SimpleNamespace,
+) -> None:
+    count_usage_pools(corpus.catalog)
+
+    pools = load_usage_pools(corpus.catalog)
+    # Every record lists AI, so the rows over all fields equal AI's
+    once = pools.filter(pl.col("field") == "all").drop("field")
+    assert once.equals(pools.filter(pl.col("field") == "ai").drop("field"))
+    # Record 13 (1993) is the only one sampled for psychology too
+    psychology = pools.filter(pl.col("field") == "psychology")
+    assert psychology.select("word", "year", "pool", "ocr_heavy").rows() == [
+        ("attention", 1993, 1, 0)
+    ]
 
 
 def test_the_count_is_per_year_with_the_ocr_heavy_usages_beside_the_pool(
@@ -130,6 +153,6 @@ def test_a_non_junk_usage_without_a_damage_score_stops_the_stage(corpus: SimpleN
     save_usage_damage_scores(corpus.catalog, corpus.damage.slice(1))
 
     with pytest.raises(
-        ValueError, match="1 usages of ai outside the junk exclusions have no damage score"
+        ValueError, match=r"1 usages of ai_\d+ outside the junk exclusions have no damage score"
     ):
         count_usage_pools(corpus.catalog)

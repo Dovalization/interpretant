@@ -33,7 +33,6 @@ from pathlib import Path
 from typing import Any
 
 from interpretant.catalog.comparisons import (
-    ALL_FIELDS,
     COLUMNS,
     Comparison,
     Period,
@@ -42,6 +41,7 @@ from interpretant.catalog.comparisons import (
 )
 from interpretant.catalog.config import CatalogConfig, read_catalog
 from interpretant.catalog.gap_report_tables import load_usage_pools
+from interpretant.catalog.parts import ALL_FIELDS
 from interpretant.catalog.words import Word, load_words
 from interpretant.pipelines.params import CorpusSelection, ReportGapsSettings
 from interpretant.usages.usage_pools import sum_by_decade
@@ -71,11 +71,10 @@ class Draft:
 
 @dataclass(frozen=True)
 class Sizes:
-    """The held-out comparisons' floor and cap on n, and the corpus's fields."""
+    """The held-out comparisons' floor and cap on n."""
 
     floor: int
     cap: int
-    fields: Sequence[str]
 
 
 def split_periods(arrival: int, decades: Sequence[int]) -> tuple[Period, Period]:
@@ -100,18 +99,14 @@ def draft_comparison(
     evidence: str,
     most: int,
 ) -> Draft:
-    """One held-out word's comparison over two periods and all fields.
+    """One held-out word's comparison over two periods and all fields, each work counted once.
 
     Its n is the smaller period's pool, at most ``most`` and at least the floor; a pool under the
     floor flags it.
     """
     early, late = periods
     early_pool, late_pool = (
-        sum(
-            counts.get((word.lemma, code, decade), 0)
-            for code in sizes.fields
-            for decade in period.decades
-        )
+        sum(counts.get((word.lemma, ALL_FIELDS, decade), 0) for decade in period.decades)
         for period in periods
     )
     comparison = Comparison.model_validate(
@@ -263,9 +258,7 @@ def main() -> None:
         words,
         load_counts(catalog),
         decades=list(corpus.decades),
-        sizes=Sizes(
-            floor=settings.held_out_floor, cap=settings.n_per_period, fields=list(corpus.fields)
-        ),
+        sizes=Sizes(floor=settings.held_out_floor, cap=settings.n_per_period),
     )
     sys.stdout.write(describe(drafts, words) + "\n")
     check_comparisons(

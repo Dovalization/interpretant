@@ -120,6 +120,9 @@ def test_a_period_gives_its_cells_in_one_field_or_all_of_them() -> None:
     every_field = build(field="all", early="1990-2000", comparison="attention-all-2000")
 
     assert one_field.cells(one_field.early, FIELDS) == [("ai", 2010)]
+    assert one_field.pool_cells(one_field.early) == [("ai", 2010)]
+    # Over all fields the pools hold their own rows, each work once
+    assert every_field.pool_cells(every_field.early) == [("all", 1990), ("all", 2000)]
     assert every_field.cells(every_field.early, FIELDS) == [
         ("ai", 1990),
         ("ai", 2000),

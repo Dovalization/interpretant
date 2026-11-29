@@ -2,7 +2,8 @@
 
 - **The usage pools** (``usage_pools``): every word's pool per field and year, the usages its
   samples are drawn from, with the OCR-heavy usages left out of it counted beside it, written by
-  ``count_usage_pools``. A word is its lemma.
+  ``count_usage_pools``. A word is its lemma. A work counts in every field it was sampled for;
+  the rows whose field is ``all`` count each work once.
 - **The word totals** (``word_totals``): OpenAlex's count of works whose abstract holds a word,
   per comparison period of one cell whose pool is under the comparison's n, one JSON file per
   fetch date (``fetch-word-totals``), registered with ``dvc add``. A word appears by its reported
