@@ -1772,3 +1772,166 @@ stages:
       md5: 472eec2ac54b94780291402815d37868.dir
       size: 6215975
       nfiles: 357
+  score_usage_damage:
+    cmd: interpretant score-usage-damage
+    deps:
+    - path: curated/held_out.tsv
+      hash: md5
+      md5: a011e1e692b0a5a7a31cf172a8d4d575
+      size: 2470
+    - path: curated/judging/junk_gate/prompt.md
+      hash: md5
+      md5: c65257f6d70c8da9e6be3ea1ad6f92ad
+      size: 6144
+    - path: curated/words.tsv
+      hash: md5
+      md5: 86f4549e0974b939b4dd6cb2b37385ce
+      size: 2459
+    - path: data/processed/abstracts
+      hash: md5
+      md5: 468c90361d4c9d5c82b0552272ea318e.dir
+      size: 288325283
+      nfiles: 88
+    - path: data/processed/usages
+      hash: md5
+      md5: 947f15730e7c94b850b0446e35810ddc.dir
+      size: 122230350
+      nfiles: 88
+    - path: data/review/junk_gate/labels.json
+      hash: md5
+      md5: 4eda562f3b331b94886029a48635fff1
+      size: 3053332
+    - path: src/interpretant/catalog/abstracts.py
+      hash: md5
+      md5: a96b4f1a2380be67a9eac4dc4d52d3ef
+      size: 4649
+    - path: src/interpretant/catalog/config.py
+      hash: md5
+      md5: 319c81468c86001242f05c4a2cd20aa6
+      size: 3356
+    - path: src/interpretant/catalog/curated.py
+      hash: md5
+      md5: f8f421d986229c8be503688b79f5089d
+      size: 11084
+    - path: src/interpretant/catalog/junk_gate.py
+      hash: md5
+      md5: 44d7b61cf74b03498407fc1826ae51ea
+      size: 6495
+    - path: src/interpretant/catalog/parts.py
+      hash: md5
+      md5: 061281a4ebfbcfeec6c3a6ed7b0af6ba
+      size: 2804
+    - path: src/interpretant/catalog/raw.py
+      hash: md5
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
+    - path: src/interpretant/catalog/schemas.py
+      hash: md5
+      md5: 710987f427c34a378079ff53cf823cce
+      size: 7809
+    - path: src/interpretant/catalog/sentence_view.py
+      hash: md5
+      md5: 01042cf89dd32b2ebda9c33633ba416d
+      size: 5389
+    - path: src/interpretant/catalog/usage_damage.py
+      hash: md5
+      md5: 1043c74fb54298a2ff0e70a54d610533
+      size: 5813
+    - path: src/interpretant/catalog/usages.py
+      hash: md5
+      md5: 330449528dd2b8f1494b6a9634a2f437
+      size: 8267
+    - path: src/interpretant/catalog/words.py
+      hash: md5
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
+    - path: src/interpretant/cli/score_usage_damage.py
+      hash: md5
+      md5: f7ff5982adece2bd20af026e61ecf691
+      size: 3242
+    - path: src/interpretant/corpus/cleaning.py
+      hash: md5
+      md5: 1608ee959caae88b72fb7692165a8bc6
+      size: 8800
+    - path: src/interpretant/corpus/dictionary.py
+      hash: md5
+      md5: 4f7ca84fdbd2e558bdd9edf3faf1ad6c
+      size: 2330
+    - path: src/interpretant/corpus/language.py
+      hash: md5
+      md5: f61baff05035379afccbb1ad54a947b4
+      size: 9737
+    - path: src/interpretant/corpus/removals.py
+      hash: md5
+      md5: 0b121ee2e6457b7528907c8e35371a34
+      size: 15107
+    - path: src/interpretant/corpus/repair.py
+      hash: md5
+      md5: a59cf74f837451d4f20e3579bbeb72b2
+      size: 10875
+    - path: src/interpretant/corpus/sentence_view.py
+      hash: md5
+      md5: e8f3a23a31df086c1d7871d0646cd5f4
+      size: 11615
+    - path: src/interpretant/corpus/works.py
+      hash: md5
+      md5: c4a97f7d0484dcd331505542be27fecc
+      size: 1895
+    - path: src/interpretant/pipelines/judge_ollama.py
+      hash: md5
+      md5: 16a60694e26d5afaa284154ec8ac2f5c
+      size: 23480
+    - path: src/interpretant/pipelines/params.py
+      hash: md5
+      md5: 64472dd1fc9702313648db4013602dd1
+      size: 3099
+    - path: src/interpretant/pipelines/progress.py
+      hash: md5
+      md5: f268ab869f3c4e662d3609408619c2ff
+      size: 4811
+    - path: src/interpretant/pipelines/score_usage_damage.py
+      hash: md5
+      md5: 7fc44d9108f643d4e2b94295c0139c0b
+      size: 13369
+    - path: src/interpretant/review/judging.py
+      hash: md5
+      md5: 187f7c941886ed59b13064b73bdb4aca
+      size: 6663
+    - path: src/interpretant/review/junk_gate.py
+      hash: md5
+      md5: f3646fee699a708fe416558f09cdbee3
+      size: 17094
+    - path: src/interpretant/review/ocr_damage.py
+      hash: md5
+      md5: b553cd068f58171dca8befa33e74d2b8
+      size: 9121
+    - path: src/interpretant/review/usages_audit.py
+      hash: md5
+      md5: 0564fb0e98127e65c2e8c2c2e1d96d28
+      size: 9566
+    - path: src/interpretant/usages/identifiers.py
+      hash: md5
+      md5: 196f82b49c8f332e55812a83419e06a3
+      size: 1468
+    params:
+      params.yaml:
+        junk_gate.damage:
+          codebook: curated/judging/junk_gate/prompt.md
+          model: pplx-decider-flash:4b
+          damaged_share: 0.5
+          keep_alive: 5m
+          chunk_size: 2000
+    outs:
+    - path: data/interim/usage_damage_decisions
+      hash: md5
+      md5: a3935f053fe0356e1a037b25907d73de.dir
+      size: 19751922
+      nfiles: 577
+    - path: data/processed/junk_gate/usage_damage_scores.parquet
+      hash: md5
+      md5: dc60214ff0c13b13fa740d1fd4df60de
+      size: 18199406
+    - path: metrics/damage_detector.json
+      hash: md5
+      md5: 8639b77c6705565e8273851ba45d7874
+      size: 715
