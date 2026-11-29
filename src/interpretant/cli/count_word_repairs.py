@@ -55,6 +55,7 @@ def run_count_word_repairs(
     console.print(render_word_repairs_result(result))
     return {
         "abstracts": result.abstract_count,
+        "download_abstracts": result.download_abstract_count,
         "glued_words": result.glued_word_count,
         "glued_words_split": sum(result.glued_split_counts.values()),
         "glued_split_occurrences": result.glued_split_occurrences,

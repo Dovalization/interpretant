@@ -147,6 +147,44 @@ def test_count_word_repairs_writes_every_part_s_texts_with_the_repairs_made(
     assert load_repaired_texts(catalog, "ai_2010").height == 3
 
 
+# A word download of the same cell: a heading the regular texts never glue, glued three times and
+# written apart in thirty works, and the regular texts' glued heading once.
+DOWNLOAD_CELL = (
+    [
+        (200 + work, f"Results The download {work} looks at attention in models.", 2012)
+        for work in range(30)
+    ]
+    + [(250 + work, f"ResultsThe download {work} looks at attention.", 2012) for work in range(3)]
+    + [(260, "AbstractThe download looks at attention in models.", 2012)]
+)
+
+
+def test_a_word_download_is_repaired_by_the_regular_decisions_and_changes_none(
+    corpus_catalog_file: Path,
+) -> None:
+    write_raw_cell(corpus_catalog_file, "hci", 2010, GLUED_CELL)
+    catalog = read_catalog(corpus_catalog_file)
+    before = count_word_repairs(catalog, GLUED_SELECTION, WORD_REPAIRS_SETTINGS)
+    tables = load_glued_words(catalog), load_split_words(catalog), load_lower_glued_words(catalog)
+    regular_texts = load_repaired_texts(catalog, "hci_2010")
+    write_raw_cell(corpus_catalog_file, "hci", 2010, DOWNLOAD_CELL, token="attention")
+
+    after = count_word_repairs(catalog, GLUED_SELECTION, WORD_REPAIRS_SETTINGS)
+
+    # Counted with the regular texts, "ResultsThe" would be a decision of its own
+    assert load_glued_words(catalog).equals(tables[0])
+    assert load_split_words(catalog).equals(tables[1])
+    assert load_lower_glued_words(catalog).equals(tables[2])
+    assert load_repaired_texts(catalog, "hci_2010").equals(regular_texts)
+    assert (after.abstract_count, after.download_abstract_count) == (before.abstract_count, 34)
+    assert before.download_abstract_count == 0
+    downloaded = load_repaired_texts(catalog, "hci_2010.attention")["text"].to_list()
+    assert len(downloaded) == 34
+    # The regular decision splits its glued heading; the download's own glued heading stays
+    assert "Abstract The download looks at attention in models." in downloaded
+    assert "ResultsThe download 0 looks at attention." in downloaded
+
+
 def test_count_word_repairs_stops_before_counting_without_metadata(
     corpus_catalog_file: Path,
 ) -> None:

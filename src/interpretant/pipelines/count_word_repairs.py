@@ -9,6 +9,10 @@ glued words of the texts with those joins made (run 8), split or kept joined. Ea
 whole, so the decisions can be reviewed before the pass reads them, and so are the texts with
 every repair made, one part per field and decade, which the spaCy pass reads instead of
 repairing in its main process (run 7c's profile, decision agenda step 9).
+
+The word downloads' works (decision agenda 4.8) are repaired with the same decisions and take no
+part in the counts: every decision is made on the regular samples alone, so a download changes no
+decision table and no regular text.
 """
 
 from __future__ import annotations
@@ -56,8 +60,14 @@ from interpretant.corpus.split_words import (
     join_split_words,
     split_word_joins,
 )
-from interpretant.corpus.works import part_of
-from interpretant.pipelines.corpus import corpus_cells, corpus_parts, load_corpus_works, part_name
+from interpretant.pipelines.corpus import (
+    abstract_part,
+    corpus_cells,
+    corpus_parts,
+    download_cells,
+    load_corpus_works,
+    load_download_works,
+)
 from interpretant.pipelines.params import CorpusSelection, ParamsSettings
 from interpretant.pipelines.progress import SILENT, Progress
 from interpretant.pipelines.workers import map_parts, worker_pool
@@ -107,7 +117,10 @@ class CountWordRepairsSettings(ParamsSettings):
 
 @dataclass(frozen=True)
 class WordRepairsResult:
-    """What the stage wrote: the abstracts read and each repair's words found and changed.
+    """What the stage wrote: the abstracts counted and each repair's words found and changed.
+
+    ``abstract_count`` counts the regular samples' abstracts, which every count below is made on;
+    ``download_abstract_count`` the word downloads' abstracts repaired with their decisions.
 
     A broken word can be joined in both ways, so ``split_joined_count`` counts each once and
     ``split_join_counts`` counts those joined after a space or a hyphen and a space (``spaced``)
@@ -117,6 +130,7 @@ class WordRepairsResult:
     """
 
     abstract_count: int
+    download_abstract_count: int
     glued_word_count: int
     glued_split_counts: dict[str, int]
     glued_split_occurrences: int
@@ -163,20 +177,20 @@ def _count_word_repairs(
     kept_joined = [entry.word for entry in load_kept_joined_words(catalog)]
     kept_apart = [(entry.first, entry.second) for entry in load_kept_apart_words(catalog)]
     cells = corpus_cells(catalog, selection)
+    downloads = download_cells(catalog, selection)
     abstracts = load_corpus_works(catalog, cells, progress)
     by_part: defaultdict[str, list[tuple[str, str]]] = defaultdict(list)
-    for abstract in abstracts:
-        by_part[part_name(*part_of(abstract))].append((abstract.work_id, abstract.text))
+    # The regular parts first, in their order, then the downloads': the counts read the regular
+    # parts alone, in the order they had before any download
+    for abstract in [*abstracts, *load_download_works(catalog, downloads, progress)]:
+        by_part[abstract_part(abstract)].append((abstract.work_id, abstract.text))
     del abstracts
+    regular_parts = frozenset(corpus_parts(cells))
     progress.stage("repairing the texts", total=len(by_part))
     repaired = map_parts(
         _repair_part, dict(by_part), process_count=process_count, pool=pool, progress=progress
     )
-    texts = pl.DataFrame(
-        [row for rows in repaired.values() for row in rows],
-        schema={"work_id": pl.String(), "text": pl.String()},
-        orient="row",
-    )
+    texts = _regular_texts(repaired, regular_parts)
     progress.stage("counting glued words")
     counts = count_glued_words(texts)
     progress.stage("deciding the splits")
@@ -201,11 +215,7 @@ def _count_word_repairs(
         progress=progress,
     )
     del repaired, texts
-    texts = pl.DataFrame(
-        [row for rows in split_texts.values() for row in rows],
-        schema={"work_id": pl.String(), "text": pl.String()},
-        orient="row",
-    )
+    texts = _regular_texts(split_texts, regular_parts)
     progress.stage("counting split words")
     broken = settings.split_words
     split_counts = count_split_words(texts, min_word_count=broken.min_word_count)
@@ -227,11 +237,7 @@ def _count_word_repairs(
         progress=progress,
     )
     del split_texts
-    texts = pl.DataFrame(
-        [row for rows in joined_texts.values() for row in rows],
-        schema={"work_id": pl.String(), "text": pl.String()},
-        orient="row",
-    )
+    texts = _regular_texts(joined_texts, regular_parts)
     progress.stage("counting lower-case glued words")
     lower = settings.lower_glued_words
     lower_counts = count_lower_glued_words(
@@ -260,7 +266,7 @@ def _count_word_repairs(
     for _, part_counts in lower_split.values():
         occurrences.update(part_counts)
     progress.stage("writing the repaired texts")
-    for part in corpus_parts(cells):
+    for part in corpus_parts([*cells, *downloads]):
         rows = lower_split[part][0] if part in lower_split else []
         save_repaired_texts(
             catalog, pl.DataFrame(rows, schema=REPAIRED_TEXTS_SCHEMA, orient="row"), part
@@ -269,6 +275,9 @@ def _count_word_repairs(
     hyphenated = joins.filter(pl.col("join_hyphenated"))
     return WordRepairsResult(
         abstract_count=texts.height,
+        download_abstract_count=sum(
+            len(rows) for part, (rows, _) in lower_split.items() if part not in regular_parts
+        ),
         glued_word_count=decisions.height,
         glued_split_counts=dict(split["reason"].value_counts(sort=True).iter_rows()),
         glued_split_occurrences=int(split["occurrences"].sum()),
@@ -286,6 +295,17 @@ def _count_word_repairs(
             .iter_rows()
         ),
         lower_glued_split_occurrences=dict(occurrences.most_common()),
+    )
+
+
+def _regular_texts(
+    rows_by_part: Mapping[str, list[tuple[str, str]]], regular_parts: frozenset[str]
+) -> pl.DataFrame:
+    """The regular parts' works and texts, in the parts' order: what a repair is counted on."""
+    return pl.DataFrame(
+        [row for part, rows in rows_by_part.items() if part in regular_parts for row in rows],
+        schema={"work_id": pl.String(), "text": pl.String()},
+        orient="row",
     )
 
 
