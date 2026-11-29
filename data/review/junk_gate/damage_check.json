@@ -1,0 +1,205 @@
+{
+ "seed": 20261411,
+ "items": [
+  {
+   "id": "S0160",
+   "decade": 2020,
+   "group": "clean"
+  },
+  {
+   "id": "S4181",
+   "decade": 2000,
+   "group": "clean"
+  },
+  {
+   "id": "S3579",
+   "decade": 1980,
+   "group": "clean"
+  },
+  {
+   "id": "S4375",
+   "decade": 1980,
+   "group": "damaged"
+  },
+  {
+   "id": "S1321",
+   "decade": 1950,
+   "group": "clean"
+  },
+  {
+   "id": "S1648",
+   "decade": 2010,
+   "group": "damaged"
+  },
+  {
+   "id": "S1986",
+   "decade": 1990,
+   "group": "damaged"
+  },
+  {
+   "id": "S2638",
+   "decade": 1980,
+   "group": "clean"
+  },
+  {
+   "id": "S3033",
+   "decade": 1950,
+   "group": "clean"
+  },
+  {
+   "id": "S0860",
+   "decade": 2000,
+   "group": "damaged"
+  },
+  {
+   "id": "S0091",
+   "decade": 1960,
+   "group": "damaged"
+  },
+  {
+   "id": "S1747",
+   "decade": 2010,
+   "group": "damaged"
+  },
+  {
+   "id": "S2608",
+   "decade": 2000,
+   "group": "clean"
+  },
+  {
+   "id": "S4166",
+   "decade": 2020,
+   "group": "clean"
+  },
+  {
+   "id": "S2477",
+   "decade": 1970,
+   "group": "damaged"
+  },
+  {
+   "id": "S0652",
+   "decade": 2000,
+   "group": "clean"
+  },
+  {
+   "id": "S0598",
+   "decade": 2000,
+   "group": "damaged"
+  },
+  {
+   "id": "S0640",
+   "decade": 2010,
+   "group": "clean"
+  },
+  {
+   "id": "S2786",
+   "decade": 1960,
+   "group": "damaged"
+  },
+  {
+   "id": "S0007",
+   "decade": 2010,
+   "group": "damaged"
+  },
+  {
+   "id": "S3484",
+   "decade": 1990,
+   "group": "clean"
+  },
+  {
+   "id": "S0596",
+   "decade": 1970,
+   "group": "damaged"
+  },
+  {
+   "id": "S2030",
+   "decade": 2020,
+   "group": "clean"
+  },
+  {
+   "id": "S1876",
+   "decade": 1950,
+   "group": "damaged"
+  },
+  {
+   "id": "S3704",
+   "decade": 1950,
+   "group": "damaged"
+  },
+  {
+   "id": "S2806",
+   "decade": 1990,
+   "group": "damaged"
+  },
+  {
+   "id": "S1523",
+   "decade": 2010,
+   "group": "clean"
+  },
+  {
+   "id": "S0636",
+   "decade": 1990,
+   "group": "clean"
+  },
+  {
+   "id": "S4157",
+   "decade": 1980,
+   "group": "clean"
+  },
+  {
+   "id": "S1782",
+   "decade": 1960,
+   "group": "clean"
+  },
+  {
+   "id": "S2956",
+   "decade": 1970,
+   "group": "clean"
+  },
+  {
+   "id": "S1600",
+   "decade": 2020,
+   "group": "damaged"
+  },
+  {
+   "id": "S2365",
+   "decade": 1970,
+   "group": "clean"
+  },
+  {
+   "id": "S1071",
+   "decade": 1970,
+   "group": "damaged"
+  },
+  {
+   "id": "S3390",
+   "decade": 1990,
+   "group": "damaged"
+  },
+  {
+   "id": "S0378",
+   "decade": 1960,
+   "group": "clean"
+  },
+  {
+   "id": "S1741",
+   "decade": 1950,
+   "group": "damaged"
+  },
+  {
+   "id": "S0043",
+   "decade": 2020,
+   "group": "damaged"
+  },
+  {
+   "id": "S3689",
+   "decade": 1980,
+   "group": "damaged"
+  },
+  {
+   "id": "S4194",
+   "decade": 1960,
+   "group": "clean"
+  }
+ ]
+}
