@@ -1,0 +1,505 @@
+{
+ "items": {
+  "labelled": 4000,
+  "enrichment": 600,
+  "word_lists": {
+   "corpus": 36847,
+   "clean": 22156
+  }
+ },
+ "settings": {
+  "folds": 5,
+  "regularisation": 0.3,
+  "shape_ngrams": [
+   2,
+   5
+  ],
+  "counts": [
+   "words",
+   "characters",
+   "unknown_dictionary",
+   "unknown_dictionary_share",
+   "unknown_corpus",
+   "unknown_corpus_share",
+   "unknown_clean",
+   "unknown_clean_share",
+   "joined_pairs",
+   "stop_then_capital",
+   "comma_then_letter",
+   "digits_after_word",
+   "capital_inside",
+   "doubled_spaces",
+   "space_before_punctuation",
+   "hyphen_space",
+   "odd_symbols",
+   "repeated_characters",
+   "single_letters",
+   "letter_digit_words",
+   "later_capitals",
+   "capital_stop_words",
+   "digits",
+   "short_words",
+   "longest_word"
+  ],
+  "damaged_share": 0.5
+ },
+ "first_score": {
+  "sentences": 4000,
+  "damaged": 324,
+  "auc": 0.619,
+  "auc_inside_decades": 0.6154,
+  "auc_by_decade": {
+   "1950": 0.565,
+   "1960": 0.632,
+   "1970": 0.575,
+   "1980": 0.668,
+   "1990": 0.625,
+   "2000": 0.712,
+   "2010": 0.656,
+   "2020": 0.473
+  },
+  "auc_by_length_third": [
+   0.585,
+   0.625,
+   0.614
+  ],
+  "cut": 0.175,
+  "flagged_share": 0.0025,
+  "found_share": 0.0154,
+  "damaged_share_of_flagged": 0.5,
+  "flagged_share_by_decade": {
+   "1950": 0.008,
+   "1960": 0.004,
+   "1970": 0.0,
+   "1980": 0.0,
+   "1990": 0.002,
+   "2000": 0.004,
+   "2010": 0.002,
+   "2020": 0.0
+  },
+  "damaged_share_of_top": {
+   "0.02": 0.325,
+   "0.05": 0.295,
+   "0.1": 0.258
+  }
+ },
+ "detectors": {
+  "features": {
+   "sentences": 4000,
+   "damaged": 324,
+   "auc": 0.8366,
+   "auc_inside_decades": 0.8231,
+   "auc_by_decade": {
+    "1950": 0.804,
+    "1960": 0.837,
+    "1970": 0.817,
+    "1980": 0.841,
+    "1990": 0.838,
+    "2000": 0.853,
+    "2010": 0.806,
+    "2020": 0.711
+   },
+   "auc_by_length_third": [
+    0.755,
+    0.859,
+    0.806
+   ],
+   "cut": 0.8133613826927822,
+   "flagged_share": 0.043,
+   "found_share": 0.2654,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.076,
+    "1960": 0.076,
+    "1970": 0.044,
+    "1980": 0.046,
+    "1990": 0.046,
+    "2000": 0.024,
+    "2010": 0.018,
+    "2020": 0.014
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.625,
+    "0.05": 0.475,
+    "0.1": 0.375
+   }
+  },
+  "d3-2b-16k": {
+   "sentences": 4000,
+   "damaged": 324,
+   "auc": 0.8428,
+   "auc_inside_decades": 0.8377,
+   "auc_by_decade": {
+    "1950": 0.818,
+    "1960": 0.833,
+    "1970": 0.819,
+    "1980": 0.875,
+    "1990": 0.88,
+    "2000": 0.849,
+    "2010": 0.747,
+    "2020": 0.942
+   },
+   "auc_by_length_third": [
+    0.863,
+    0.813,
+    0.825
+   ],
+   "cut": 0.019059919727560565,
+   "flagged_share": 0.066,
+   "found_share": 0.4074,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.102,
+    "1960": 0.094,
+    "1970": 0.078,
+    "1980": 0.072,
+    "1990": 0.05,
+    "2000": 0.06,
+    "2010": 0.046,
+    "2020": 0.026
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.775,
+    "0.05": 0.58,
+    "0.1": 0.41
+   }
+  },
+  "pplx-decider-flash:4b": {
+   "sentences": 4000,
+   "damaged": 324,
+   "auc": 0.9541,
+   "auc_inside_decades": 0.9501,
+   "auc_by_decade": {
+    "1950": 0.94,
+    "1960": 0.953,
+    "1970": 0.93,
+    "1980": 0.96,
+    "1990": 0.966,
+    "2000": 0.954,
+    "2010": 0.956,
+    "2020": 0.991
+   },
+   "auc_by_length_third": [
+    0.927,
+    0.971,
+    0.948
+   ],
+   "cut": 0.06093724161962328,
+   "flagged_share": 0.138,
+   "found_share": 0.8519,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.2,
+    "1960": 0.176,
+    "1970": 0.164,
+    "1980": 0.142,
+    "1990": 0.13,
+    "2000": 0.102,
+    "2010": 0.112,
+    "2020": 0.078
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.925,
+    "0.05": 0.865,
+    "0.1": 0.632
+   }
+  },
+  "features + d3-2b-16k": {
+   "sentences": 4000,
+   "damaged": 324,
+   "auc": 0.8863,
+   "auc_inside_decades": 0.8756,
+   "auc_by_decade": {
+    "1950": 0.856,
+    "1960": 0.883,
+    "1970": 0.843,
+    "1980": 0.908,
+    "1990": 0.918,
+    "2000": 0.873,
+    "2010": 0.83,
+    "2020": 0.923
+   },
+   "auc_by_length_third": [
+    0.896,
+    0.884,
+    0.857
+   ],
+   "cut": 0.7253932901952433,
+   "flagged_share": 0.085,
+   "found_share": 0.5247,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.136,
+    "1960": 0.126,
+    "1970": 0.104,
+    "1980": 0.08,
+    "1990": 0.088,
+    "2000": 0.068,
+    "2010": 0.046,
+    "2020": 0.032
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.762,
+    "0.05": 0.63,
+    "0.1": 0.458
+   }
+  },
+  "features + pplx-decider-flash:4b": {
+   "sentences": 4000,
+   "damaged": 324,
+   "auc": 0.9548,
+   "auc_inside_decades": 0.9491,
+   "auc_by_decade": {
+    "1950": 0.942,
+    "1960": 0.959,
+    "1970": 0.921,
+    "1980": 0.941,
+    "1990": 0.972,
+    "2000": 0.965,
+    "2010": 0.958,
+    "2020": 0.99
+   },
+   "auc_by_length_third": [
+    0.936,
+    0.971,
+    0.944
+   ],
+   "cut": 0.45030167617474837,
+   "flagged_share": 0.139,
+   "found_share": 0.858,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.218,
+    "1960": 0.188,
+    "1970": 0.174,
+    "1980": 0.128,
+    "1990": 0.132,
+    "2000": 0.098,
+    "2010": 0.106,
+    "2020": 0.068
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.938,
+    "0.05": 0.875,
+    "0.1": 0.632
+   }
+  }
+ },
+ "own_prose_usages": {
+  "features": {
+   "sentences": 3872,
+   "damaged": 292,
+   "auc": 0.8441,
+   "auc_inside_decades": 0.8328,
+   "auc_by_decade": {
+    "1950": 0.824,
+    "1960": 0.846,
+    "1970": 0.833,
+    "1980": 0.847,
+    "1990": 0.843,
+    "2000": 0.85,
+    "2010": 0.809,
+    "2020": 0.704
+   },
+   "auc_by_length_third": [
+    0.778,
+    0.853,
+    0.808
+   ],
+   "cut": 0.7974023053486727,
+   "flagged_share": 0.0413,
+   "found_share": 0.274,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.0704,
+    "1960": 0.066,
+    "1970": 0.0474,
+    "1980": 0.0474,
+    "1990": 0.0437,
+    "2000": 0.0243,
+    "2010": 0.0162,
+    "2020": 0.0181
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.649,
+    "0.05": 0.472,
+    "0.1": 0.357
+   }
+  },
+  "d3-2b-16k": {
+   "sentences": 3872,
+   "damaged": 292,
+   "auc": 0.8467,
+   "auc_inside_decades": 0.8431,
+   "auc_by_decade": {
+    "1950": 0.849,
+    "1960": 0.818,
+    "1970": 0.833,
+    "1980": 0.877,
+    "1990": 0.871,
+    "2000": 0.844,
+    "2010": 0.741,
+    "2020": 0.941
+   },
+   "auc_by_length_third": [
+    0.867,
+    0.811,
+    0.83
+   ],
+   "cut": 0.018590256310673837,
+   "flagged_share": 0.0599,
+   "found_share": 0.3973,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.0896,
+    "1960": 0.0681,
+    "1970": 0.0804,
+    "1980": 0.066,
+    "1990": 0.0437,
+    "2000": 0.0588,
+    "2010": 0.0446,
+    "2020": 0.0302
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.753,
+    "0.05": 0.554,
+    "0.1": 0.39
+   }
+  },
+  "pplx-decider-flash:4b": {
+   "sentences": 3872,
+   "damaged": 292,
+   "auc": 0.9595,
+   "auc_inside_decades": 0.958,
+   "auc_by_decade": {
+    "1950": 0.965,
+    "1960": 0.956,
+    "1970": 0.939,
+    "1980": 0.962,
+    "1990": 0.964,
+    "2000": 0.952,
+    "2010": 0.957,
+    "2020": 0.993
+   },
+   "auc_by_length_third": [
+    0.935,
+    0.974,
+    0.952
+   ],
+   "cut": 0.06093724161962328,
+   "flagged_share": 0.1265,
+   "found_share": 0.863,
+   "damaged_share_of_flagged": 0.5143,
+   "flagged_share_by_decade": {
+    "1950": 0.1791,
+    "1960": 0.1511,
+    "1970": 0.1567,
+    "1980": 0.132,
+    "1990": 0.1146,
+    "2000": 0.1014,
+    "2010": 0.1055,
+    "2020": 0.0765
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.974,
+    "0.05": 0.891,
+    "0.1": 0.607
+   }
+  },
+  "features + d3-2b-16k": {
+   "sentences": 3872,
+   "damaged": 292,
+   "auc": 0.8915,
+   "auc_inside_decades": 0.8823,
+   "auc_by_decade": {
+    "1950": 0.883,
+    "1960": 0.88,
+    "1970": 0.859,
+    "1980": 0.91,
+    "1990": 0.908,
+    "2000": 0.869,
+    "2010": 0.831,
+    "2020": 0.926
+   },
+   "auc_by_length_third": [
+    0.901,
+    0.888,
+    0.862
+   ],
+   "cut": 0.7253932901952433,
+   "flagged_share": 0.0785,
+   "found_share": 0.5205,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.1279,
+    "1960": 0.1064,
+    "1970": 0.099,
+    "1980": 0.0763,
+    "1990": 0.0792,
+    "2000": 0.0669,
+    "2010": 0.0446,
+    "2020": 0.0322
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.831,
+    "0.05": 0.611,
+    "0.1": 0.442
+   }
+  },
+  "features + pplx-decider-flash:4b": {
+   "sentences": 3872,
+   "damaged": 292,
+   "auc": 0.9589,
+   "auc_inside_decades": 0.9556,
+   "auc_by_decade": {
+    "1950": 0.961,
+    "1960": 0.965,
+    "1970": 0.931,
+    "1980": 0.941,
+    "1990": 0.971,
+    "2000": 0.964,
+    "2010": 0.958,
+    "2020": 0.993
+   },
+   "auc_by_length_third": [
+    0.939,
+    0.975,
+    0.946
+   ],
+   "cut": 0.4395188206308605,
+   "flagged_share": 0.1307,
+   "found_share": 0.8664,
+   "damaged_share_of_flagged": 0.5,
+   "flagged_share_by_decade": {
+    "1950": 0.2068,
+    "1960": 0.1638,
+    "1970": 0.167,
+    "1980": 0.1237,
+    "1990": 0.1187,
+    "2000": 0.0953,
+    "2010": 0.1075,
+    "2020": 0.0684
+   },
+   "damaged_share_of_top": {
+    "0.02": 0.948,
+    "0.05": 0.876,
+    "0.1": 0.62
+   }
+  }
+ },
+ "sentences_per_second": {
+  "d3-2b-16k": 54.3,
+  "pplx-decider-flash:4b": 18.0
+ },
+ "choice": {
+  "qualifying": [
+   "features",
+   "d3-2b-16k",
+   "pplx-decider-flash:4b",
+   "features + d3-2b-16k",
+   "features + pplx-decider-flash:4b"
+  ],
+  "chosen": "pplx-decider-flash:4b",
+  "try_encoder": false
+ }
+}
