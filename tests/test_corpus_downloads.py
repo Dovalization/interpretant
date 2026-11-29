@@ -13,8 +13,13 @@ from interpretant.catalog.config import CatalogConfig, read_catalog
 from interpretant.catalog.languages import load_sentence_languages
 from interpretant.catalog.repaired_texts import load_repaired_texts
 from interpretant.catalog.reports import load_corpus_metrics
+from interpretant.catalog.usages import load_usages_part
 from interpretant.pipelines.build_corpus import BuildCorpusSettings, build_corpus
+from interpretant.pipelines.build_sentence_view import build_sentence_view
+from interpretant.pipelines.build_static_view import build_static_view
+from interpretant.pipelines.build_usages import UsagesSettings, build_usages
 from interpretant.pipelines.report_corpus import report_corpus
+from interpretant.usages.usage_selection import NAME_LABELS
 from tests.corpus_catalog import (
     PARAGRAPH,
     SELECTION,
@@ -161,3 +166,68 @@ def test_the_corpus_report_describes_the_regular_samples_alone(catalog_file: Pat
     report_corpus(catalog)
 
     assert load_corpus_metrics(catalog) == alone
+
+
+USAGES_SETTINGS = UsagesSettings(
+    seed=7, model="en_core_web_sm", name_labels=tuple(sorted(NAME_LABELS))
+)
+
+
+def build_every_usage(catalog: CatalogConfig) -> list[str]:
+    """Run the stages up to the usages, as ``dvc repro`` does; the parts written."""
+    prepare_annotated_corpus(catalog)
+    build_corpus(catalog, SELECTION, BuildCorpusSettings())
+    build_sentence_view(catalog)
+    build_static_view(catalog, SELECTION)
+    return build_usages(catalog, SELECTION, USAGES_SETTINGS).parts
+
+
+def test_a_download_part_gives_usages_of_its_own_word_and_leaves_the_regular_usages(
+    catalog_file: Path,
+) -> None:
+    catalog = read_catalog(catalog_file)
+    build_every_usage(catalog)
+    before = {part: load_usages_part(catalog, part) for part in REGULAR_PARTS}
+    write_downloads(catalog_file)
+
+    parts = build_every_usage(catalog)
+
+    assert parts == [*REGULAR_PARTS, *DOWNLOAD_PARTS]
+    for part in REGULAR_PARTS:
+        assert load_usages_part(catalog, part).equals(before[part])
+    # The regular parts hold several words' usages, with their static tokens
+    assert before["ai_2010"]["word"].n_unique() > 1
+    assert before["ai_2010"]["static_token"].null_count() < before["ai_2010"].height
+    downloaded = load_usages_part(catalog, "ai_2010.attention")
+    # Work 23 is the download's kept work that holds the word; its other targets are left out
+    assert set(downloaded["word"]) == {"attention"}
+    assert set(downloaded["work_id"]) == {"https://openalex.org/W23"}
+    assert downloaded["static_token"].null_count() == downloaded.height
+    assert int(downloaded["drawn"].sum()) == 1
+    assert load_usages_part(catalog, "compsci_2010.attention").is_empty()
+
+
+def test_a_regular_work_and_its_download_copy_are_not_copies_of_each_other(
+    catalog_file: Path,
+) -> None:
+    catalog = read_catalog(catalog_file)
+    # The download holds regular work 3 itself, whose text names the word in several sentences
+    write_raw_cell(catalog_file, "ai", 2010, [(3, PARAGRAPH, 2012)], token="attention")
+
+    build_every_usage(catalog)
+
+    regular = load_usages_part(catalog, "ai_2010").filter(pl.col("word") == "attention")
+    downloaded = load_usages_part(catalog, "ai_2010.attention")
+    assert downloaded.height == regular.height > 1
+    assert sorted(downloaded["content_key"]) == sorted(regular["content_key"])
+    assert downloaded["copy_of"].null_count() == downloaded.height
+    assert regular["copy_of"].null_count() == regular.height
+    assert int(downloaded["drawn"].sum()) == int(regular["drawn"].sum()) == 1
+
+
+def test_a_download_part_of_no_word_of_the_table_is_refused(catalog_file: Path) -> None:
+    catalog = read_catalog(catalog_file)
+    write_raw_cell(catalog_file, "ai", 2010, [(23, OWN, 2012)], token="h-0123456789ab")
+
+    with pytest.raises(ValueError, match="its token is no word of the table"):
+        build_every_usage(catalog)

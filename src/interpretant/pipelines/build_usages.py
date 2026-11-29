@@ -14,6 +14,11 @@ float16 and sorted by length (`docs/performance.md`), and its part of speech, ta
 lemma (after the lemma exceptions) and entity replace the cached ones. Either way each usage gets
 its scope, one in-scope usage per work and word in a sentence no exclusion keeps out is drawn
 (`usages/usage_selection.py`), and the part is checked against the text and the schema and written.
+
+A word download's part (decision agenda 4.8) is matched like a regular one and keeps the mentions
+of its own word alone: the download samples that word's abstracts, not the others'. It has no
+static view, so its usages carry no static token. Copies are marked among the regular parts, and
+among each download's parts on their own.
 """
 
 from __future__ import annotations
@@ -50,14 +55,15 @@ from interpretant.catalog.annotation_cache import (
 from interpretant.catalog.annotations import WORK_ID, load_annotations
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.lemma_exceptions import LemmaException, load_lemma_exceptions
+from interpretant.catalog.parts import parse_part
 from interpretant.catalog.sentence_view import REMOVED, load_sentence_view_part
 from interpretant.catalog.spellings import load_spellings
-from interpretant.catalog.static_view import load_static_view
+from interpretant.catalog.static_view import STATIC_VIEW_SCHEMA, load_static_view
 from interpretant.catalog.usages import USAGES_COLUMNS, load_usages_part, save_usages
 from interpretant.catalog.words import Word, load_words
 from interpretant.corpus.lemma_exceptions import lemma_exception_ruler
 from interpretant.corpus.sentence_view import merge_ranges
-from interpretant.pipelines.corpus import corpus_cells, corpus_parts
+from interpretant.pipelines.corpus import all_cells, corpus_parts
 from interpretant.pipelines.params import CorpusSelection, ParamsSettings
 from interpretant.pipelines.progress import SILENT, Progress
 from interpretant.pipelines.workers import Report, map_parts, map_parts_reporting
@@ -183,7 +189,7 @@ def build_usages(
     reuse_cache: bool = False,
     progress: Progress = SILENT,
 ) -> UsagesResult:
-    """Write the usages table of every part of the selection.
+    """Write the usages table of every part of the selection, the word downloads' parts too.
 
     With the transformer, ``gpu_process_count`` processes share the GPU, each within an equal share
     of its memory (`docs/performance.md`); with ``resume``, parts the transformer already wrote with
@@ -192,13 +198,14 @@ def build_usages(
     the cache are not annotated again.
 
     Raises:
-        ValueError: if no raw cell matches the selection, or a curated file is malformed.
+        ValueError: if no raw cell matches the selection, a curated file is malformed, or a
+            download part's token is no word of the table.
         TextMismatchError: if a cached document's text is not its work's text.
         FileNotFoundError: if a part's cache, abstracts, sentence view or static view is missing.
         pandera.errors.SchemaError: if a part's rows break the usages table's schema, or a
             usage's content key or offsets do not match its text.
     """
-    parts = corpus_parts(corpus_cells(catalog, selection))
+    parts = corpus_parts(all_cells(catalog, selection))
     every_part = list(parts)
     job = _PartJob(
         catalog,
@@ -221,7 +228,7 @@ def build_usages(
         )
         for result in results.values():
             counts.update(result)
-        counts.update(_mark_copies(catalog, every_part))
+        counts.update(_mark_copies_by_source(catalog, every_part))
         return UsagesResult(parts=parts, counts=dict(counts))
     if resume:
         done = [part for part in parts if _annotated_by_transformer(catalog, part)]
@@ -261,12 +268,28 @@ def build_usages(
     for part in parts:
         counts.update(found[part])
         counts.update(annotated[part])
-    counts.update(_mark_copies(catalog, every_part))
+    counts.update(_mark_copies_by_source(catalog, every_part))
     return UsagesResult(parts=parts, counts=dict(counts))
 
 
+def _mark_copies_by_source(catalog: CatalogConfig, parts: Sequence[str]) -> Counter[str]:
+    """Mark the copies among the regular parts, then among each word download's parts.
+
+    A download holds copies of regular works, the same works under another source: marked
+    together, a regular work could become the copy of a downloaded one. Each source's usages
+    serve its own words, so each is marked on its own.
+    """
+    by_token: defaultdict[str, list[str]] = defaultdict(list)
+    for part in parts:
+        by_token[parse_part(part).token].append(part)
+    counts: Counter[str] = Counter()
+    for token in sorted(by_token):
+        counts.update(_mark_copies(catalog, by_token[token]))
+    return counts
+
+
 def _mark_copies(catalog: CatalogConfig, parts: Sequence[str]) -> Counter[str]:
-    """Find the copies across every part, then redraw and rewrite the parts whose marks change.
+    """Find the copies across one source's parts, then redraw and rewrite those whose marks change.
 
     A copy and the work it copies can sit in different fields or decades, so this runs once all
     parts are written; each part is drawn afresh, so a rerun or a resumed run marks the same.
@@ -317,9 +340,10 @@ def _match_part(
     words = {word.lemma: word for word in job.words}
     texts, removals = _kept_works(job.catalog, part)
     sentences = _sentences(job.catalog, part)
+    own_words = _own_words(part, job.words)
     # Each work's static entries are read from the frame when its document comes up: a dict for
     # every work at once took 270 MB a worker (`docs/performance.md`).
-    static_view = load_static_view(job.catalog, part, columns=["work_id", "tokens", "starts"])
+    static_view = _static_view(job.catalog, part)
     static_rows = {work_id: index for index, work_id in enumerate(static_view["work_id"])}
     counts: Counter[str] = Counter()
     for doc in load_annotations(job.catalog, part, vocab):
@@ -336,7 +360,9 @@ def _match_part(
             sentences.get(work_id, []),
             _static_entries(static_view, static_rows.get(work_id)),
         )
-        mentions = match_targets(ruler(doc), matcher)
+        mentions = [
+            mention for mention in match_targets(ruler(doc), matcher) if mention.word in own_words
+        ]
         counts["mentions"] += len(mentions)
         _add_usages(work, mentions, words, job.settings, counts, sink)
         if sink.is_full:
@@ -840,6 +866,32 @@ def _add_usages(
             None,  # the work it copies, set once every part is written
         ]
         sink.add(work, sentence, mention, row, words[mention.word])
+
+
+def _own_words(part: str, words: Sequence[Word]) -> frozenset[str]:
+    """The lemmas whose mentions a part keeps: every word's, or a download part's own word.
+
+    Every word is matched in a download part too, so a mention is found exactly as in a regular
+    part; the other words' mentions are then left out.
+
+    Raises:
+        ValueError: if a download part's token is no word of the table.
+    """
+    token = parse_part(part).token
+    if not token:
+        return frozenset(word.lemma for word in words)
+    own = frozenset(word.lemma for word in words if word.download_token == token)
+    if not own:
+        raise ValueError(f"part {part!r}: its token is no word of the table")
+    return own
+
+
+def _static_view(catalog: CatalogConfig, part: str) -> pl.DataFrame:
+    """A regular part's static view by work; an empty one for a download part, which has none."""
+    columns = ["work_id", "tokens", "starts"]
+    if parse_part(part).is_download:
+        return pl.DataFrame(schema=STATIC_VIEW_SCHEMA).select(columns)
+    return load_static_view(catalog, part, columns=columns)
 
 
 def _static_entries(view: pl.DataFrame, row: int | None) -> dict[int, str]:
