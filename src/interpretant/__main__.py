@@ -23,6 +23,7 @@ from interpretant.cli.draw_junk_gate import draw_junk_gate_command
 from interpretant.cli.draw_usages_audit import draw_usages_audit_command
 from interpretant.cli.fetch_linked_sources import fetch_linked_sources_command
 from interpretant.cli.fetch_metadata import fetch_metadata_command
+from interpretant.cli.fetch_word_totals import fetch_word_totals_command
 from interpretant.cli.judge_api import judge_api_command
 from interpretant.cli.judge_claude_code import judge_claude_code_command
 from interpretant.cli.judge_ollama import judge_ollama_command
@@ -58,6 +59,7 @@ cli.add_command(build_usages_command)
 cli.add_command(score_records_command)
 cli.add_command(score_usage_damage_command)
 cli.add_command(count_usable_usages_command)
+cli.add_command(fetch_word_totals_command)
 cli.add_command(build_junk_gate_command)
 cli.add_command(report_corpus_command)
 cli.add_command(compare_corpus_command)

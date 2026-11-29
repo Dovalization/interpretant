@@ -117,6 +117,20 @@ build_usages:
   # the author, 2026-11-18). Dates, numbers, quantities and the like are not names.
   name_labels: [PERSON, NORP, FAC, ORG, GPE, LOC, PRODUCT, EVENT, WORK_OF_ART, LAW, LANGUAGE]
 
+# The gap report (preprocessing step 8; decision agenda 4.8): a comparison cell needs at least
+# floor usable usages (provisional, kept by the author 2026-11-28); every comparison draws
+# n_per_period usages per period, target and controls alike (agenda 6.3's cap, 500: at 1,000 too
+# few controls reach n in a regular cell); candidates keep a lower cap. The yearly words are counted
+# per year in their field (experiment 3).
+report_gaps:
+  floor: 500
+  n_per_period: 500
+  candidate_cap: 300
+  yearly_words:
+    - {word: attention, field: ai}
+    - {word: platform, field: communication}
+    - {word: alignment, field: ai}
+
 # The junk gate (phase step 7; docs/junk_gate.md).
 junk_gate:
   # The decision models behind the gate's call (score-records, build-junk-gate; the deviation of

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -46,6 +46,26 @@ class CorpusSelection(ParamsSettings):
 
     fields: tuple[str, ...] = Field(min_length=1)
     decades: tuple[int, ...] = Field(min_length=1)
+
+
+class YearlyWord(BaseModel):
+    """A word whose usages are counted per year in one field, for the yearly series."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    word: str
+    field: str
+
+
+class ReportGapsSettings(ParamsSettings):
+    """The ``report_gaps`` section of ``params.yaml``: floor, n, cap and the yearly words."""
+
+    model_config = SettingsConfigDict(yaml_config_section="report_gaps")
+
+    floor: int = Field(gt=0)
+    n_per_period: int = Field(gt=0)
+    candidate_cap: int = Field(gt=0)
+    yearly_words: tuple[YearlyWord, ...]
 
 
 class DamageSettings(ParamsSettings):
