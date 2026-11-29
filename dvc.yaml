@@ -456,6 +456,7 @@ stages:
       - src/interpretant/catalog/comparisons.py
       - src/interpretant/catalog/config.py
       - src/interpretant/catalog/gap_report_tables.py
+      - src/interpretant/catalog/parts.py
       - src/interpretant/catalog/usage_damage.py
       - src/interpretant/catalog/words.py
       - src/interpretant/cli/report_gaps.py

@@ -10,13 +10,11 @@ import polars as pl
 
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.metadata import metadata_work_ids
+from interpretant.catalog.parts import REGULAR_SOURCE
 from interpretant.catalog.raw import RawCell, list_raw_cells, load_raw_cell
 from interpretant.corpus.works import RawAbstract, merge_cells, part_of
 from interpretant.pipelines.params import CorpusSelection
 from interpretant.pipelines.progress import Progress
-
-# The source of the regular OpenAlex samples, as the table records it.
-REGULAR = "regular"
 
 
 @dataclass(frozen=True)
@@ -63,7 +61,7 @@ def load_corpus_works(
     """
     progress.stage("merging the raw cells")
     abstracts = merge_cells(
-        ((cell.field, load_raw_cell(catalog, cell)) for cell in cells), source=REGULAR
+        ((cell.field, load_raw_cell(catalog, cell)) for cell in cells), source=REGULAR_SOURCE
     )
     progress.stage("checking the work metadata")
     try:

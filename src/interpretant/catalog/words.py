@@ -78,6 +78,17 @@ class Word(BaseModel):
         """
         return self.sealed_name if self.sealed_name is not None else self.lemma
 
+    @property
+    def download_token(self) -> str:
+        """The token naming the word's downloads (``catalog.parts``).
+
+        Its lemma with spaces made hyphens, or ``h-`` and a held-out word's sealed hex digits, so
+        it never shows a held-out word.
+        """
+        if self.sealed_name is not None:
+            return "h-" + self.sealed_name.removeprefix("held-out:")
+        return self.lemma.replace(" ", "-")
+
 
 def load_words(catalog: CatalogConfig) -> list[Word]:
     """Read the word table, development words first, then the held-out words, each in its order.

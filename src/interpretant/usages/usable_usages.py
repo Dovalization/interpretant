@@ -11,10 +11,8 @@ from __future__ import annotations
 import polars as pl
 
 from interpretant.catalog.gap_report_tables import USABLE_USAGES_COLUMNS
+from interpretant.catalog.parts import REGULAR_SOURCE
 from interpretant.catalog.usage_damage import USAGE_KEY
-
-# A regular sample's abstracts (downloaded cells are another source, decision agenda 4.8)
-REGULAR = "regular"
 
 
 def count_part_usable_usages(
@@ -35,7 +33,7 @@ def count_part_usable_usages(
         ValueError: if a usable usage has no damage score.
     """
     kept = abstracts.filter(
-        pl.col("dropped_reason").is_null() & (pl.col("source") == REGULAR)
+        pl.col("dropped_reason").is_null() & (pl.col("source") == REGULAR_SOURCE)
     ).select("work_id", "year", "decade")
     usable = (
         usages.filter("drawn")

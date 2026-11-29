@@ -79,6 +79,10 @@ class CatalogConfig(BaseModel):
     gap_report: DatasetEntry
     gap_report_cells: DatasetEntry
     gap_report_metrics: DatasetEntry
+    raw_downloads: DatasetEntry
+    download_metadata: DatasetEntry
+    download_plans: DatasetEntry
+    held_out_download_plans: DatasetEntry
 
 
 def read_catalog(catalog_file: Path = CATALOG_FILE) -> CatalogConfig:

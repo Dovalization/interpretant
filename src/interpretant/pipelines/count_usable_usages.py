@@ -15,6 +15,7 @@ from interpretant.catalog.abstracts import abstracts_parts, load_abstracts_part
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.gap_report_tables import USABLE_USAGES_COLUMNS, save_usable_usages
 from interpretant.catalog.junk_gate_tables import load_junk_exclusions
+from interpretant.catalog.parts import parse_part
 from interpretant.catalog.usage_damage import USAGE_KEY, load_usage_damage_scores
 from interpretant.catalog.usages import load_usages_part
 from interpretant.pipelines.progress import SILENT, Progress
@@ -48,7 +49,7 @@ def count_usable_usages(
     progress.stage("counting usable usages", total=len(parts))
     counted = []
     for part in parts:
-        field = part.rsplit("_", 1)[0]
+        field = parse_part(part).field
         counted.append(
             count_part_usable_usages(
                 load_usages_part(catalog, part, [*USAGE_KEY, "drawn"]),

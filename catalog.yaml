@@ -298,3 +298,24 @@ gap_report_cells:
 gap_report_metrics:
   path: metrics/gap_report.json
   format: json
+
+# The word downloads (agenda 4.8; preprocessing step 8): <token>/<field>/<decade>.jsonl.gz, written
+# by download-abstracts from an approved plan with each work's metadata beside it, registered with
+# dvc add and never regenerated. A token is the word's lemma, or h- and a held-out word's sealed hex.
+raw_downloads:
+  path: data/raw/openalex_downloads
+  format: jsonl.gz
+
+download_metadata:
+  path: data/raw/openalex_downloads_metadata
+  format: jsonl.gz
+
+# The approved download plans, one file per date: development words in git, held-out words
+# tracked by DVC.
+download_plans:
+  path: curated/download_plans
+  format: tsv
+
+held_out_download_plans:
+  path: curated/held_out_download_plans
+  format: tsv

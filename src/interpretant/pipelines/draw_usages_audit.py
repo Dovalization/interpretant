@@ -23,7 +23,7 @@ import polars as pl
 
 from interpretant.catalog.abstracts import load_abstracts_part
 from interpretant.catalog.config import CatalogConfig
-from interpretant.catalog.parts import part_path
+from interpretant.catalog.parts import parse_part, part_path
 from interpretant.catalog.sentence_view import load_sentence_view_part
 from interpretant.catalog.spellings import load_spellings
 from interpretant.catalog.words import load_words
@@ -135,7 +135,7 @@ def load_usages_with_decades(
         [
             pl.read_parquet(path, columns=list(columns)).with_columns(
                 pl.lit(path.stem).alias("part"),
-                pl.lit(int(path.stem.rsplit("_", 1)[1])).alias("decade"),
+                pl.lit(parse_part(path.stem).decade).alias("decade"),
             )
             for path in sorted(catalog.usages.path.glob("*.parquet"))
         ]
