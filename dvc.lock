@@ -970,9 +970,9 @@ stages:
       size: 65030
     - path: data/interim/annotations
       hash: md5
-      md5: 5296686b29af5701b256720b3a61006d.dir
-      size: 1138192599
-      nfiles: 88
+      md5: 5a571e76f9c55b6206bf996a9c3fa9a2.dir
+      size: 1198846700
+      nfiles: 106
     - path: src/interpretant/catalog/annotations.py
       hash: md5
       md5: 941b22a4f1940a9af8ca57748c72edc9
@@ -983,28 +983,28 @@ stages:
       size: 4157
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 857877587cc075526016437df66fbf1f
-      size: 2822
+      md5: 6dfcd60283420515b0f3b8dfa65c524a
+      size: 3354
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
-      md5: 18fb2759772b5e9b95b480b56c0af1f8
-      size: 1613
+      md5: b30ace4c30cbe7450a8c785ea87a23eb
+      size: 1764
     - path: src/interpretant/catalog/lemma_exceptions.py
       hash: md5
       md5: d9df3b21e70a5f43905a0600cc1b1798
       size: 2717
     - path: src/interpretant/catalog/metadata.py
       hash: md5
-      md5: f29bf6c15b0dd82aa083d4d2a43297c3
-      size: 4185
+      md5: 6fdb7c726e5e6d4f35b7a805663b5311
+      size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: bd9edd2c1e8cbe90de37d96b91bf92be
-      size: 603
+      md5: 8c0e217ff4944ccbba02e1c53b805943
+      size: 3265
     - path: src/interpretant/catalog/raw.py
       hash: md5
-      md5: 79df39a6daf4785b0f869fc2b5bee60a
-      size: 1913
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
     - path: src/interpretant/catalog/spellings.py
       hash: md5
       md5: 16197eabce6b8c60e8f004196480adb0
@@ -1047,12 +1047,12 @@ stages:
       size: 4580
     - path: src/interpretant/pipelines/corpus.py
       hash: md5
-      md5: 7d3eb9ce0103d26080bfe5fba4ced20b
-      size: 4707
+      md5: ad0701a0feb711169481b0fbd5d797be
+      size: 7360
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: 8c24dc10222553270451bab6e91afdce
-      size: 1741
+      md5: d0dd90761e281898d925dcf070450742
+      size: 3138
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
