@@ -422,6 +422,31 @@ stages:
       - ${damage_detector_metrics.path}:
           cache: false
 
+  # Every word's usable usages per field and year (docs/preprocessing_phase.md, step 8): drawn
+  # usages of kept regular abstracts, less the junk gate's exclusions, the damage detector's
+  # OCR-heavy usages counted beside them. The gap report and the held-out draft read it.
+  count_usable_usages:
+    cmd: interpretant count-usable-usages
+    deps:
+      - src/interpretant/catalog/abstracts.py
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/gap_report_tables.py
+      - src/interpretant/catalog/junk_gate_tables.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/schemas.py
+      - src/interpretant/catalog/usage_damage.py
+      - src/interpretant/catalog/usages.py
+      - src/interpretant/cli/count_usable_usages.py
+      - src/interpretant/pipelines/count_usable_usages.py
+      - src/interpretant/pipelines/progress.py
+      - src/interpretant/usages/usable_usages.py
+      - ${usages.path}
+      - ${abstracts.path}
+      - ${junk_exclusions.path}
+      - ${usage_damage_scores.path}
+    outs:
+      - ${usable_usages.path}
+
   clean_corpus:
     cmd: interpretant clean-corpus
     deps:

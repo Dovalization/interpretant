@@ -103,6 +103,21 @@ def save_junk_cells(catalog: CatalogConfig, cells: pl.DataFrame) -> Path:
     return _save_table(catalog.junk_cells.path, cells, JUNK_CELLS_TABLE_COLUMNS)
 
 
+def load_junk_exclusions(catalog: CatalogConfig) -> pl.DataFrame:
+    """The exclusions: a work and a word (its lemma) per row.
+
+    Raises:
+        FileNotFoundError: if the gate's scorer has not written them (or DVC has not pulled them).
+        ValueError: if the columns are not a work id and a word.
+    """
+    path = catalog.junk_exclusions.path
+    if not path.exists():
+        raise FileNotFoundError(f"no junk exclusions at {path}: pull them with DVC")
+    exclusions = pl.read_parquet(path)
+    _check_columns(exclusions, JUNK_EXCLUSIONS_COLUMNS, path)
+    return exclusions
+
+
 def save_junk_exclusions(catalog: CatalogConfig, exclusions: pl.DataFrame) -> Path:
     """Write the exclusions, replacing the file.
 
