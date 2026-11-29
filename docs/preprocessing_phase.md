@@ -654,6 +654,28 @@ exclusions:
   cells counted (98 to 259 reach 500), before matching, so the rank test would often lack its 19
   controls. n stays a parameter (`report_gaps.n_per_period`).
 
+**Decided 2026-11-29** (the author), for the downloads (items 6 to 8):
+- **The regular decisions are frozen.** The regular corpus stays byte-identical: the word repairs
+  and templates learned from the regular parts apply to the downloads, and near-duplicates check
+  downloads against the regular works, never the reverse. This settles the open choice above (a
+  full rerun or applying the regular corpus's decisions): a full rerun could shift regular texts,
+  and any shift would undo step 7's frozen results (L's labelled usages, the scored gate, the
+  damage scores). `compare-corpus` must show no change in a regular cell, stricter than the 0.1%
+  bar.
+- **The yearly words** (*attention* in AI, *platform* in communication, *alignment* in AI) are
+  downloaded to 100 usable usages a year, over the years of their compared decades; thin years are
+  pooled as experiment 3 allows. Every other downloaded cell aims at the floor.
+- **The 11 old downloads stay archived and unregistered.** Every word is downloaded again under one
+  procedure: the current filters, the work metadata in the same request, a seed and a manifest.
+- ***component* and *having*** are downloaded. OpenAlex's stemmed search for *having* also returns
+  *have* and *has*, so a trial measures its yield first; if a cell would need more than about
+  10,000 works, the author decides.
+- **Regular parts keep their usages of downloaded words**, so L's labels and the scored gate stay
+  valid; one source per word applies when usages are counted and drawn for the measures.
+- **Names.** A download part is `<field>_<decade>.<token>`, with source `download:<token>`; the
+  token is the lemma, or `h-` and the sealed name's hex digits for a held-out word, so no name or
+  path shows a held-out word.
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.

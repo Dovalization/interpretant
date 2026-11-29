@@ -918,6 +918,11 @@ abstract's source). The floor (500) is provisional. Cost: OpenAlex gives each ac
 a day and a search request costs 10 credits, so the earlier estimate (under 200 of 10,000 credits a
 day) is re-estimated with the plan. A seeded OpenAlex sample is repeatable only while records are
 not added, withdrawn or reclassified (4b), which is why downloads are registered, not regenerated.
+*Amended 2026-11-29 (the author):* the corpus-level rules do not rerun in full. The regular
+corpus's decisions (word repairs, templates, near-duplicates) are frozen and applied to the
+downloads, so the regular corpus stays byte-identical and step 7's results stay valid
+(`docs/preprocessing_phase.md`, step 8). The yearly words are downloaded to 100 usable usages a
+year.
 
 **Work metadata.** The raw cells keep only each work's id, year, type, author ids and abstract, so
 an abstract cannot be told from a digitised archive record (4b). Every downloaded work's OpenAlex
