@@ -2,10 +2,12 @@
 
 Reads the chosen item ids (a JSON list of ids, or of objects with an `id`; `--key` names the list
 inside a JSON object, such as `disputed` in `calibration.json` or `items` in `fresh.json`) and the
-items of a draw folder's batch files, and fills `records_template.html` with those items' texts,
-in the order given, the page's title and the store collection its answers go to. No judge's answer
-is shown. The page quotes the corpus, so it is written outside the repository and published as a
-private artifact. Run from the repository root:
+items of a draw folder's batch files, and fills a template with those items' texts, in the order
+given, the page's title and the store collection its answers go to. The template is
+`records_template.html` (is the text the work's own prose?) unless `--template` names another, such
+as `damage_template.html` (is the marked sentence damaged?). No judge's answer is shown. The page
+quotes the corpus, so it is written outside the repository and published as a private artifact.
+Run from the repository root:
 `python scripts/review/records_page.py ITEMS_DIR IDS.json OUT.html --title TITLE --collection NAME`.
 """
 
@@ -41,14 +43,14 @@ def load_texts(items: Path) -> dict[str, str]:
     return texts
 
 
-def render_page(chosen: list[dict[str, str]], title: str, collection: str) -> str:
+def render_page(chosen: list[dict[str, str]], title: str, collection: str, template: Path) -> str:
     """The template filled with the chosen items, the title and the collection.
 
     The items' JSON never closes the page's script: a slash after ``<`` is escaped.
     """
     items = json.dumps(chosen, ensure_ascii=False).replace("</", "<\\/")
     return (
-        TEMPLATE.read_text(encoding="utf-8")
+        template.read_text(encoding="utf-8")
         .replace("__TITLE__", html.escape(title))
         .replace("__COLLECTION__", collection)
         .replace("__ITEMS__", items)
@@ -64,6 +66,7 @@ def main() -> None:
     parser.add_argument("--title", required=True, help="the page's title")
     parser.add_argument("--collection", required=True, help="the store collection of the answers")
     parser.add_argument("--key", help="the list of ids inside the JSON object, if it is one")
+    parser.add_argument("--template", type=Path, default=TEMPLATE, help="the page's template")
     options = parser.parse_args()
     if REPOSITORY in options.out.resolve().parents:
         raise SystemExit("write the page outside the repository: it quotes the corpus")
@@ -75,7 +78,8 @@ def main() -> None:
     if missing:
         raise SystemExit(f"{len(missing)} items are not in {options.items}: {missing[:5]}")
     chosen = [{"id": item_id, "text": texts[item_id]} for item_id in ids]
-    options.out.write_text(render_page(chosen, options.title, options.collection), encoding="utf-8")
+    page = render_page(chosen, options.title, options.collection, options.template)
+    options.out.write_text(page, encoding="utf-8")
     sys.stdout.write(f"{len(chosen)} records written to {options.out}\n")
 
 

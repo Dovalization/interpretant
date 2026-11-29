@@ -91,3 +91,26 @@ def test_the_page_is_never_written_inside_the_repository(
             *["--title", "Second look", "--collection", "junk_gate_second_look"],
         )
     assert not page.exists()
+
+
+def test_another_template_fills_the_same_way(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_draw(tmp_path / "draw")
+    ids = tmp_path / "ids.json"
+    ids.write_text(json.dumps(["S0001"]))
+    page = tmp_path / "page.html"
+    template = REPOSITORY / "scripts" / "review" / "damage_template.html"
+
+    run_page(
+        monkeypatch,
+        *[str(tmp_path / "draw"), str(ids), str(page)],
+        *["--title", "Damage", "--collection", "junk_gate_damage", "--template", str(template)],
+    )
+
+    html = page.read_text(encoding="utf-8")
+    assert '["damaged", "1", "Damaged"]' in html
+    assert "Does the highlighted sentence show damage" in html
+    assert "First record." in html
+    assert '"junk_gate_damage"' in html
+    assert all(f"__{name}__" not in html for name in ("ITEMS", "TITLE", "COLLECTION"))
