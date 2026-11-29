@@ -1170,9 +1170,9 @@ stages:
       size: 2459
     - path: data/interim/annotations
       hash: md5
-      md5: 5296686b29af5701b256720b3a61006d.dir
-      size: 1138192599
-      nfiles: 88
+      md5: 5a571e76f9c55b6206bf996a9c3fa9a2.dir
+      size: 1198846700
+      nfiles: 106
     - path: data/interim/static_view
       hash: md5
       md5: e9e18d81434461b6d0d4cb2cc9b1bd93.dir
@@ -1180,14 +1180,14 @@ stages:
       nfiles: 88
     - path: data/processed/abstracts
       hash: md5
-      md5: 468c90361d4c9d5c82b0552272ea318e.dir
-      size: 288325283
-      nfiles: 88
+      md5: 22f8a56fe67790984e185cb25cdbdc28.dir
+      size: 303535160
+      nfiles: 106
     - path: data/processed/sentence_view
       hash: md5
-      md5: b9076d5c5947618c0e8d6cbfddcccd5b.dir
-      size: 25710897
-      nfiles: 88
+      md5: daf7c8b69ef8f12896a124136da05e06.dir
+      size: 27232889
+      nfiles: 106
     - path: src/interpretant/catalog/abstracts.py
       hash: md5
       md5: a96b4f1a2380be67a9eac4dc4d52d3ef
@@ -1202,28 +1202,28 @@ stages:
       size: 3310
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 857877587cc075526016437df66fbf1f
-      size: 2822
+      md5: 6dfcd60283420515b0f3b8dfa65c524a
+      size: 3354
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
-      md5: 18fb2759772b5e9b95b480b56c0af1f8
-      size: 1613
+      md5: b30ace4c30cbe7450a8c785ea87a23eb
+      size: 1764
     - path: src/interpretant/catalog/lemma_exceptions.py
       hash: md5
       md5: d9df3b21e70a5f43905a0600cc1b1798
       size: 2717
     - path: src/interpretant/catalog/metadata.py
       hash: md5
-      md5: f29bf6c15b0dd82aa083d4d2a43297c3
-      size: 4185
+      md5: 6fdb7c726e5e6d4f35b7a805663b5311
+      size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: bd9edd2c1e8cbe90de37d96b91bf92be
-      size: 603
+      md5: 8c0e217ff4944ccbba02e1c53b805943
+      size: 3265
     - path: src/interpretant/catalog/raw.py
       hash: md5
-      md5: 79df39a6daf4785b0f869fc2b5bee60a
-      size: 1913
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
     - path: src/interpretant/catalog/schemas.py
       hash: md5
       md5: 710987f427c34a378079ff53cf823cce
@@ -1246,8 +1246,8 @@ stages:
       size: 8267
     - path: src/interpretant/catalog/words.py
       hash: md5
-      md5: 1f88dbc27e5c43506cb04b5f5da5f8c9
-      size: 6476
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
     - path: src/interpretant/cli/build_usages.py
       hash: md5
       md5: 5240c13a2aea9055d4b1df35d4f69253
@@ -1258,8 +1258,8 @@ stages:
       size: 4891
     - path: src/interpretant/corpus/cleaning.py
       hash: md5
-      md5: 1608ee959caae88b72fb7692165a8bc6
-      size: 8800
+      md5: f8b7bfc3f57f323bce83370ed0dea98f
+      size: 10039
     - path: src/interpretant/corpus/compound_spelling.py
       hash: md5
       md5: 6b56fb4bfa9fba5c19c458fe4bd6ea0d
@@ -1286,16 +1286,16 @@ stages:
       size: 1895
     - path: src/interpretant/pipelines/build_usages.py
       hash: md5
-      md5: c09a294cc51a39dca367a04979815be6
-      size: 35892
+      md5: ae4d7e27d0fae4dc980337e309f434ce
+      size: 38285
     - path: src/interpretant/pipelines/corpus.py
       hash: md5
-      md5: 7d3eb9ce0103d26080bfe5fba4ced20b
-      size: 4707
+      md5: ad0701a0feb711169481b0fbd5d797be
+      size: 7360
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: 8c24dc10222553270451bab6e91afdce
-      size: 1741
+      md5: d0dd90761e281898d925dcf070450742
+      size: 3138
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -1370,9 +1370,9 @@ stages:
     outs:
     - path: data/processed/usages
       hash: md5
-      md5: 947f15730e7c94b850b0446e35810ddc.dir
-      size: 122230350
-      nfiles: 88
+      md5: 3e8cdcac0b751764095d4cb4bdbc960b.dir
+      size: 123951013
+      nfiles: 106
   embed_records:
     cmd: interpretant embed-records
     deps:
