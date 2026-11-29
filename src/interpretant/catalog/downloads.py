@@ -3,9 +3,9 @@
 A download cell is a raw cell with a word's token (``catalog.raw.RawCell``). Its works are
 ``<raw root>/<token>/<field>/<decade>.jsonl.gz`` in the raw cells' layout, and OpenAlex's record of
 each work is ``<metadata root>/<token>/<field>/<decade>.jsonl.gz`` in the work metadata's layout
-(``catalog.metadata``), both written once from the same requests. Each plan's run leaves a
-manifest, ``<raw root>/manifests/<plan>.json``. The trees are registered with ``dvc add`` and never
-regenerated; a trial writes them under another root.
+(``catalog.metadata``), both written once from the same requests. Each plan leaves a manifest,
+``<raw root>/manifests/<plan>.json``, which holds a record of every cell its runs wrote. The trees
+are registered with ``dvc add`` and never regenerated; a trial writes them under another root.
 """
 
 from __future__ import annotations
@@ -85,8 +85,20 @@ def download_metadata_path(roots: DownloadRoots, cell: RawCell) -> Path:
     return roots.metadata / cell.relative_path
 
 
+def load_download_manifest_cells(roots: DownloadRoots, plan: str) -> list[dict[str, Any]]:
+    """The cells the plan's earlier runs recorded, each with its fetch date; none before a run.
+
+    A record written before cells carried their own date takes its manifest's.
+    """
+    path = roots.raw / MANIFESTS / f"{plan}.json"
+    if not path.exists():
+        return []
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    return [{"fetched": manifest["fetched"]} | cell for cell in manifest["cells"]]
+
+
 def save_download_manifest(roots: DownloadRoots, plan: str, manifest: Mapping[str, Any]) -> Path:
-    """Write a plan's run manifest, replacing an earlier one of the same plan."""
+    """Write a plan's manifest, replacing the file; the caller keeps the earlier runs' cells."""
     path = roots.raw / MANIFESTS / f"{plan}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(f"{path.name}.partial")

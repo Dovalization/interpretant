@@ -203,9 +203,43 @@ def test_written_cells_are_passed_over_so_a_stopped_run_resumes(tmp_path: Path) 
 
     assert (first.written, first.budget_exhausted) == (1, True)
     client = StandIn(totals())
-    second = download_plan("2026-11-29", plan_rows(), WORDS, client, roots, fetched=FETCHED)
+    second = download_plan(
+        "2026-11-29", plan_rows(), WORDS, client, roots, fetched=date(2026, 11, 30)
+    )
     assert (second.written, second.already_written, second.budget_exhausted) == (1, 1, False)
     assert all("secret" in filters for _, filters, _ in client.requests)
+    # The manifest keeps the first run's cell beside the second's, each with its fetch date
+    manifest = json.loads((roots.raw / "manifests" / "2026-11-29.json").read_text())
+    assert [(cell["token"], cell["fetched"]) for cell in manifest["cells"]] == [
+        ("attention", "2026-11-29"),
+        ("h-0123456789ab", "2026-11-30"),
+    ]
+    assert (manifest["written"], manifest["already_written"]) == (1, 1)
+
+
+def test_a_cell_removed_and_downloaded_again_replaces_its_record(tmp_path: Path) -> None:
+    roots = DownloadRoots(tmp_path / "raw", tmp_path / "metadata")
+    download_plan("2026-11-29", plan_rows(), WORDS, StandIn(totals()), roots, fetched=FETCHED)
+    cell = RawCell("ai", 2010, "attention")
+    (roots.raw / cell.relative_path).unlink()
+    download_metadata_path(roots, cell).unlink()
+    larger = [
+        row.model_copy(update={"sample": 40}) if row.word == "attention" else row
+        for row in plan_rows()
+    ]
+
+    again = download_plan(
+        "2026-11-29", larger, WORDS, StandIn(totals()), roots, fetched=date(2026, 11, 30)
+    )
+
+    assert (again.written, again.already_written) == (1, 1)
+    manifest = json.loads((roots.raw / "manifests" / "2026-11-29.json").read_text())
+    assert [(cell["token"], cell["fetched"], cell["works"]) for cell in manifest["cells"]] == [
+        ("attention", "2026-11-30", 400),
+        ("h-0123456789ab", "2026-11-29", 200),
+    ]
+    # Each year holds 40 works: asking for 40 takes every one of them
+    assert all(period["whole_set"] for period in manifest["cells"][0]["periods"])
 
 
 def test_a_written_cell_is_never_overwritten(tmp_path: Path) -> None:

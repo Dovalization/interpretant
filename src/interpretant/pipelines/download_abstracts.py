@@ -2,9 +2,10 @@
 
 Not a stage: like the regular samples it runs by hand once, and its trees are registered with
 ``dvc add``. Each planned cell is downloaded unless it is already written, so a run stopped by the
-daily credit budget resumes where it stopped. The run's manifest records, per cell, each period's
-OpenAlex total, the works asked for and received, whether the whole set was taken, the requests
-made and the seed. Cells are named by their word's token, so no file or line names a held-out word.
+daily credit budget resumes where it stopped. The plan's manifest records, per cell, its fetch date
+and each period's OpenAlex total, the works asked for and received and whether the whole set was
+taken, with the seed; a later run of the plan keeps the records of the cells written before it.
+Cells are named by their word's token, so no file or line names a held-out word.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from interpretant.catalog.download_plans import DownloadRow
 from interpretant.catalog.downloads import (
     DownloadRoots,
     has_download_cell,
+    load_download_manifest_cells,
     save_download_cell,
     save_download_manifest,
 )
@@ -52,13 +54,17 @@ def download_plan(
     limit: int | None = None,
     progress: Progress = SILENT,
 ) -> DownloadResult:
-    """Download every planned cell not yet written, then write the run's manifest.
+    """Download every planned cell not yet written, then write the plan's manifest.
 
     ``plan`` names the manifest (the plan file's stem); ``limit`` caps each period's sample in a
-    trial. A spent daily budget ends the run after the manifest is written.
+    trial. A spent daily budget ends the run after the manifest is written. The manifest keeps the
+    records of the cells written by the plan's earlier runs whose files are still there.
     """
     by_lemma = {word.lemma: word for word in words}
-    cells: list[dict[str, Any]] = []
+    cells: dict[RawCell, dict[str, Any]] = {
+        RawCell(entry["field"], entry["decade"], entry["token"]): entry
+        for entry in load_download_manifest_cells(roots, plan)
+    }
     written = already = works = 0
     exhausted = False
     progress.stage("downloading", total=len(rows))
@@ -85,25 +91,24 @@ def download_plan(
         save_download_cell(roots, cell, fetch.works, fetch.metadata)
         written += 1
         works += len(fetch.works)
-        cells.append(
-            {
-                "token": token,
-                "field": row.field,
-                "decade": row.decade,
-                "by": row.by,
-                "works": len(fetch.works),
-                "periods": [
-                    {
-                        "period": period.period,
-                        "total": period.total,
-                        "asked": period.asked,
-                        "received": period.received,
-                        "whole_set": period.whole_set,
-                    }
-                    for period in fetch.periods
-                ],
-            }
-        )
+        cells[cell] = {
+            "token": token,
+            "field": row.field,
+            "decade": row.decade,
+            "by": row.by,
+            "fetched": fetched.isoformat(),
+            "works": len(fetch.works),
+            "periods": [
+                {
+                    "period": period.period,
+                    "total": period.total,
+                    "asked": period.asked,
+                    "received": period.received,
+                    "whole_set": period.whole_set,
+                }
+                for period in fetch.periods
+            ],
+        }
         progress.advance()
     save_download_manifest(
         roots,
@@ -116,7 +121,7 @@ def download_plan(
             "written": written,
             "already_written": already,
             "budget_exhausted": exhausted,
-            "cells": cells,
+            "cells": [entry for cell, entry in cells.items() if has_download_cell(roots, cell)],
         },
     )
     return DownloadResult(
