@@ -1,10 +1,10 @@
 """The gap report (decision agenda 4.8; docs/preprocessing_phase.md, step 8).
 
-Each comparison cell (a comparison and one of its two decades) against the floor: its usage pool,
-the OCR-heavy usages left out of the pool, how far the pool falls short, and
-OpenAlex's total of works holding the word when it was fetched. The yearly words' usages are
-counted per year. A comparison appears by its id, which names a held-out word only by its sealed
-name, so the report never shows one.
+Each comparison period against the comparison's n, the usages it draws per period: the period's
+usage pool summed over its cells, the OCR-heavy usages left out of the pool, how far the pool falls
+short of n, and OpenAlex's total of works holding the word when the period is one cell and it was
+fetched. The yearly words' usages are counted per year. A comparison appears by its id, which names
+a held-out word only by its sealed name, so the report never shows one.
 """
 
 from __future__ import annotations
@@ -31,31 +31,47 @@ PURPOSE_ORDER: tuple[Purpose, ...] = (
 
 
 def build_gap_cells(
-    comparisons: Sequence[Comparison], counts: DecadeCounts, totals: Totals, *, floor: int
+    comparisons: Sequence[Comparison],
+    counts: DecadeCounts,
+    totals: Totals,
+    *,
+    fields: Sequence[str],
 ) -> pl.DataFrame:
-    """One row per comparison cell (``GAP_REPORT_CELLS_COLUMNS``), in the comparisons' order."""
+    """One row per comparison period (``GAP_REPORT_CELLS_COLUMNS``), in the comparisons' order.
+
+    ``fields`` are the corpus's, for the comparisons over all of them.
+    """
     rows = []
     for comparison in comparisons:
-        for period, decade in (("early", comparison.early), ("late", comparison.late)):
-            pool, ocr_heavy = counts.get((comparison.target, comparison.field, decade), (0, 0))
+        for name, period in comparison.periods:
+            cells = comparison.cells(period, fields)
+            in_cells = [
+                counts.get((comparison.target, field, decade), (0, 0)) for field, decade in cells
+            ]
+            pool = sum(pooled for pooled, _ in in_cells)
+            # A total is one cell's: a period over several cells has none
+            total = totals.get((comparison.comparison, period.first)) if len(cells) == 1 else None
             rows.append(
                 (
                     comparison.comparison,
                     comparison.purpose,
                     comparison.field,
-                    period,
-                    decade,
+                    name,
+                    str(period),
+                    comparison.n,
                     pool,
-                    ocr_heavy,
-                    max(0, floor - pool),
-                    totals.get((comparison.comparison, decade)),
+                    sum(ocr_heavy for _, ocr_heavy in in_cells),
+                    max(0, comparison.n - pool),
+                    total,
                 )
             )
     return pl.DataFrame(rows, schema=GAP_REPORT_CELLS_COLUMNS, orient="row")
 
 
-def summarize_gaps(cells: pl.DataFrame, *, floor: int, n_per_period: int) -> dict[str, Any]:
-    """The report's counts by purpose: comparisons, cells under the floor, and their ids."""
+def summarize_gaps(
+    cells: pl.DataFrame, *, floor: int, held_out_floor: int, n_per_period: int
+) -> dict[str, Any]:
+    """The report's counts by purpose: comparisons, periods short of n, and their ids."""
     by_purpose: dict[str, dict[str, Any]] = {}
     for purpose in PURPOSE_ORDER:
         rows = cells.filter(pl.col("purpose") == purpose)
@@ -64,36 +80,45 @@ def summarize_gaps(cells: pl.DataFrame, *, floor: int, n_per_period: int) -> dic
         short = rows.filter(pl.col("short_by") > 0)
         by_purpose[purpose] = {
             "comparisons": rows["comparison"].n_unique(),
-            "cells_under_floor": short.height,
-            "comparisons_under_floor": sorted(set(short["comparison"])),
+            "periods_short": short.height,
+            "comparisons_short": sorted(set(short["comparison"])),
         }
     return {
         "floor": floor,
+        "held_out_floor": held_out_floor,
         "n_per_period": n_per_period,
         "comparisons": cells["comparison"].n_unique(),
-        "cells_under_floor": int((cells["short_by"] > 0).sum()),
+        "periods_short": int((cells["short_by"] > 0).sum()),
         "by_purpose": by_purpose,
     }
 
 
 def render_gap_page(
-    cells: pl.DataFrame, yearly: pl.DataFrame, *, floor: int, n_per_period: int
+    cells: pl.DataFrame,
+    yearly: pl.DataFrame,
+    *,
+    floor: int,
+    held_out_floor: int,
+    n_per_period: int,
 ) -> str:
     """The report as a page: a table per purpose, then the yearly words' counts.
 
     ``yearly`` holds the yearly words' pools per year (word, field, year, pool).
     """
-    summary = summarize_gaps(cells, floor=floor, n_per_period=n_per_period)
+    summary = summarize_gaps(
+        cells, floor=floor, held_out_floor=held_out_floor, n_per_period=n_per_period
+    )
     lines = [
         "# The gap report",
         "",
-        f"Each comparison cell's usage pool against the floor of {floor}; every comparison draws "
-        f"{n_per_period} usages per period from its pools. A pool holds the drawn usages of kept "
-        "regular abstracts, less the junk gate's exclusions and the OCR-heavy usages, which the "
-        "main measure leaves out; the OCR-heavy usages are counted beside it. Held-out "
-        "comparisons appear by their sealed names.",
+        "Each comparison period's usage pool against the comparison's n, the usages it draws per "
+        f"period: {floor} for a development comparison; for a held-out one the smaller period's "
+        f"pool, at least {held_out_floor} and at most {n_per_period}. A pool holds the drawn "
+        "usages of kept regular abstracts, less the junk gate's exclusions and the OCR-heavy "
+        "usages, which the main measure leaves out; the OCR-heavy usages are counted beside it. "
+        "A held-out comparison covers all fields, and appears by its sealed name.",
         "",
-        f"**{summary['cells_under_floor']} of {cells.height} cells are under the floor.**",
+        f"**{summary['periods_short']} of {cells.height} periods are short of n.**",
     ]
     for purpose in PURPOSE_ORDER:
         rows = cells.filter(pl.col("purpose") == purpose)
@@ -103,14 +128,14 @@ def render_gap_page(
             "",
             f"## {purpose.replace('_', ' ').capitalize()}",
             "",
-            "| Comparison | Period | Decade | Pool | OCR-heavy | Short by | OpenAlex total |",
-            "|---|---|---|---|---|---|---|",
+            "| Comparison | Period | Decades | n | Pool | OCR-heavy | Short by | OpenAlex total |",
+            "|---|---|---|---|---|---|---|---|",
         ]
         for row in rows.iter_rows(named=True):
             total = "" if row["openalex_total"] is None else f"{row['openalex_total']:,}"
             short = f"**{row['short_by']:,}**" if row["short_by"] else "0"
             lines.append(
-                f"| {row['comparison']} | {row['period']} | {row['decade']}s | "
+                f"| {row['comparison']} | {row['period']} | {row['decades']} | {row['n']:,} | "
                 f"{row['pool']:,} | {row['ocr_heavy']:,} | {short} | {total} |"
             )
     if not yearly.is_empty():

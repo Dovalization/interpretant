@@ -58,11 +58,12 @@ class YearlyWord(BaseModel):
 
 
 class ReportGapsSettings(ParamsSettings):
-    """The ``report_gaps`` section of ``params.yaml``: floor, n, cap and the yearly words."""
+    """The ``report_gaps`` section of ``params.yaml``: floors, n, cap and the yearly words."""
 
     model_config = SettingsConfigDict(yaml_config_section="report_gaps")
 
     floor: int = Field(gt=0)
+    held_out_floor: int = Field(gt=0)
     n_per_period: int = Field(gt=0)
     candidate_cap: int = Field(gt=0)
     yearly_words: tuple[YearlyWord, ...]

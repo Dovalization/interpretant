@@ -1,11 +1,15 @@
 """The comparisons (decision agenda 4.7; docs/preprocessing_phase.md, step 8).
 
-A comparison is a target word, a field and two decades, with its purpose: a documented change, a
-stable check, an exploratory comparison, or a held-out change or stable word. The development
-comparisons are in ``curated/comparisons.tsv``; the held-out ones are in
+A comparison is a target word, a field, two periods and n, the usages it draws per period, with its
+purpose: a documented change, a stable check, an exploratory comparison, or a held-out change or
+stable word. A period is one decade or a run of decades, and the field is a field's code or
+``all``, the whole corpus: a development comparison takes two decades of one field, a held-out one
+all the decades before a date against the decades from it on, over all fields.
+
+The development comparisons are in ``curated/comparisons.tsv``; the held-out ones are in
 ``curated/held_out_comparisons.tsv``, tracked by DVC like the held-out words. A comparison's id is
-``<name>-<field>-<early decade>``, the name being the target's reported name, so no id names a
-held-out word.
+``<name>-<field>-<last decade of its early period>``, the name being the target's reported name, so
+no id names a held-out word.
 """
 
 from __future__ import annotations
@@ -14,9 +18,9 @@ import csv
 import itertools
 from collections.abc import Collection, Sequence
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.words import Word
@@ -25,19 +29,54 @@ Purpose = Literal[
     "documented_change", "stable_check", "exploratory", "held_out_change", "held_out_stable"
 ]
 HELD_OUT_PURPOSES: tuple[Purpose, ...] = ("held_out_change", "held_out_stable")
-COLUMNS = ["comparison", "target", "field", "early", "late", "purpose", "evidence"]
+COLUMNS = ["comparison", "target", "field", "early", "late", "n", "purpose", "evidence"]
+# The field of a comparison over the whole corpus
+ALL_FIELDS = "all"
+_YEARS_PER_DECADE = 10
+
+
+class Period(BaseModel):
+    """A comparison's period: its first and last decade, the same decade when it is one."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    first: int
+    last: int
+
+    @property
+    def decades(self) -> tuple[int, ...]:
+        """Its decades, in order."""
+        return tuple(range(self.first, self.last + _YEARS_PER_DECADE, _YEARS_PER_DECADE))
+
+    def __str__(self) -> str:
+        """Its form in the table: ``2010``, or ``1950-1970``."""
+        return str(self.first) if self.first == self.last else f"{self.first}-{self.last}"
+
+
+def _read_period(value: object) -> object:
+    """A period's fields from a decade (``2010``) or a first and last decade (``1950-1970``)."""
+    if isinstance(value, int):
+        return {"first": value, "last": value}
+    if isinstance(value, str):
+        first, _, last = value.partition("-")
+        return {"first": first, "last": last or first}
+    return value
+
+
+_PeriodColumn = Annotated[Period, BeforeValidator(_read_period)]
 
 
 class Comparison(BaseModel):
-    """One comparison: its id, target lemma, field, two decades, purpose and evidence."""
+    """One comparison: its id, target lemma, field, two periods, n, purpose and evidence."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     comparison: str
     target: str
     field: str
-    early: int
-    late: int
+    early: _PeriodColumn
+    late: _PeriodColumn
+    n: int = Field(gt=0)
     purpose: Purpose
     evidence: str
 
@@ -47,14 +86,19 @@ class Comparison(BaseModel):
         return self.purpose in HELD_OUT_PURPOSES
 
     @property
-    def decades(self) -> tuple[int, int]:
-        """The early decade and the late one."""
-        return self.early, self.late
+    def periods(self) -> tuple[tuple[str, Period], tuple[str, Period]]:
+        """Its two periods with their names, ``early`` then ``late``."""
+        return ("early", self.early), ("late", self.late)
+
+    def cells(self, period: Period, fields: Sequence[str]) -> list[tuple[str, int]]:
+        """The (field, decade) cells of one of its periods; ``fields`` are the corpus's."""
+        own = list(fields) if self.field == ALL_FIELDS else [self.field]
+        return [(field, decade) for field in own for decade in period.decades]
 
 
-def build_comparison_id(name: str, field: str, early: int) -> str:
-    """A comparison's id from its target's reported name, its field and its early decade."""
-    return f"{name}-{field}-{early}"
+def build_comparison_id(name: str, field: str, early_last: int) -> str:
+    """An id from its target's reported name, its field and its early period's last decade."""
+    return f"{name}-{field}-{early_last}"
 
 
 def load_comparisons(
@@ -73,7 +117,7 @@ def load_comparisons(
         ValueError: if a file's header isn't its columns, or a comparison breaks a rule
             (``check_comparisons``).
         pydantic.ValidationError: if a row is malformed (an unknown purpose, a decade that is not
-            a number).
+            a number, an n under 1).
     """
     held_out_path = catalog.held_out_comparisons.path
     if not held_out_path.exists():
@@ -96,9 +140,10 @@ def check_comparisons(
 ) -> None:
     """Refuse comparisons that break a rule of the table.
 
-    Every id is unique and built from the target's reported name, field and early decade; every
-    target is a word of the table, held out exactly when the purpose is a held-out one; the field
-    and both decades are the corpus's, and the early decade comes before the late one.
+    Every id is unique and built from the target's reported name, the field and the early period's
+    last decade; every target is a word of the table, held out exactly when the purpose is a
+    held-out one; the field is the corpus's or ``all``; each period's decades are the corpus's, and
+    the early period ends before the late one starts.
 
     Raises:
         ValueError: naming the first comparison that breaks a rule, by its id.
@@ -116,14 +161,19 @@ def check_comparisons(
         if word.held_out != comparison.is_held_out:
             kind = "a held-out" if word.held_out else "a development"
             raise ValueError(f"{name}: {kind} word with the purpose {comparison.purpose}")
-        if name != build_comparison_id(word.reported_name, comparison.field, comparison.early):
-            raise ValueError(f"{name}: the id is not <name>-<field>-<early decade>")
-        if comparison.field not in fields:
+        if name != build_comparison_id(word.reported_name, comparison.field, comparison.early.last):
+            raise ValueError(
+                f"{name}: the id is not <name>-<field>-<last decade of the early period>"
+            )
+        if comparison.field != ALL_FIELDS and comparison.field not in fields:
             raise ValueError(f"{name}: {comparison.field!r} is not a field of the corpus")
-        if not set(comparison.decades) <= set(decades):
-            raise ValueError(f"{name}: a decade is not one of the corpus's")
-        if comparison.early >= comparison.late:
-            raise ValueError(f"{name}: the early decade does not come before the late one")
+        for _, period in comparison.periods:
+            if period.first > period.last:
+                raise ValueError(f"{name}: a period ends before it starts")
+            if not set(period.decades) <= set(decades):
+                raise ValueError(f"{name}: a decade is not one of the corpus's")
+        if comparison.early.last >= comparison.late.first:
+            raise ValueError(f"{name}: the early period does not end before the late one starts")
 
 
 def _read_rows(path: Path) -> list[dict[str, str]]:

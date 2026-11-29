@@ -24,7 +24,7 @@ from interpretant.pipelines.report_gaps import report_gaps
     help="The catalog file naming the inputs and outputs.",
 )
 def report_gaps_command(catalog_file: Path) -> None:
-    """Report each comparison cell's usage pool against the floor (decision agenda 4.8).
+    """Report each comparison period's usage pool against the comparison's n (agenda 4.8).
 
     Reads the comparisons, the usage pools and OpenAlex's word totals (params.yaml's
     report_gaps); writes data/processed/gap_report.md and .parquet and metrics/gap_report.json.
@@ -41,13 +41,11 @@ def report_gaps_command(catalog_file: Path) -> None:
 def run_report_gaps(
     catalog: CatalogConfig, *, progress: Progress, console: Console
 ) -> dict[str, int]:
-    """Write the report; its comparisons, cells and cells under the floor, for the run log."""
+    """Write the report; its comparisons, periods and periods short of n, for the run log."""
     result = report_gaps(catalog, ReportGapsSettings(), CorpusSelection(), progress=progress)
-    console.print(
-        f"{result.cells_under_floor} of {result.cells} comparison cells are under the floor"
-    )
+    console.print(f"{result.periods_short} of {result.periods} comparison periods are short of n")
     return {
         "comparisons": result.comparisons,
-        "cells": result.cells,
-        "cells_under_floor": result.cells_under_floor,
+        "periods": result.periods,
+        "periods_short": result.periods_short,
     }

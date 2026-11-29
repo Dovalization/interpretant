@@ -117,13 +117,15 @@ build_usages:
   # the author, 2026-11-18). Dates, numbers, quantities and the like are not names.
   name_labels: [PERSON, NORP, FAC, ORG, GPE, LOC, PRODUCT, EVENT, WORK_OF_ART, LAW, LANGUAGE]
 
-# The gap report (preprocessing step 8; decision agenda 4.8): a comparison cell needs at least
-# floor usages in its pool (provisional, kept by the author 2026-11-28); every comparison draws
-# n_per_period usages per period, target and controls alike (agenda 6.3's cap, 500: at 1,000 too
-# few controls reach n in a regular cell); candidates keep a lower cap. The yearly words are counted
-# per year in their field (experiment 3).
+# The gap report (preprocessing step 8; decision agenda 4.8). Each comparison draws its n usages
+# per period, target and controls alike: at most n_per_period (agenda 6.3's cap, 500: at 1,000 too
+# few controls reach n in a regular cell) and at least its floor, floor for a development
+# comparison (provisional, kept by the author 2026-11-28) and held_out_floor for a held-out one
+# (the set's rule of 50; the author, 2026-11-29). Candidates keep a lower cap. The yearly words are
+# counted per year in their field (experiment 3).
 report_gaps:
   floor: 500
+  held_out_floor: 50
   n_per_period: 500
   candidate_cap: 300
   yearly_words:

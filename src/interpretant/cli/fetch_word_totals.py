@@ -1,4 +1,4 @@
-"""The ``fetch-word-totals`` command: OpenAlex's totals for the comparison cells under the floor."""
+"""The ``fetch-word-totals`` command: OpenAlex's totals for the comparison cells short of n."""
 
 from __future__ import annotations
 
@@ -14,11 +14,8 @@ from interpretant.catalog.gap_report_tables import load_usage_pools, save_word_t
 from interpretant.catalog.words import load_words
 from interpretant.cli.jobs import run_on_command_line
 from interpretant.corpus.openalex import OpenAlexClient, OpenAlexSettings
-from interpretant.pipelines.fetch_word_totals import (
-    fetch_word_totals,
-    find_cells_under_floor,
-)
-from interpretant.pipelines.params import CorpusSelection, ReportGapsSettings
+from interpretant.pipelines.fetch_word_totals import fetch_word_totals, find_short_cells
+from interpretant.pipelines.params import CorpusSelection
 from interpretant.pipelines.progress import Progress
 from interpretant.usages.usage_pools import sum_by_decade
 
@@ -37,13 +34,14 @@ from interpretant.usages.usage_pools import sum_by_decade
     type=click.IntRange(min=1),
     default=150,
     show_default=True,
-    help="The most cells to ask about (10 credits each); more under the floor stops the run.",
+    help="The most cells to ask about (10 credits each); more short of n stops the run.",
 )
 def fetch_word_totals_command(catalog_file: Path, max_requests: int) -> None:
-    """Ask OpenAlex how many works hold each target in its comparison cells under the floor.
+    """Ask OpenAlex how many works hold each target in its comparison cells short of n.
 
-    One request per cell, with a word download's filters (decision agenda 4.8); needs the OpenAlex
-    API key. Writes data/raw/word_totals/<date>.json, to be registered with dvc add.
+    One request per comparison period of one cell whose pool is under the comparison's n, with a
+    word download's filters (decision agenda 4.8); needs the OpenAlex API key. Writes
+    data/raw/word_totals/<date>.json, to be registered with dvc add.
     """
     run_on_command_line(
         "fetch-word-totals",
@@ -59,7 +57,6 @@ def run_fetch_word_totals(
 ) -> dict[str, int]:
     """Fetch the totals and write them; the cells asked, for the run log."""
     corpus = CorpusSelection()
-    settings = ReportGapsSettings()
     comparisons = load_comparisons(
         catalog, load_words(catalog), fields=corpus.fields, decades=corpus.decades
     )
@@ -67,7 +64,7 @@ def run_fetch_word_totals(
         (word, field, decade): pool
         for word, field, decade, pool, _ in sum_by_decade(load_usage_pools(catalog)).iter_rows()
     }
-    cells = find_cells_under_floor(comparisons, pools, floor=settings.floor)
+    cells = find_short_cells(comparisons, pools, fields=corpus.fields)
     progress.stage("asking OpenAlex", total=len(cells))
     client = OpenAlexClient(OpenAlexSettings().openalex_api_key)
 
@@ -79,5 +76,5 @@ def run_fetch_word_totals(
     fetched = datetime.datetime.now(tz=datetime.UTC).date().isoformat()
     totals = fetch_word_totals(cells, count, fetched=fetched, max_requests=max_requests)
     path = save_word_totals(catalog, fetched, totals)
-    console.print(f"{len(totals)} cells under the floor of {settings.floor}; totals in {path}")
+    console.print(f"{len(totals)} cells short of n; totals in {path}")
     return {"cells": len(totals)}

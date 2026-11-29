@@ -1,17 +1,18 @@
 """The gap report (decision agenda 4.8; docs/preprocessing_phase.md, step 8).
 
 Reads the comparisons (development and held-out), the usage pools and OpenAlex's word totals,
-and writes each comparison cell against the floor (``review.gap_report``) as a table and a page,
-with its counts by purpose in git. The yearly words' usages are reported per year.
+and writes each comparison period against the comparison's n (``review.gap_report``) as a table and
+a page, with its counts by purpose in git. The yearly words' usages are reported per year.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import polars as pl
 
-from interpretant.catalog.comparisons import load_comparisons
+from interpretant.catalog.comparisons import Comparison, load_comparisons
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.gap_report_tables import (
     load_usage_pools,
@@ -31,11 +32,28 @@ from interpretant.usages.usage_pools import sum_by_decade
 
 @dataclass(frozen=True)
 class GapReportResult:
-    """What the report holds: its comparisons, cells and cells under the floor."""
+    """What the report holds: its comparisons, their periods and the periods short of n."""
 
     comparisons: int
-    cells: int
-    cells_under_floor: int
+    periods: int
+    periods_short: int
+
+
+def check_sizes(comparisons: Sequence[Comparison], settings: ReportGapsSettings) -> None:
+    """Refuse a comparison whose n is under its floor or over the cap (agenda 6.3).
+
+    The floor is the development one or the held-out one, by the comparison's purpose.
+
+    Raises:
+        ValueError: naming the first such comparison, by its id.
+    """
+    for comparison in comparisons:
+        floor = settings.held_out_floor if comparison.is_held_out else settings.floor
+        if not floor <= comparison.n <= settings.n_per_period:
+            raise ValueError(
+                f"{comparison.comparison}: n is {comparison.n}, outside {floor} to "
+                f"{settings.n_per_period}"
+            )
 
 
 def report_gaps(
@@ -50,12 +68,14 @@ def report_gaps(
     Raises:
         FileNotFoundError: if the held-out comparisons, the usage pools or a word table is
             missing.
-        ValueError: if a comparison breaks a rule of the table.
+        ValueError: if a comparison breaks a rule of the table, or its n is outside its floor and
+            the cap.
     """
     progress.stage("reporting the gaps")
     comparisons = load_comparisons(
         catalog, load_words(catalog), fields=corpus.fields, decades=corpus.decades
     )
+    check_sizes(comparisons, settings)
     pools = load_usage_pools(catalog)
     counts = {
         (word, field, decade): (pool, ocr_heavy)
@@ -65,7 +85,7 @@ def report_gaps(
         (comparison, decade): total
         for comparison, decade, total, _ in load_word_totals(catalog).iter_rows()
     }
-    cells = build_gap_cells(comparisons, counts, totals, floor=settings.floor)
+    cells = build_gap_cells(comparisons, counts, totals, fields=corpus.fields)
     yearly_pairs = pl.DataFrame(
         [(yearly.word, yearly.field) for yearly in settings.yearly_words],
         schema={"word": pl.String(), "field": pl.String()},
@@ -74,11 +94,15 @@ def report_gaps(
     yearly = pools.join(yearly_pairs, on=["word", "field"], how="semi").select(
         "word", "field", "year", "pool"
     )
-    summary = summarize_gaps(cells, floor=settings.floor, n_per_period=settings.n_per_period)
-    page = render_gap_page(cells, yearly, floor=settings.floor, n_per_period=settings.n_per_period)
-    save_gap_report(catalog, cells, page, summary)
+    sizes = {
+        "floor": settings.floor,
+        "held_out_floor": settings.held_out_floor,
+        "n_per_period": settings.n_per_period,
+    }
+    summary = summarize_gaps(cells, **sizes)
+    save_gap_report(catalog, cells, render_gap_page(cells, yearly, **sizes), summary)
     return GapReportResult(
         comparisons=summary["comparisons"],
-        cells=cells.height,
-        cells_under_floor=summary["cells_under_floor"],
+        periods=cells.height,
+        periods_short=summary["periods_short"],
     )

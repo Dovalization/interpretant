@@ -15,7 +15,7 @@ from interpretant.pipelines.fetch_word_totals import (
     TooManyRequestsError,
     build_word_filter,
     fetch_word_totals,
-    find_cells_under_floor,
+    find_short_cells,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -27,6 +27,7 @@ COMPARISONS = [
         field="ai",
         early=2010,
         late=2020,
+        n=500,
         purpose="documented_change",
         evidence="a source",
     ),
@@ -36,10 +37,23 @@ COMPARISONS = [
         field="psychology",
         early=1990,
         late=2000,
+        n=500,
         purpose="held_out_change",
         evidence="arrival 2000",
     ),
+    # Over all fields and several decades: no period of it is one cell
+    Comparison(
+        comparison=f"{SEALED}-all-2000",
+        target="network",
+        field="all",
+        early="1990-2000",
+        late=2010,
+        n=120,
+        purpose="held_out_change",
+        evidence="arrival 2010",
+    ),
 ]
+FIELDS = ["ai", "psychology"]
 POOLS = {
     ("attention", "ai", 2010): 328,
     ("attention", "ai", 2020): 886,
@@ -47,8 +61,8 @@ POOLS = {
 }
 
 
-def test_only_the_cells_under_the_floor_are_found() -> None:
-    cells = find_cells_under_floor(COMPARISONS, POOLS, floor=500)
+def test_only_the_periods_of_one_cell_short_of_n_are_found() -> None:
+    cells = find_short_cells(COMPARISONS, POOLS, fields=FIELDS)
 
     assert [(cell.comparison, cell.decade, cell.pool) for cell in cells] == [
         ("attention-ai-2010", 2010, 328),
@@ -63,7 +77,7 @@ def test_each_cell_is_asked_with_a_word_downloads_filter_under_its_comparison() 
         asked.append(filters)
         return 1234
 
-    cells = find_cells_under_floor(COMPARISONS, POOLS, floor=500)
+    cells = find_short_cells(COMPARISONS, POOLS, fields=FIELDS)
     totals = fetch_word_totals(cells, count, fetched="2026-11-29", max_requests=10)
 
     assert asked == [
@@ -90,9 +104,9 @@ def test_more_cells_than_allowed_asks_nothing() -> None:
         asked.append(filters)
         return 0
 
-    cells = find_cells_under_floor(COMPARISONS, POOLS, floor=500)
+    cells = find_short_cells(COMPARISONS, POOLS, fields=FIELDS)
 
-    with pytest.raises(TooManyRequestsError, match="2 cells are under the floor"):
+    with pytest.raises(TooManyRequestsError, match="2 cells are short of n"):
         fetch_word_totals(cells, count, fetched="2026-11-29", max_requests=1)
     assert asked == []
 

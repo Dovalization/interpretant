@@ -3,8 +3,8 @@
 A plan is a curated decision, approved by the author before anything is fetched: one row per cell
 a word is downloaded in, with how it is sampled. Development words' plans are committed under
 ``curated/download_plans/``; held-out words' plans are under ``curated/held_out_download_plans/``,
-tracked by DVC, one file per plan date. A downloaded word is downloaded in every cell where it has
-a comparison: one source per word.
+tracked by DVC, one file per plan date. A downloaded word is downloaded in every cell of its
+comparisons' periods: one source per word.
 """
 
 from __future__ import annotations
@@ -102,20 +102,22 @@ def check_download_plans(
 
 
 def find_missing_cells(
-    rows: Sequence[DownloadRow], comparisons: Sequence[Comparison]
+    rows: Sequence[DownloadRow], comparisons: Sequence[Comparison], *, fields: Sequence[str]
 ) -> list[tuple[str, str, int]]:
     """The comparison cells of downloaded words that no plan covers: (comparison id, field, decade).
 
-    One source per word: once a word is downloaded, every cell where it has a comparison must be.
+    One source per word: once a word is downloaded, every cell of its comparisons' periods must
+    be. ``fields`` are the corpus's, for the comparisons over all of them.
     """
     downloaded = {row.word for row in rows}
     planned = {(row.word, row.field, row.decade) for row in rows}
     return [
-        (comparison.comparison, comparison.field, decade)
+        (comparison.comparison, field, decade)
         for comparison in comparisons
         if comparison.target in downloaded
-        for decade in comparison.decades
-        if (comparison.target, comparison.field, decade) not in planned
+        for _, period in comparison.periods
+        for field, decade in comparison.cells(period, fields)
+        if (comparison.target, field, decade) not in planned
     ]
 
 

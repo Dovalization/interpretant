@@ -1,4 +1,4 @@
-"""The gap report (`review/gap_report.py`, `pipelines/report_gaps.py`): cells, page and counts."""
+"""The gap report (`review/gap_report.py`, `pipelines/report_gaps.py`): rows, page and counts."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from interpretant.catalog.gap_report_tables import (
     save_word_totals,
 )
 from interpretant.pipelines.params import CorpusSelection, ReportGapsSettings, YearlyWord
-from interpretant.pipelines.report_gaps import report_gaps
+from interpretant.pipelines.report_gaps import check_sizes, report_gaps
 from interpretant.review.gap_report import build_gap_cells, render_gap_page, summarize_gaps
 from tests.junk_gate_records import SEALED, write_words
 
@@ -29,25 +29,32 @@ CHANGE = Comparison(
     field="ai",
     early=2010,
     late=2020,
+    n=500,
     purpose="documented_change",
     evidence="a source",
 )
+# Over all fields: the 1990s and 2000s against the 2010s and 2020s
 HELD_OUT = Comparison(
-    comparison=f"{SEALED}-ai-1990",
+    comparison=f"{SEALED}-all-2000",
     target="network",
-    field="ai",
-    early=1990,
-    late=2000,
+    field="all",
+    early="1990-2000",
+    late="2010-2020",
+    n=120,
     purpose="held_out_change",
-    evidence="arrival 2000",
+    evidence="arrival 2010",
 )
 COUNTS = {
     ("attention", "ai", 2010): (328, 30),
     ("attention", "ai", 2020): (886, 12),
     ("network", "ai", 1990): (700, 90),
+    ("network", "psychology", 2000): (50, 5),
+    ("network", "ai", 2010): (100, 3),
 }
+SIZES = {"floor": 500, "held_out_floor": 50, "n_per_period": 500}
 SETTINGS = ReportGapsSettings(
     floor=500,
+    held_out_floor=50,
     n_per_period=500,
     candidate_cap=300,
     yearly_words=(YearlyWord(word="attention", field="ai"),),
@@ -55,43 +62,40 @@ SETTINGS = ReportGapsSettings(
 CORPUS = CorpusSelection(fields=("ai", "psychology"), decades=(1990, 2000, 2010, 2020))
 
 
-def test_each_comparison_cell_is_set_against_the_floor() -> None:
-    cells = build_gap_cells(
-        [CHANGE, HELD_OUT], COUNTS, {("attention-ai-2010", 2010): 4200}, floor=500
-    )
+# A total for the held-out comparison is never shown: its periods cover several cells
+TOTALS = {("attention-ai-2010", 2010): 4200, (f"{SEALED}-all-2000", 1990): 999}
+
+
+def test_each_period_is_summed_over_its_cells_and_set_against_n() -> None:
+    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, TOTALS, fields=CORPUS.fields)
 
     assert cells.schema == GAP_REPORT_CELLS_COLUMNS
-    assert cells.select(
-        "comparison", "period", "decade", "pool", "ocr_heavy", "short_by", "openalex_total"
-    ).rows() == [
-        ("attention-ai-2010", "early", 2010, 328, 30, 172, 4200),
-        ("attention-ai-2010", "late", 2020, 886, 12, 0, None),
-        (f"{SEALED}-ai-1990", "early", 1990, 700, 90, 0, None),
-        (f"{SEALED}-ai-1990", "late", 2000, 0, 0, 500, None),
+    assert cells.drop("purpose", "field").rows() == [
+        ("attention-ai-2010", "early", "2010", 500, 328, 30, 172, 4200),
+        ("attention-ai-2010", "late", "2020", 500, 886, 12, 0, None),
+        (f"{SEALED}-all-2000", "early", "1990-2000", 120, 750, 95, 0, None),
+        (f"{SEALED}-all-2000", "late", "2010-2020", 120, 100, 3, 20, None),
     ]
 
 
-def test_the_summary_counts_the_cells_under_the_floor_by_purpose() -> None:
-    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, {}, floor=500)
+def test_the_summary_counts_the_periods_short_of_n_by_purpose() -> None:
+    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, {}, fields=CORPUS.fields)
 
-    summary = summarize_gaps(cells, floor=500, n_per_period=500)
+    summary = summarize_gaps(cells, **SIZES)
 
     assert summary["comparisons"] == 2
-    assert summary["cells_under_floor"] == 2
+    assert summary["periods_short"] == 2
+    assert (summary["floor"], summary["held_out_floor"]) == (500, 50)
     assert summary["by_purpose"]["documented_change"] == {
         "comparisons": 1,
-        "cells_under_floor": 1,
-        "comparisons_under_floor": ["attention-ai-2010"],
+        "periods_short": 1,
+        "comparisons_short": ["attention-ai-2010"],
     }
-    assert summary["by_purpose"]["held_out_change"]["comparisons_under_floor"] == [
-        f"{SEALED}-ai-1990"
-    ]
+    assert summary["by_purpose"]["held_out_change"]["comparisons_short"] == [f"{SEALED}-all-2000"]
 
 
 def test_the_page_names_held_out_comparisons_only_by_their_sealed_names() -> None:
-    cells = build_gap_cells(
-        [CHANGE, HELD_OUT], COUNTS, {("attention-ai-2010", 2010): 4200}, floor=500
-    )
+    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, TOTALS, fields=CORPUS.fields)
     yearly = pl.DataFrame(
         {
             "word": ["attention", "attention"],
@@ -101,11 +105,11 @@ def test_the_page_names_held_out_comparisons_only_by_their_sealed_names() -> Non
         }
     )
 
-    page = render_gap_page(cells, yearly, floor=500, n_per_period=500)
+    page = render_gap_page(cells, yearly, **SIZES)
 
-    assert "**2 of 4 cells are under the floor.**" in page
-    assert "| attention-ai-2010 | early | 2010s | 328 | 30 | **172** | 4,200 |" in page
-    assert f"| {SEALED}-ai-1990 | late | 2000s | 0 | 0 | **500** |  |" in page
+    assert "**2 of 4 periods are short of n.**" in page
+    assert "| attention-ai-2010 | early | 2010 | 500 | 328 | 30 | **172** | 4,200 |" in page
+    assert f"| {SEALED}-all-2000 | late | 2010-2020 | 120 | 100 | 3 | **20** |  |" in page
     assert "network" not in page
     assert "- **attention** (ai): 2018: 30, 2019: 40" in page
 
@@ -129,6 +133,7 @@ def catalog(tmp_path: Path) -> CatalogConfig:
             ("attention", "ai", 2020, 2021, 886, 12),
             ("network", "ai", 1990, 1995, 700, 90),
             ("network", "ai", 2000, 2003, 650, 40),
+            ("network", "psychology", 2010, 2012, 130, 8),
         ],
         schema=USAGE_POOLS_COLUMNS,
         orient="row",
@@ -152,14 +157,27 @@ def catalog(tmp_path: Path) -> CatalogConfig:
 def test_the_stage_writes_the_table_the_page_and_the_counts(catalog: CatalogConfig) -> None:
     result = report_gaps(catalog, SETTINGS, CORPUS)
 
-    assert (result.comparisons, result.cells, result.cells_under_floor) == (2, 4, 1)
+    assert (result.comparisons, result.periods, result.periods_short) == (2, 4, 1)
     cells = pl.read_parquet(catalog.gap_report_cells.path)
-    assert cells.filter(pl.col("short_by") > 0).select("comparison", "decade", "pool").rows() == [
-        ("attention-ai-2010", 2010, 328)
+    assert cells.filter(pl.col("short_by") > 0).select("comparison", "decades", "pool").rows() == [
+        ("attention-ai-2010", "2010", 328)
     ]
+    held_out = cells.filter(pl.col("comparison") == f"{SEALED}-all-2000")
+    assert held_out.select("decades", "pool").rows() == [("1990-2000", 1350), ("2010-2020", 130)]
     page = catalog.gap_report.path.read_text(encoding="utf-8")
     assert "- **attention** (ai): 2014: 200, 2017: 128, 2021: 886" in page
     assert "network" not in page
     metrics_text = catalog.gap_report_metrics.path.read_text(encoding="utf-8")
-    assert json.loads(metrics_text)["cells_under_floor"] == 1
+    assert json.loads(metrics_text)["periods_short"] == 1
     assert "network" not in metrics_text
+
+
+def test_an_n_outside_its_floor_and_the_cap_is_refused() -> None:
+    check_sizes([CHANGE, HELD_OUT], SETTINGS)
+
+    with pytest.raises(ValueError, match="attention-ai-2010: n is 300, outside 500 to 500"):
+        check_sizes([CHANGE.model_copy(update={"n": 300})], SETTINGS)
+    with pytest.raises(ValueError, match="n is 40, outside 50 to 500"):
+        check_sizes([HELD_OUT.model_copy(update={"n": 40})], SETTINGS)
+    with pytest.raises(ValueError, match="n is 600, outside 50 to 500"):
+        check_sizes([HELD_OUT.model_copy(update={"n": 600})], SETTINGS)

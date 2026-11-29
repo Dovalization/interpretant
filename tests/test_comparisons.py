@@ -11,13 +11,14 @@ from pydantic import ValidationError
 from interpretant.catalog.comparisons import (
     COLUMNS,
     Comparison,
+    Period,
     build_comparison_id,
     check_comparisons,
     load_comparisons,
 )
 from interpretant.catalog.config import CatalogConfig, read_catalog
 from interpretant.catalog.words import Word, load_words
-from interpretant.pipelines.params import CorpusSelection
+from interpretant.pipelines.params import CorpusSelection, ReportGapsSettings
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 SEALED = "held-out:0123456789ab"
@@ -36,6 +37,7 @@ def build(**changes: object) -> Comparison:
         "field": "ai",
         "early": 2010,
         "late": 2020,
+        "n": 500,
         "purpose": "documented_change",
         "evidence": "a source",
     }
@@ -62,19 +64,31 @@ def catalog(tmp_path: Path) -> CatalogConfig:
 def test_both_files_are_read_development_first(catalog: CatalogConfig) -> None:
     write_table(
         catalog.comparisons.path,
-        [["attention-ai-2010", "attention", "ai", "2010", "2020", "documented_change", "a source"]],
+        [
+            [
+                "attention-ai-2010",
+                "attention",
+                "ai",
+                "2010",
+                "2020",
+                "500",
+                "documented_change",
+                "a source",
+            ]
+        ],
     )
     write_table(
         catalog.held_out_comparisons.path,
         [
             [
-                f"{SEALED}-psychology-1990",
+                f"{SEALED}-all-2000",
                 "network",
-                "psychology",
-                "1990",
-                "2000",
+                "all",
+                "1990-2000",
+                "2010-2020",
+                "120",
                 "held_out_change",
-                "arrival 2000",
+                "arrival 2010",
             ]
         ],
     )
@@ -83,10 +97,35 @@ def test_both_files_are_read_development_first(catalog: CatalogConfig) -> None:
 
     assert [comparison.comparison for comparison in comparisons] == [
         "attention-ai-2010",
-        f"{SEALED}-psychology-1990",
+        f"{SEALED}-all-2000",
     ]
     assert [comparison.is_held_out for comparison in comparisons] == [False, True]
-    assert comparisons[1].decades == (1990, 2000)
+    assert [comparison.n for comparison in comparisons] == [500, 120]
+    assert comparisons[0].early == Period(first=2010, last=2010)
+    assert comparisons[1].late == Period(first=2010, last=2020)
+
+
+def test_a_period_is_one_decade_or_a_first_and_last_decade() -> None:
+    wide = build(early="1990-2010", late=2020, comparison="attention-ai-2010")
+
+    assert wide.early.decades == (1990, 2000, 2010)
+    assert (str(wide.early), str(wide.late)) == ("1990-2010", "2020")
+    assert wide.periods == (("early", wide.early), ("late", wide.late))
+    with pytest.raises(ValidationError):
+        build(early="the nineties")
+
+
+def test_a_period_gives_its_cells_in_one_field_or_all_of_them() -> None:
+    one_field = build()
+    every_field = build(field="all", early="1990-2000", comparison="attention-all-2000")
+
+    assert one_field.cells(one_field.early, FIELDS) == [("ai", 2010)]
+    assert every_field.cells(every_field.early, FIELDS) == [
+        ("ai", 1990),
+        ("ai", 2000),
+        ("psychology", 1990),
+        ("psychology", 2000),
+    ]
 
 
 def test_the_held_out_file_is_required(catalog: CatalogConfig) -> None:
@@ -115,6 +154,15 @@ def test_a_valid_table_passes() -> None:
             late=2000,
             purpose="held_out_stable",
         ),
+        build(
+            comparison=f"{SEALED}-all-2000",
+            target="network",
+            field="all",
+            early="1990-2000",
+            late="2010-2020",
+            n=120,
+            purpose="held_out_change",
+        ),
     )
 
 
@@ -134,7 +182,10 @@ def test_a_valid_table_passes() -> None:
         ),
         (build(comparison="attention-sociology-2010", field="sociology"), "not a field"),
         (build(late=2030), "not one of the corpus's"),
-        (build(comparison="attention-ai-2020", early=2020, late=2010), "does not come before"),
+        (build(late="2020-2040"), "not one of the corpus's"),
+        (build(comparison="attention-ai-2020", early=2020, late=2010), "does not end before"),
+        (build(early="2000-2010", late="2010-2020"), "does not end before"),
+        (build(comparison="attention-ai-1990", early="2010-1990"), "ends before it starts"),
     ],
 )
 def test_a_comparison_breaking_a_rule_is_refused(comparison: Comparison, message: str) -> None:
@@ -147,13 +198,16 @@ def test_an_id_may_appear_once() -> None:
         check(build(), build(purpose="stable_check"))
 
 
-def test_an_unknown_purpose_is_refused() -> None:
+def test_an_unknown_purpose_or_an_n_under_one_is_refused() -> None:
     with pytest.raises(ValidationError):
         build(purpose="hunch")
+    with pytest.raises(ValidationError):
+        build(n=0)
 
 
-def test_the_id_is_name_field_and_early_decade() -> None:
+def test_the_id_is_name_field_and_the_early_periods_last_decade() -> None:
     assert build_comparison_id(SEALED, "ai", 1990) == f"{SEALED}-ai-1990"
+    check(build(early="2000-2010", comparison="attention-ai-2010"))
 
 
 def test_the_committed_comparisons_keep_the_rules() -> None:
@@ -171,3 +225,8 @@ def test_the_committed_comparisons_keep_the_rules() -> None:
     check_comparisons(development, words, fields=corpus.fields, decades=corpus.decades)
     assert len(development) == 11
     assert not any(comparison.is_held_out for comparison in development)
+    assert {comparison.n for comparison in development} == {ReportGapsSettings().n_per_period}
+    assert all(
+        comparison.field != "all" and comparison.early.first == comparison.early.last
+        for comparison in development
+    )

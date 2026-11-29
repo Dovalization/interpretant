@@ -4,10 +4,12 @@
   samples are drawn from, with the OCR-heavy usages left out of it counted beside it, written by
   ``count_usage_pools``. A word is its lemma.
 - **The word totals** (``word_totals``): OpenAlex's count of works whose abstract holds a word,
-  per comparison cell under the floor, one JSON file per fetch date (``fetch-word-totals``),
-  registered with ``dvc add``. A word appears by its reported name.
+  per comparison period of one cell whose pool is under the comparison's n, one JSON file per
+  fetch date (``fetch-word-totals``), registered with ``dvc add``. A word appears by its reported
+  name.
 - **The report** (``gap_report``, ``gap_report_cells``, ``gap_report_metrics``): each comparison
-  cell against the floor, as a page, a table and counts in git, written by ``report_gaps``.
+  period's pool against the comparison's n, as a page, a table and counts in git, written by
+  ``report_gaps``.
 """
 
 from __future__ import annotations
@@ -45,7 +47,8 @@ GAP_REPORT_CELLS_COLUMNS = pl.Schema(
         "purpose": pl.String(),
         "field": pl.String(),
         "period": pl.String(),
-        "decade": pl.Int64(),
+        "decades": pl.String(),
+        "n": pl.Int64(),
         "pool": pl.Int64(),
         "ocr_heavy": pl.Int64(),
         "short_by": pl.Int64(),

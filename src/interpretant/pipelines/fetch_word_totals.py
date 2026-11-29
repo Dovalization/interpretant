@@ -1,11 +1,13 @@
-"""OpenAlex's word totals for the comparison cells under the floor (decision agenda 4.8).
+"""OpenAlex's word totals for the comparison cells short of n (decision agenda 4.8).
 
-For each comparison cell (a comparison and one of its decades) whose usage pool is under the
-floor, OpenAlex's count of works in that field and decade whose abstract holds the target, with
-the filters a word download uses (``corpus.openalex.cell_filter`` and ``abstract.search``): how
-far a download could raise the cell. Run by hand, not as a stage; its file is registered with
-``dvc add``. A held-out word is searched by its lemma and recorded under its comparison's id,
-which holds only its sealed name.
+For each comparison period of one cell (one field, one decade) whose usage pool is under the
+comparison's n, OpenAlex's count of works in that field and decade whose abstract holds the
+target, with the filters a word download uses (``corpus.openalex.cell_filter`` and
+``abstract.search``): how far a download could raise the cell. Run by hand, not as a stage; its
+file is registered with ``dvc add``. A held-out word is searched by its lemma and recorded under
+its comparison's id, which holds only its sealed name. A period over several cells is not asked
+about: the held-out comparisons cover all fields, and their downloads are a later decision
+(step 8).
 """
 
 from __future__ import annotations
@@ -22,8 +24,8 @@ PoolCounts = Mapping[tuple[str, str, int], int]
 
 
 @dataclass(frozen=True)
-class CellUnderFloor:
-    """A comparison cell under the floor: its comparison, target, field, decade and pool."""
+class ShortCell:
+    """A comparison cell short of n: its comparison, target, field, decade and pool."""
 
     comparison: str
     target: str
@@ -33,18 +35,26 @@ class CellUnderFloor:
 
 
 class TooManyRequestsError(RuntimeError):
-    """More cells are under the floor than the run may ask OpenAlex about."""
+    """More cells are short of n than the run may ask OpenAlex about."""
 
 
-def find_cells_under_floor(
-    comparisons: Sequence[Comparison], pools: PoolCounts, *, floor: int
-) -> list[CellUnderFloor]:
-    """Every comparison cell whose pool is under the floor, in the comparisons' order."""
-    return [
-        CellUnderFloor(comparison.comparison, comparison.target, comparison.field, decade, pool)
+def find_short_cells(
+    comparisons: Sequence[Comparison], pools: PoolCounts, *, fields: Sequence[str]
+) -> list[ShortCell]:
+    """Every comparison period of one cell whose pool is under n, in the comparisons' order.
+
+    ``fields`` are the corpus's, for the comparisons over all of them.
+    """
+    one_cell_periods = [
+        (comparison, cells[0])
         for comparison in comparisons
-        for decade in comparison.decades
-        if (pool := pools.get((comparison.target, comparison.field, decade), 0)) < floor
+        for _, period in comparison.periods
+        if len(cells := comparison.cells(period, fields)) == 1
+    ]
+    return [
+        ShortCell(comparison.comparison, comparison.target, field, decade, pool)
+        for comparison, (field, decade) in one_cell_periods
+        if (pool := pools.get((comparison.target, field, decade), 0)) < comparison.n
     ]
 
 
@@ -54,7 +64,7 @@ def build_word_filter(target: str, field: str, decade: int) -> str:
 
 
 def fetch_word_totals(
-    cells: Sequence[CellUnderFloor],
+    cells: Sequence[ShortCell],
     count: Callable[[str], int],
     *,
     fetched: str,
@@ -65,12 +75,12 @@ def fetch_word_totals(
     ``count`` sends one filter and returns OpenAlex's count of matching works.
 
     Raises:
-        TooManyRequestsError: if more cells than ``max_requests`` are under the floor; nothing is
+        TooManyRequestsError: if more cells than ``max_requests`` are short of n; nothing is
             asked.
     """
     if len(cells) > max_requests:
         raise TooManyRequestsError(
-            f"{len(cells)} cells are under the floor, more than the {max_requests} requests allowed"
+            f"{len(cells)} cells are short of n, more than the {max_requests} requests allowed"
         )
     return [
         {

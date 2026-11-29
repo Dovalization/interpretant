@@ -114,6 +114,7 @@ def test_a_downloaded_word_must_be_planned_in_every_comparison_cell() -> None:
             field="ai",
             early=2010,
             late=2020,
+            n=500,
             purpose="documented_change",
             evidence="a source",
         ),
@@ -123,17 +124,41 @@ def test_a_downloaded_word_must_be_planned_in_every_comparison_cell() -> None:
             field="psychology",
             early=2010,
             late=2020,
+            n=500,
             purpose="stable_check",
             evidence="quiet",
         ),
     ]
+    fields = ["ai", "psychology"]
     rows = [
         DownloadRow.model_validate(dict(zip(COLUMNS, row(decade=decade), strict=True)))
         for decade in ("2010", "2020")
     ]
 
-    assert find_missing_cells(rows, comparisons) == [
+    assert find_missing_cells(rows, comparisons, fields=fields) == [
         ("attention-psychology-2010", "psychology", 2010),
         ("attention-psychology-2010", "psychology", 2020),
     ]
-    assert find_missing_cells([], comparisons) == []
+    assert find_missing_cells([], comparisons, fields=fields) == []
+
+
+def test_a_downloaded_word_over_all_fields_must_be_planned_in_every_cell_of_both_periods() -> None:
+    wide = Comparison(
+        comparison="attention-all-2000",
+        target="attention",
+        field="all",
+        early="1990-2000",
+        late=2010,
+        n=120,
+        purpose="exploratory",
+        evidence="a wide window",
+    )
+    rows = [DownloadRow.model_validate(dict(zip(COLUMNS, row(decade="2010"), strict=True)))]
+
+    assert find_missing_cells(rows, [wide], fields=["ai", "psychology"]) == [
+        ("attention-all-2000", "ai", 1990),
+        ("attention-all-2000", "ai", 2000),
+        ("attention-all-2000", "psychology", 1990),
+        ("attention-all-2000", "psychology", 2000),
+        ("attention-all-2000", "psychology", 2010),
+    ]
