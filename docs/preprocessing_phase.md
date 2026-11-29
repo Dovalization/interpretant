@@ -794,6 +794,11 @@ the others by decade (a pool of 500); a sample is the target divided by the tria
   reaches a pool of about 508.
 - **The plan's manifest** now keeps the cells its earlier runs wrote (`6eed877`); before, a second
   run of a plan would have recorded only its own cells.
+- **Linked sources** for the downloaded works (`fetch-linked-sources`, 2026-11-29; the trees
+  `data/raw/crossref_downloads` and `data/raw/pubmed_downloads`, registered): Crossref holds 22,752
+  of the 24,650 works with a DOI, and PubMed 1,681 of the 1,682 with a PubMed id. The regular
+  cells' records were complete, so the run asked nothing about them and left their trees as
+  registered.
 
 **Decided 2026-11-29** (the author, on Claude's recommendation), after the gap report:
 - **No second private check of the held-out comparisons.** The author's review of 2026-11-19
