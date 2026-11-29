@@ -201,5 +201,26 @@
    "decade": 1960,
    "group": "clean"
   }
- ]
+ ],
+ "author": {
+  "items": 40,
+  "agree": 38,
+  "unsure": 0,
+  "groups": {
+   "damaged": {
+    "items": 20,
+    "agree": 19
+   },
+   "clean": {
+    "items": 20,
+    "agree": 19
+   }
+  },
+  "bar": 32,
+  "meets_bar": true,
+  "disagreements": [
+   "S0636",
+   "S3704"
+  ]
+ }
 }

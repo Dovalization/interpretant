@@ -598,6 +598,11 @@ usages this section defines.
   and 20 not, by the smallest `sha256(seed:item id)` with seed 20261411
   (`scripts/review/damage_check.py`, `data/review/junk_gate/damage_check.json`). Under 32
   agreeing answers of 40, the author decides before the test is read. Its result is appended here.
+  - **Result (2026-11-28):** the author agrees with the judges on 38 of 40 marks (19 of the 20
+    marked damaged, 19 of the 20 not; none unsure), above the bar of 32
+    (`data/review/junk_gate/damage_check.json`, the answers in `damage_check_author.json`). One
+    sentence the judges left unmarked holds a misspelt word (letters swapped and one added); one
+    they marked the author reads as clean. The marks stand as the test's reference.
 - **What this cannot do.** The judges and the detector are both language models, and the author's
   check is small. A long sentence is likelier to hold some damage, so more long sentences are
   flagged; inside each third of sentence length the detector still separates (AUC 0.93 to 0.97 on
