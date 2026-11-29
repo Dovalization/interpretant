@@ -46,6 +46,26 @@ earlier, unpushed commits still hold them.
   development outputs by their reported name; their labels, if any, are made after the plan is
   frozen.
 
+## The comparisons (2026-11-29)
+
+The held-out comparisons are in `curated/held_out_comparisons.tsv`, tracked by DVC, drafted by
+`scripts/review/draft_held_out_comparisons.py` from the evidence and the usage pools
+(`docs/preprocessing_phase.md`, step 8). No usage is read and no change is scored to draft them.
+
+- **A change** compares all the corpus's decades before its arrival decade with the arrival decade
+  onward, over all the corpus's fields: the periods of the rule of 50. A first draft compared only
+  the decade before the arrival with the arrival decade, in one field; 21 of the 24 changes then
+  held fewer than 50 usages in a period, and OpenAlex held too few works to fill them.
+- **Its n** is the smaller side's usage pool, at most 500 and at least 50. A usage pool is
+  stricter than the abstracts the rule of 50 counted: one drawn usage per abstract, without
+  predicted junk and OCR-heavy usages. On the pools, 21 changes hold at least 50 usages on both
+  sides (52 to 635 on the smaller side); three hold 11, 15 and 34 before their arrival and are
+  not measurable unless a download lifts them.
+- **A stable word** takes one measurable change's two periods and its n, by a seeded order, so the
+  changes and the stable words are measured the same way.
+- **Controls** of a comparison over several cells are drawn with the target sample's field and
+  decade mix (written into the confirmation plan).
+
 ## Moved out of git (2026-11-25)
 
 The author chose to keep the set secret and to publish the repository's history, so the set left git:

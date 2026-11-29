@@ -863,7 +863,10 @@ Data", 2014: "each type of observational unit forms a table"):
   POS-specific semantic changes" (Schlechtweg et al. 2020): usages and frequency counts cover that
   part of speech only.
 - `comparisons.tsv`: comparison id, target, field, the two periods, purpose (documented change,
-  stable check, held-out change or held-out stable), n per period (6.3).
+  stable check, held-out change or held-out stable), n per period (6.3). *Amended 2026-11-29 (the
+  author):* a period is one decade or several, and the field may be `all`, the whole corpus: the
+  held-out comparisons use all the decades before a change's arrival against the arrival decade
+  onward, over all fields (`docs/preprocessing_phase.md`, step 8).
 - `comparison_controls.tsv`: comparison id, control, status and reason (step 5).
 
 *Built (2026-11-28, the author):* `curated/comparisons.tsv` holds 11 comparisons (the purposes
@@ -1343,6 +1346,11 @@ a fresh set is built and held back:
   passes "8 of 10" 38% of the time and one with 20% false alarms passes "at most 1 of 10" 38% of
   the time; with 20, those fall to 24% and 21%, while a method at 90% and 5% passes 96% and 92%;
   8 of 10 has a 95% interval of 49–94%, 16 of 20 of 58–92%.
+- *Amended 2026-11-29 (the author):* the held-out comparisons' periods are those of the rule of
+  50, all decades before the arrival against the arrival decade onward, over the whole corpus;
+  their floor is 50 usages per period; each stable word takes a measurable change's periods and
+  n. On the usage pools 21 of the 24 changes are measurable (`docs/held_out.md`, "The
+  comparisons").
 
 **6.3 The statistics.** All the rules for measuring and judging change, in one place.
 
@@ -1374,6 +1382,9 @@ a fresh set is built and held back:
   (with no change, its 95th percentile is 0.0030 at 100 usages per period, 0.0017 at 200, 0.0006
   at 500), so unequal counts would let the controls' noise set the bar; Liu et al. take it as
   given that high-frequency words come out highly significant, and subsample their corpora.
+  *Amended 2026-11-29 (the author):* the floor is 500 for the development comparisons and 50 for
+  the held-out ones, whose n is the smaller period's usage pool. A comparison over several cells
+  draws each control with the same field and decade mix as the target's sample.
 - **The bar: a rank test against the controls.** The target's J is compared with its controls' J
   at the same n: p = (1 + controls at or above the target) / (controls + 1) (Phipson and Smyth
   2010; North, Curtis and Sham 2002), and the target counts as changed at p at or under the level

@@ -652,6 +652,9 @@ exclusions:
   evidence field with the largest usage pool in the smaller period; a stable word takes the
   adjacent decades and the evidence field with the largest pool in its smaller period. The
   author checks the words privately; outputs name them by their sealed names.
+  *Corrected 2026-11-29:* this rule is not the rule of 50. That rule counts a word's abstracts
+  over the whole corpus, in all the decades before its date and from it on (`docs/held_out.md`);
+  the rule above is one field and two decades. The wide window below replaces it.
 - **The floor stays 500** usages per comparison cell. The cells under it are mostly the
   documented changes' early periods (*attention* AI 2010s 328, *alignment* AI 2010s 102,
   *platform* communication 2000s 135), the same three words the yearly series downloads anyway.
@@ -691,6 +694,47 @@ exclusions:
   so a cell at the floor could give the main measure fewer than n usages: about 20% of the
   1950s' usages are OCR-heavy. More cells fall under the floor, mostly in early decades, and the
   top-up grows with them.
+
+**The first count (2026-11-29)** (`count_usage_pools`, `2e5d4f7`; OpenAlex's word totals,
+`4bc15db`): the pools hold 928,249 usages, with 106,024 OCR-heavy usages beside them.
+- **Development.** 13 of the 22 comparison cells are under 500. OpenAlex holds at least 598 works
+  for each, so downloads can fill them; *platform* in communication in the 2000s is the tightest
+  (598 works for a pool of 124).
+- **Held-out, by the first draft rule.** 21 of the 24 changes hold fewer than 50 usages in a
+  period, and 42 of their 48 cells have fewer than 500 matching works in all of OpenAlex, often 1
+  to 60. No download fills those cells: before a sense arrives in a field, the word is rare there.
+
+**Decided 2026-11-29** (the author), from that count: the held-out comparisons use a wide window.
+- **A held-out change** compares all the corpus's decades before its arrival decade with the
+  arrival decade onward, over all the corpus's fields: the periods the set was selected on. By
+  sealed name, the changes with at least this many pooled usages on both sides:
+
+  | Both sides hold at least | First draft rule | Evidence fields, all decades | All fields, all decades |
+  |---|---|---|---|
+  | 50 | 3 | 6 | 21 |
+  | 100 | 2 | 5 | 12 |
+  | 200 | 0 | 2 | 6 |
+
+- **Each comparison carries its n,** the usages drawn per period, as a column of the comparisons
+  table (agenda 4.7): the smaller side's pool, at most 500 (`report_gaps.n_per_period`) and at
+  least the floor. The held-out floor is 50 (`report_gaps.held_out_floor`), the set's own rule;
+  the development floor stays 500. The rank test stays valid at any n, since a comparison's
+  controls are drawn at its n (agenda 6.3); a small n lowers its power. The 21 measurable changes'
+  smaller sides run from 52 to 635 usages.
+- **Each stable word mirrors a change:** it takes one measurable change's two periods and its n
+  (or its own smaller side, if lower), so both groups are measured the same way. The measurable
+  changes are sorted by arrival decade and sealed name, the stable words by
+  `sha256("20261413:<sealed name>")`, and the i-th stable word takes the change at position i
+  modulo the number of measurable changes. Every stable word holds at least 52 usages on both
+  sides of every split decade from 1970 to 2010.
+- **Three changes** hold 11, 15 and 34 usages before their arrival. They stay in the table,
+  flagged, and are not measurable unless a download lifts them.
+- **Controls** (for step 5 and the confirmation plan): a comparison over several cells draws each
+  control with the same field and decade mix as the target's sample, so a shift in that mix is not
+  read as a change of meaning.
+- **Downloads for held-out words** are decided after the new gap report. One source per word would
+  mean downloading a held-out word in up to 88 cells. `fetch-word-totals` asks only about sides of
+  one cell, the development comparisons.
 
 ## Order, gates and runtimes
 
