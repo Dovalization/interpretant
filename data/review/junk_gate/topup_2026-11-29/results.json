@@ -1,0 +1,62 @@
+{
+ "amendment": "8977e82",
+ "sample": {
+  "usages": 300,
+  "records": 300,
+  "junk_records": 0,
+  "junk_usages": 1,
+  "sensitivity": null,
+  "specificity": {
+   "count": 299,
+   "of": 300,
+   "share": 0.9967,
+   "interval": [
+    0.9814,
+    0.9994
+   ]
+  },
+  "bar": {
+   "sensitivity": 0.7,
+   "specificity": 0.97
+  },
+  "meets_bar": true
+ },
+ "cells": {
+  "fails_at": 9,
+  "confirmed": [],
+  "failed": 0
+ },
+ "exclusions": {
+  "scope": "every word",
+  "usages": 67,
+  "by_word_and_decade": {
+   "alignment": {
+    "2010": 4,
+    "2020": 1
+   },
+   "attention": {
+    "1990": 13,
+    "2000": 8,
+    "2010": 3,
+    "2020": 2
+   },
+   "component": {
+    "2010": 1,
+    "2020": 1
+   },
+   "consciousness": {
+    "2010": 6,
+    "2020": 7
+   },
+   "embedding": {
+    "2010": 1
+   },
+   "platform": {
+    "2000": 11,
+    "2010": 9
+   }
+  }
+ },
+ "waits_for_the_author": false,
+ "passes": true
+}
