@@ -1,0 +1,2707 @@
+{
+ "items": {
+  "T0001": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2626920149",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "dcd3e3db2226e5732cd1"
+  },
+  "T0002": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2579225435",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "bbcb8609f31e3e44aa07"
+  },
+  "T0003": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2061622883",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "370facfdf6edab065a8f"
+  },
+  "T0004": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2943297253",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "b25db2702801b768f40f"
+  },
+  "T0005": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1594801013",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "54e7e8b826460a454ee4"
+  },
+  "T0006": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4402823678",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "24dbdb7aa53f8c8dcabd"
+  },
+  "T0007": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1687041765",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "c395cd2571cf91324500"
+  },
+  "T0008": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4224297580",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "989c6662ca8dec668150"
+  },
+  "T0009": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4245670047",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "c3f78392507657067cbe"
+  },
+  "T0010": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2805814399",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "6ab9f8ca6266a9138bf0"
+  },
+  "T0011": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2423835545",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "3300bae56356bf262e12"
+  },
+  "T0012": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3008843113",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "da55962dd13456d6705f"
+  },
+  "T0013": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1516831433",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "34ee08166de732e70449"
+  },
+  "T0014": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2144185328",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "fc1e73ff647897c23fcd"
+  },
+  "T0015": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4401692336",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "6294742453e9275bb849"
+  },
+  "T0016": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2803728496",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "05a12714e572e5e65148"
+  },
+  "T0017": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2397499194",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "5ebe66891b6220898cb4"
+  },
+  "T0018": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2038376431",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "c5746bcad8bfbcb8e388"
+  },
+  "T0019": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4391249845",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "dbe612273a08b7f50c25"
+  },
+  "T0020": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2252147974",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "5a0719c92e70a6d48f84"
+  },
+  "T0021": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1513351459",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "220b2aeba64314b313d9"
+  },
+  "T0022": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3090268970",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "a8884287912484fa3ab3"
+  },
+  "T0023": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2145350077",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "856c1274c7b8b0f94518"
+  },
+  "T0024": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2913224127",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "9ebf9a282dedc81c2293"
+  },
+  "T0025": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2058389190",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "c03e75ec4f811bc44bcd"
+  },
+  "T0026": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2019942636",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "676d99bb016d4b0daa08"
+  },
+  "T0027": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4396801077",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "c3df89d6ff905114e70d"
+  },
+  "T0028": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2134700863",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "411e99dcb6854c6f4556"
+  },
+  "T0029": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2100183594",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "7b012f2faf641b99c28c"
+  },
+  "T0030": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3106068887",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "69932bfe4684aa23a159"
+  },
+  "T0031": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4415760530",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "9540d8ca6cb1d5fadc26"
+  },
+  "T0032": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2334356791",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "62c62860491b01c4f7a0"
+  },
+  "T0033": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4406870465",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "80c1e3d332ca7b0b0bda"
+  },
+  "T0034": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2914968555",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "ea1532ba3a48c923ab78"
+  },
+  "T0035": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2328961448",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "41dc4dffca1847877b2a"
+  },
+  "T0036": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1502499486",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "37e3b4dceecf7f88d0da"
+  },
+  "T0037": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2938877470",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "ad906cad29cfe68d04ea"
+  },
+  "T0038": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4409230223",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "6c40c6af4e19783a4280"
+  },
+  "T0039": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4366777944",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "0c79706fc3e0b0ba7785"
+  },
+  "T0040": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2403021309",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "bef2c3db375130cae007"
+  },
+  "T0041": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4379517532",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "d4fddbf5726de0ff9765"
+  },
+  "T0042": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W175418110",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "4e916fa519fe215c6044"
+  },
+  "T0043": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2053791086",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "eface0fd84c14fabf171"
+  },
+  "T0044": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4312656308",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "38f74cc822f4c3f4f91c"
+  },
+  "T0045": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W111352092",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "2c2a48c475ed28b27686"
+  },
+  "T0046": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2364980804",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "647561238cc8872253fd"
+  },
+  "T0047": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4409993557",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "a61adfd02abe60be73b1"
+  },
+  "T0048": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3006292500",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "249b577aa7ea32861551"
+  },
+  "T0049": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2056089064",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "e9abd155fd35be54b2c0"
+  },
+  "T0050": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4411472283",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "118b5454c439c86b8fcb"
+  },
+  "T0051": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W577275949",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "105cd6df014057b35b60"
+  },
+  "T0052": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2149596454",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "344555bbbffefffbd0a9"
+  },
+  "T0053": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2953646920",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "f0b56655417e7ffb0a1e"
+  },
+  "T0054": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2492003751",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "0f4ba6293624d4168d22"
+  },
+  "T0055": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4402313051",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "5d682de0045541920144"
+  },
+  "T0056": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7155102981",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "59ee12360ef0e378d947"
+  },
+  "T0057": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2974393978",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "fe9c9587ce6dfec32148"
+  },
+  "T0058": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2891914549",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "a2fa54a27aa46f5692c7"
+  },
+  "T0059": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2054595414",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "17b65bd5fd3b85005bff"
+  },
+  "T0060": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2114550122",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "278330119dc589361871"
+  },
+  "T0061": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2955999680",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "09a7bc068256dba13ccc"
+  },
+  "T0062": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1994633767",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "460fe700e21fc263ebca"
+  },
+  "T0063": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2591795087",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "b8d2e3e7226e8821c5d1"
+  },
+  "T0064": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2104414906",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "3c97f044a5da8bcc2389"
+  },
+  "T0065": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3201530185",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "55eb18139b76dcb1d943"
+  },
+  "T0066": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3157916638",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "d610d9f27c873d29a191"
+  },
+  "T0067": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2892949800",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "0ad0d67a37bc38c53ae4"
+  },
+  "T0068": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2331442782",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "79a459167ade5b62fada"
+  },
+  "T0069": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2149087786",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "71e5d7f178587ca04e43"
+  },
+  "T0070": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7126154892",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "3c790cbfdece6388af15"
+  },
+  "T0071": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4393069019",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "4df9af659ee4651ca42a"
+  },
+  "T0072": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4282547740",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "5a9d74c72113fde5d598"
+  },
+  "T0073": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7128395799",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "e312ebe856123bbd2581"
+  },
+  "T0074": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2128171937",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "bb96f817f55c3be86d00"
+  },
+  "T0075": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2477263650",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "abf74f03157fc2ac8f94"
+  },
+  "T0076": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4387968190",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "34330fd322ac604a00be"
+  },
+  "T0077": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4391952794",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "f48136b4c2aae984bb10"
+  },
+  "T0078": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2731663732",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "3f725b3fd26b436252d0"
+  },
+  "T0079": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2984528286",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "b3304f1595a493722980"
+  },
+  "T0080": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2611520926",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "ecfc285466ee554cc0cd"
+  },
+  "T0081": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2246587276",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "10ba0de79cce27361810"
+  },
+  "T0082": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1586475047",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "5b2e6079ec60b45828b4"
+  },
+  "T0083": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2039781415",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "f2cb2a8e2b89845195b2"
+  },
+  "T0084": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2997993255",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "e37379e9810048f8cc6e"
+  },
+  "T0085": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2047889657",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "5cb453bf2fe8ea711e88"
+  },
+  "T0086": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1963613841",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "03374ba2c899c73db64c"
+  },
+  "T0087": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2767574392",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "2cfb7cb590c93dbd2778"
+  },
+  "T0088": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4239444885",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "6c4cbc3a8abef183583d"
+  },
+  "T0089": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2140090577",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "bd5a0a84f0b65dbc0def"
+  },
+  "T0090": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3194498055",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "a1901a6347450c283e03"
+  },
+  "T0091": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W169282553",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "ba689c544058e9296c36"
+  },
+  "T0092": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2913445406",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "a6684f3127a1c45ffaea"
+  },
+  "T0093": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4417529067",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "f2d25af0e4f8dc2fad76"
+  },
+  "T0094": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2566637231",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "e1bb4b33a2be7be43c40"
+  },
+  "T0095": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7239616660",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "5f3ddd5b817edb74f4e4"
+  },
+  "T0096": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7113736570",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "702f09750497f4b71de3"
+  },
+  "T0097": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2598013184",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "3a678bf3a6dd4979036f"
+  },
+  "T0098": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3164034661",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "568c023f407c0bb4f4d7"
+  },
+  "T0099": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W108437174",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "20f76fc9b739dc1f0db7"
+  },
+  "T0100": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2891680269",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "d6c60421ccdf9d24aa70"
+  },
+  "T0101": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2729042922",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "41ce6cc2a2ac774d692d"
+  },
+  "T0102": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2168401721",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "c697e2b634bf6e77f544"
+  },
+  "T0103": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2300067604",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "3697a9f11ac2570999c3"
+  },
+  "T0104": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7169805212",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "473700fbce2884a53039"
+  },
+  "T0105": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2896782621",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "a3bafc8773663f6b9140"
+  },
+  "T0106": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7163578140",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "cad3a40c02028a2ea6d8"
+  },
+  "T0107": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3096799113",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "e33633a4ff4398647ce1"
+  },
+  "T0108": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1557746980",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "df2f7b766f045f401124"
+  },
+  "T0109": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2143403033",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "c68ebec773ff0ffe8c58"
+  },
+  "T0110": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3088152622",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "9bb4633644b99ae86c42"
+  },
+  "T0111": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7218331775",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "47d5dc6cc9d3ca54eb2d"
+  },
+  "T0112": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2562392147",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "c4b82de977db414705b1"
+  },
+  "T0113": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2737092125",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "9d9ce47bd294eb87dbfd"
+  },
+  "T0114": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3205957043",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "590cbcdef0b3eea74d3f"
+  },
+  "T0115": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2605917546",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "7b0c593865c6a402373c"
+  },
+  "T0116": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2395264231",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "f4bf8ba803c7696a6456"
+  },
+  "T0117": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2028261273",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "a6dbbf3a279af7f224ec"
+  },
+  "T0118": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3216373934",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "960de27491821074f901"
+  },
+  "T0119": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2966522535",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "54a289c86c1e6fb3fa3b"
+  },
+  "T0120": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7115586806",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "e7d55554309072e24d59"
+  },
+  "T0121": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2043744126",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "6d2681fbd9d76d6f1a8f"
+  },
+  "T0122": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2967666661",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "e1f7443bcdd801aa0fe7"
+  },
+  "T0123": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W168123933",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "f0fd5dd67215fd249f19"
+  },
+  "T0124": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2946200149",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "968674b43dea729e1e28"
+  },
+  "T0125": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W240111666",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "5cdadd8998fa9d26a033"
+  },
+  "T0126": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7113313708",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "32f3e09d2363c76b3757"
+  },
+  "T0127": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2925067460",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "9e474b1e5c55e9c90528"
+  },
+  "T0128": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4415336525",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "c9fdab574db67512df1a"
+  },
+  "T0129": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2793146619",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "83968433fbc18398913e"
+  },
+  "T0130": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4401043758",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "7632be0c64906d87d31c"
+  },
+  "T0131": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2309931358",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "9edf78b81854b073fa9d"
+  },
+  "T0132": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3042580227",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "9c86303daf918a800142"
+  },
+  "T0133": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4392925518",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "b7921f446fafece1c209"
+  },
+  "T0134": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2996070601",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "b9d16629915d06c158dc"
+  },
+  "T0135": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7221744111",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "50bd1bfe12f71335661c"
+  },
+  "T0136": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2133679603",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "87615196648a97951b2b"
+  },
+  "T0137": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2594880801",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "1dbf0a8f5236eb46fc1b"
+  },
+  "T0138": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2531904066",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "68b3690f576c4b56c552"
+  },
+  "T0139": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2105217850",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "172031e81fddd49b6a39"
+  },
+  "T0140": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7171860679",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "8a6cacc4b64007b0b93d"
+  },
+  "T0141": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7154866998",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "6a9e25f1ee54ab323787"
+  },
+  "T0142": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2605234117",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "5f9005c124d64407785d"
+  },
+  "T0143": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4220687914",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "d9b5fc15ef2df58378d8"
+  },
+  "T0144": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2741689444",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "afa3a1beafda5b2c8c82"
+  },
+  "T0145": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7202155526",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "d6c9c23a85b95d359bb0"
+  },
+  "T0146": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2108188641",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "cbf3f9ca5b274b0b44e6"
+  },
+  "T0147": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3106132042",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "81c686354371b6b8ae0f"
+  },
+  "T0148": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7204152051",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "3b78156aa0a4ad18a3b4"
+  },
+  "T0149": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7162105299",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "a67bffe9be668dd7470a"
+  },
+  "T0150": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7116359566",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "908870cfb3e2e197e537"
+  },
+  "T0151": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4312989610",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "f921957a9b7dd69b8d59"
+  },
+  "T0152": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2134744704",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "0e8183b8747836a7e822"
+  },
+  "T0153": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2482220209",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "0cca8ebef6844c150f6f"
+  },
+  "T0154": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2321050420",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "5aaa463ee428b0251c50"
+  },
+  "T0155": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1563861331",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "3d01b980bdc6e05260fc"
+  },
+  "T0156": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4416997882",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "4a8e5de1f14cee9bfc11"
+  },
+  "T0157": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2250774597",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "6f524179e2aa11ce79a7"
+  },
+  "T0158": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7163636549",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "487917fa819e9c8a6ccf"
+  },
+  "T0159": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2902690105",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "9bb634923d6eaf93c9c5"
+  },
+  "T0160": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2889079478",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "9f5389c1349c8a556442"
+  },
+  "T0161": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4398138776",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "307b230fca08b77870f0"
+  },
+  "T0162": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2997731614",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "7a21c1176a5f478456ba"
+  },
+  "T0163": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4386567019",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "1dfe9b9e87bfd3a02577"
+  },
+  "T0164": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2032438509",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "0e394712d7bb708132eb"
+  },
+  "T0165": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2086271302",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "6b4246c78ea8eadccc8c"
+  },
+  "T0166": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4412944797",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "b7047a9ebe7dcc471611"
+  },
+  "T0167": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2492296379",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "92b9d3604cb6163bdea1"
+  },
+  "T0168": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2961902526",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "a5afec6756f68f53453f"
+  },
+  "T0169": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2396634071",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "7373d18f30565d8439da"
+  },
+  "T0170": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3172210366",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "d024d795b1661af1319c"
+  },
+  "T0171": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2062702822",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "8a172780d974a266331f"
+  },
+  "T0172": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2251314350",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "f68d4d750e745dffcdd2"
+  },
+  "T0173": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2149808183",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "738ad53bebeacc590df5"
+  },
+  "T0174": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1681842270",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "2efc68f1c8d0be342e88"
+  },
+  "T0175": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4206148563",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "a5b3786470f2f75026d5"
+  },
+  "T0176": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2996160919",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "820ab1cfa983c7f40a77"
+  },
+  "T0177": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4234505701",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "44ee3c08c2c38828c1b6"
+  },
+  "T0178": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2613173160",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "47a95996862b51a75067"
+  },
+  "T0179": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2163333656",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "d007cde11772caef59e2"
+  },
+  "T0180": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1872549823",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "f930bb1362754ecd9094"
+  },
+  "T0181": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2479639417",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "5ba2b09c8b5edbbad9ce"
+  },
+  "T0182": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7170867043",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "8b45a846f075db37d008"
+  },
+  "T0183": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4401889127",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "08f758c7aefe3c6f931f"
+  },
+  "T0184": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2804537950",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "7f891551d4826ddddae1"
+  },
+  "T0185": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2117287993",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "1bcf8cde2d9f2c38e98a"
+  },
+  "T0186": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4243877770",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "a3930f2e05b73f789401"
+  },
+  "T0187": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2966559150",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "0562c27b9824aff864d8"
+  },
+  "T0188": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1893631289",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "e32171ef57c31b6dc8fa"
+  },
+  "T0189": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2977346222",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "b9e4245cbcb8e9611fc6"
+  },
+  "T0190": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2429488962",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "99a6e42c387482a6072b"
+  },
+  "T0191": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2944060753",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "09c098d152b90f6b61e4"
+  },
+  "T0192": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3004260145",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "818e13acd1dc47c37177"
+  },
+  "T0193": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2912117695",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "7637f51ed47cb8afe079"
+  },
+  "T0194": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1993852195",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "64957110935b66e98497"
+  },
+  "T0195": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1566958779",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "280f3eac39c3d4a4b308"
+  },
+  "T0196": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2115467178",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "bd72acf39abe7ef92fa0"
+  },
+  "T0197": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2177904200",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "650db574c35baca6cf5d"
+  },
+  "T0198": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2089651047",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "40207a89db4963f85098"
+  },
+  "T0199": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2214047434",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "652ea57fec076c8de13c"
+  },
+  "T0200": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3176493621",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "108c8f9d1bb41235e7e1"
+  },
+  "T0201": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4213439274",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "fe2e17a993d16de024e6"
+  },
+  "T0202": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4221143674",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "d6c26c265597a11dee46"
+  },
+  "T0203": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2030600611",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "212a16cc2903c9570664"
+  },
+  "T0204": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4307092192",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "2df6420858bccda520e9"
+  },
+  "T0205": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2108436894",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "ba6748b9761f2eacccaa"
+  },
+  "T0206": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4200100296",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "c049b3298ac2f7df3ed5"
+  },
+  "T0207": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2296251863",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "f92ad946753527815975"
+  },
+  "T0208": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2108488400",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "e6f91b08e47db66c3cd8"
+  },
+  "T0209": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4366958777",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "70f4b14e80ae07d872d3"
+  },
+  "T0210": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4285190288",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "45c55d28b961f53ea1c4"
+  },
+  "T0211": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2126353769",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "8111aabb750719a1414a"
+  },
+  "T0212": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2322384452",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "6c22ac544fd4ec61c510"
+  },
+  "T0213": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1580256954",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "637122cc837fbddfff9b"
+  },
+  "T0214": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2106824237",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "8c98d0ab0d9cdac3588c"
+  },
+  "T0215": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3161555773",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "3b9ef4c33061415d0507"
+  },
+  "T0216": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2099257279",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "cdc1f35a28318dcfc945"
+  },
+  "T0217": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4406845868",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "7a7e705d412a906fff75"
+  },
+  "T0218": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7169540564",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "0a087ed09d15b391cd4c"
+  },
+  "T0219": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2345553947",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "ad6ef4e9697d300a1e72"
+  },
+  "T0220": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2399294555",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "3c9f37b2c8470b03b6b8"
+  },
+  "T0221": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1975980014",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "3a9472d7d71a948a2c41"
+  },
+  "T0222": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2007064663",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "3df898ede8ef4ba3b42b"
+  },
+  "T0223": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2763943339",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "f8f6e74a67ab6d40eb59"
+  },
+  "T0224": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1258105458",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "9e465c4dbb373d908cc4"
+  },
+  "T0225": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4213022485",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "5a2003e8cd84fd612ed7"
+  },
+  "T0226": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W40190928",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "605dfde0f58522dc8d15"
+  },
+  "T0227": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2909855045",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "9fa9b0962bbfda21fbe4"
+  },
+  "T0228": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2907883452",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "c2f41a5d06764a0be0c4"
+  },
+  "T0229": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4311593026",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "48bc9b59868ce6706864"
+  },
+  "T0230": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4312570396",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "7086c4713b5aced9b8e3"
+  },
+  "T0231": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4388502041",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "b6b97a8d2903fc6b15a5"
+  },
+  "T0232": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1953116329",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "2f3b0cd859a9de242f1a"
+  },
+  "T0233": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4404067144",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "5b8a3aff56807207490b"
+  },
+  "T0234": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2009238619",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "de22b98cd187864885b4"
+  },
+  "T0235": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4384692819",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "e3ef2748fb24fd571008"
+  },
+  "T0236": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W617287795",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "7d482ca68887bf11dc35"
+  },
+  "T0237": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3196122592",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "206b0e2cfddecf9c8e47"
+  },
+  "T0238": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3188906063",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "ccbcaaa8d06a02712042"
+  },
+  "T0239": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2166947899",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "ae40cae864dbe8afd9f8"
+  },
+  "T0240": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3135374402",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "7062fcc26ef3f9f6af15"
+  },
+  "T0241": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4241220911",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "a2cdf0de8f6b614a1575"
+  },
+  "T0242": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4200283550",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "8816ea00adf520575290"
+  },
+  "T0243": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2991636182",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "52747b793740f6072ef2"
+  },
+  "T0244": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2097228199",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "aed8dde76337e25acc53"
+  },
+  "T0245": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2397850331",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "334e08153b2032c7238f"
+  },
+  "T0246": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W135055613",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "5182ff59d2d48dc90f02"
+  },
+  "T0247": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2741008457",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "83e55e266b818bb1e1f4"
+  },
+  "T0248": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3096674206",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "7307c531208ab4f59ad4"
+  },
+  "T0249": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7134809418",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "fdb106f3a2d01bbf522f"
+  },
+  "T0250": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4401857654",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "0c4637b8285de58edc51"
+  },
+  "T0251": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1946008942",
+   "part": "communication_2010.platform",
+   "decade": 2010,
+   "word": "platform",
+   "content_key": "42c3f13b93a038eecd0f"
+  },
+  "T0252": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2966206334",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "37133fb48ab86d6f9425"
+  },
+  "T0253": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2574365411",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "0bca020909a8dfa1cb73"
+  },
+  "T0254": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2063168839",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "2e1a73dabd65c1fd5ae6"
+  },
+  "T0255": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2982713744",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "70e2be6f1129428a22d1"
+  },
+  "T0256": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3020970942",
+   "part": "psychology_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "2359dca92deb2782e28f"
+  },
+  "T0257": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3040984813",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "cf699e073d0ff95823ce"
+  },
+  "T0258": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2121658361",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "0372da238a900a432948"
+  },
+  "T0259": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1563328497",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "fedf62e348eabd5ff9ba"
+  },
+  "T0260": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4302392334",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "d3b6e12b84f66f26c5c9"
+  },
+  "T0261": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4295979222",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "55eee30ba790aec15729"
+  },
+  "T0262": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2759751717",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "005dc971631b347f5650"
+  },
+  "T0263": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2183122725",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "8482393018474bbf485c"
+  },
+  "T0264": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3139460557",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "c7043cdeb97b7d3fa2d6"
+  },
+  "T0265": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4386576809",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "f0a3ed7b733d1941bf76"
+  },
+  "T0266": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2161011003",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "3b15090636e2c4c05464"
+  },
+  "T0267": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7123872211",
+   "part": "ai_2020.embedding",
+   "decade": 2020,
+   "word": "embedding",
+   "content_key": "382e58faea05ca8d46c6"
+  },
+  "T0268": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7126153394",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "39c10e94126cb417d599"
+  },
+  "T0269": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7155677919",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "0e27e43db847beabae55"
+  },
+  "T0270": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2325432196",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "7cc34756486789a1e2cb"
+  },
+  "T0271": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4249033160",
+   "part": "ai_2010.embedding",
+   "decade": 2010,
+   "word": "embedding",
+   "content_key": "2c2c46ae308f01793aad"
+  },
+  "T0272": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4402670746",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "2f1e7b88bc99c57bd77b"
+  },
+  "T0273": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2055832414",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "f87d3ba4afd9aa542631"
+  },
+  "T0274": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2141124745",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "c0588b1df99f83a34071"
+  },
+  "T0275": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7239668823",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "a6f741e2e9ff2b9acb56"
+  },
+  "T0276": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3034363136",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "e914b23dcb25d1448d43"
+  },
+  "T0277": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2909295924",
+   "part": "philosophy_2010.consciousness",
+   "decade": 2010,
+   "word": "consciousness",
+   "content_key": "9767ba6794ab7518f448"
+  },
+  "T0278": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2158705003",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "f697f281a144c751c549"
+  },
+  "T0279": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2753858972",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "09e6269b593c7ad3de13"
+  },
+  "T0280": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3199681335",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "0487c5f7f69faf47d523"
+  },
+  "T0281": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2067135439",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "d685d0a43ab26102c8d3"
+  },
+  "T0282": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7203504135",
+   "part": "ai_2020.attention",
+   "decade": 2020,
+   "word": "attention",
+   "content_key": "145b674a6357b5b9a903"
+  },
+  "T0283": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W1970020869",
+   "part": "ai_1990.attention",
+   "decade": 1990,
+   "word": "attention",
+   "content_key": "4ec06ab5d396ab608057"
+  },
+  "T0284": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4404609040",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "9ef6c462c1f7e87d48e0"
+  },
+  "T0285": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2099657693",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "fa7af526f6b4c61d1722"
+  },
+  "T0286": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4200556833",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "4a8dded2176cd31e499f"
+  },
+  "T0287": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W3196373842",
+   "part": "ai_2020.alignment",
+   "decade": 2020,
+   "word": "alignment",
+   "content_key": "84930a3c8ff2627f940e"
+  },
+  "T0288": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2807443349",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "267d61796b6deda86f1f"
+  },
+  "T0289": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2164691420",
+   "part": "psychology_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "3445bb7e70fb37c21907"
+  },
+  "T0290": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2168372850",
+   "part": "communication_2000.platform",
+   "decade": 2000,
+   "word": "platform",
+   "content_key": "f47bc8faabd658e3e0d4"
+  },
+  "T0291": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2158208385",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "545ae44bc4819689841b"
+  },
+  "T0292": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2515090196",
+   "part": "ai_2010.attention",
+   "decade": 2010,
+   "word": "attention",
+   "content_key": "a08cca0b2419aff521e0"
+  },
+  "T0293": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W7151893987",
+   "part": "philosophy_2020.consciousness",
+   "decade": 2020,
+   "word": "consciousness",
+   "content_key": "6031177ba9a21f23ecc5"
+  },
+  "T0294": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2038550955",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "645607b54253982dff1f"
+  },
+  "T0295": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4229031767",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "5569f7d29e3568a7d840"
+  },
+  "T0296": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2737410392",
+   "part": "ai_2010.component",
+   "decade": 2010,
+   "word": "component",
+   "content_key": "e5bf3519ef5e3368d5fb"
+  },
+  "T0297": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W4410591369",
+   "part": "ai_2020.component",
+   "decade": 2020,
+   "word": "component",
+   "content_key": "a9e92d094d736b5c2638"
+  },
+  "T0298": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2182783919",
+   "part": "ai_2010.alignment",
+   "decade": 2010,
+   "word": "alignment",
+   "content_key": "5bdaff1fd99cee6b0abe"
+  },
+  "T0299": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2094009057",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "64c47a5df53009e75aee"
+  },
+  "T0300": {
+   "set": "topup",
+   "work_id": "https://openalex.org/W2154481420",
+   "part": "ai_2000.attention",
+   "decade": 2000,
+   "word": "attention",
+   "content_key": "31251da17d9aca8fbf84"
+  }
+ },
+ "sample": [
+  "T0067",
+  "T0065",
+  "T0265",
+  "T0123",
+  "T0248",
+  "T0273",
+  "T0181",
+  "T0074",
+  "T0052",
+  "T0289",
+  "T0288",
+  "T0269",
+  "T0040",
+  "T0012",
+  "T0107",
+  "T0004",
+  "T0025",
+  "T0147",
+  "T0169",
+  "T0035",
+  "T0066",
+  "T0049",
+  "T0138",
+  "T0006",
+  "T0190",
+  "T0237",
+  "T0287",
+  "T0110",
+  "T0139",
+  "T0292",
+  "T0245",
+  "T0082",
+  "T0059",
+  "T0073",
+  "T0125",
+  "T0172",
+  "T0021",
+  "T0281",
+  "T0149",
+  "T0041",
+  "T0240",
+  "T0208",
+  "T0106",
+  "T0124",
+  "T0197",
+  "T0140",
+  "T0229",
+  "T0267",
+  "T0023",
+  "T0165",
+  "T0266",
+  "T0155",
+  "T0090",
+  "T0162",
+  "T0015",
+  "T0188",
+  "T0294",
+  "T0020",
+  "T0164",
+  "T0207",
+  "T0241",
+  "T0215",
+  "T0111",
+  "T0261",
+  "T0026",
+  "T0184",
+  "T0182",
+  "T0045",
+  "T0008",
+  "T0132",
+  "T0009",
+  "T0101",
+  "T0180",
+  "T0115",
+  "T0017",
+  "T0192",
+  "T0231",
+  "T0098",
+  "T0252",
+  "T0048",
+  "T0225",
+  "T0071",
+  "T0152",
+  "T0255",
+  "T0010",
+  "T0126",
+  "T0143",
+  "T0212",
+  "T0007",
+  "T0275",
+  "T0284",
+  "T0198",
+  "T0038",
+  "T0064",
+  "T0178",
+  "T0039",
+  "T0234",
+  "T0033",
+  "T0134",
+  "T0283",
+  "T0179",
+  "T0121",
+  "T0223",
+  "T0171",
+  "T0150",
+  "T0057",
+  "T0216",
+  "T0201",
+  "T0005",
+  "T0173",
+  "T0014",
+  "T0254",
+  "T0228",
+  "T0158",
+  "T0274",
+  "T0226",
+  "T0272",
+  "T0196",
+  "T0093",
+  "T0081",
+  "T0002",
+  "T0095",
+  "T0027",
+  "T0003",
+  "T0238",
+  "T0218",
+  "T0211",
+  "T0161",
+  "T0129",
+  "T0259",
+  "T0078",
+  "T0114",
+  "T0213",
+  "T0239",
+  "T0253",
+  "T0097",
+  "T0036",
+  "T0246",
+  "T0103",
+  "T0167",
+  "T0260",
+  "T0051",
+  "T0136",
+  "T0256",
+  "T0159",
+  "T0250",
+  "T0127",
+  "T0104",
+  "T0200",
+  "T0244",
+  "T0069",
+  "T0176",
+  "T0263",
+  "T0194",
+  "T0060",
+  "T0061",
+  "T0168",
+  "T0268",
+  "T0276",
+  "T0222",
+  "T0070",
+  "T0011",
+  "T0118",
+  "T0258",
+  "T0242",
+  "T0072",
+  "T0202",
+  "T0264",
+  "T0175",
+  "T0120",
+  "T0227",
+  "T0131",
+  "T0153",
+  "T0018",
+  "T0029",
+  "T0219",
+  "T0295",
+  "T0233",
+  "T0135",
+  "T0050",
+  "T0251",
+  "T0154",
+  "T0013",
+  "T0232",
+  "T0130",
+  "T0108",
+  "T0043",
+  "T0056",
+  "T0022",
+  "T0279",
+  "T0096",
+  "T0122",
+  "T0046",
+  "T0271",
+  "T0221",
+  "T0019",
+  "T0224",
+  "T0300",
+  "T0089",
+  "T0024",
+  "T0247",
+  "T0285",
+  "T0291",
+  "T0214",
+  "T0195",
+  "T0084",
+  "T0044",
+  "T0062",
+  "T0189",
+  "T0063",
+  "T0191",
+  "T0144",
+  "T0094",
+  "T0243",
+  "T0117",
+  "T0034",
+  "T0054",
+  "T0146",
+  "T0076",
+  "T0156",
+  "T0099",
+  "T0068",
+  "T0193",
+  "T0236",
+  "T0102",
+  "T0053",
+  "T0058",
+  "T0170",
+  "T0116",
+  "T0205",
+  "T0187",
+  "T0185",
+  "T0080",
+  "T0280",
+  "T0001",
+  "T0087",
+  "T0042",
+  "T0217",
+  "T0086",
+  "T0204",
+  "T0262",
+  "T0092",
+  "T0230",
+  "T0151",
+  "T0016",
+  "T0037",
+  "T0210",
+  "T0199",
+  "T0091",
+  "T0145",
+  "T0157",
+  "T0055",
+  "T0293",
+  "T0119",
+  "T0166",
+  "T0113",
+  "T0186",
+  "T0299",
+  "T0030",
+  "T0249",
+  "T0296",
+  "T0100",
+  "T0079",
+  "T0142",
+  "T0183",
+  "T0277",
+  "T0290",
+  "T0133",
+  "T0075",
+  "T0032",
+  "T0163",
+  "T0148",
+  "T0282",
+  "T0088",
+  "T0031",
+  "T0235",
+  "T0160",
+  "T0286",
+  "T0028",
+  "T0128",
+  "T0278",
+  "T0105",
+  "T0297",
+  "T0047",
+  "T0077",
+  "T0112",
+  "T0257",
+  "T0109",
+  "T0174",
+  "T0177",
+  "T0209",
+  "T0141",
+  "T0206",
+  "T0137",
+  "T0220",
+  "T0083",
+  "T0270",
+  "T0085",
+  "T0203",
+  "T0298"
+ ],
+ "cells": []
+}
