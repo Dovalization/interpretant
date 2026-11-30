@@ -11,4 +11,4 @@ steps:
   - {n: "5", name: "Contextual sentence view", status: done}
   - {n: "6", name: "Matching and usages table", status: done}
   - {n: "7", name: "Junk gate", status: done}
-  - {n: "8", name: "Gap report", status: now}
+  - {n: "8", name: "Gap report", status: done}

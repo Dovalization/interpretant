@@ -954,6 +954,27 @@ are unchanged: the regular samples' stage files are byte-identical through the c
 gate's regular tables are byte-identical, and `metrics/corpus.json` did not change when
 `report_corpus` ran again (`c94e280`).
 
+**Step 8 closed (2026-11-29)** (the author). **The version of record for inference is the lock at
+`712dc0e`.** It holds:
+- the corpus tables, with the regular samples unchanged and the six words' downloads beside them;
+- the usages table: 1,055,201 drawn usages of the regular samples and 14,448 of the downloads;
+- the junk gate's exclusions (20,928 usages of the regular samples, 67 of the downloads) and the
+  damage scores (116,156 of 1,068,993 usages are OCR-heavy);
+- the usage pools (876,669 usages), counted from each word's one source;
+- the comparisons: 10 development ones, each with at least 500 usages in both periods, and 46
+  held-out ones, of which three changes are not measurable.
+
+`dvc status` reports every stage up to date. Ten stages were recorded with `dvc commit`, without a
+rerun (`build_linked_tables`, `count_word_repairs`, `annotate_corpus`, `detect_languages`,
+`clean_corpus`, `build_corpus`, `build_static_view`, `build_sentence_view`, `build_usages`,
+`build_junk_gate`). Since their last run, the only change in what they depend on was in shared
+modules they do not use: three new catalog entries, a helper that sorts part names, and the reader
+of the exclusions.
+
+Left open, each for a deliberate decision later: downloads for held-out words (at the
+confirmation plan's power estimate), and the author's possible check of the gate's call
+(`docs/junk_gate.md`, the note of 2026-11-28).
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.
