@@ -782,3 +782,57 @@ measure, for every word.
   usages are left out of the main measure in every decade, and both versions are reported. The
   flag is generous by design: about half of the flagged usages are damaged, and about 15% of the
   damaged ones are not flagged.
+
+### The top-up for step 8's downloads, scored 2026-11-29
+
+Scored once from the amendment `8977e82`
+(`data/review/junk_gate/topup_2026-11-29/results.json`, `61d4391`). The top-up passes.
+
+- **The call.** The two decision models scored the 13,351 new records; 129 reached the screening
+  model's lowest cut-off and went to the confirming model. 67 of the 14,023 download records are
+  called junk (0.5%): 59 new ones, and 8 that are also regular records and keep their call.
+- **The 300.** The two judges agree on every item, so the adjudicator had none. They call all 300
+  records abstracts. One marked sentence is not the work's own, and 15 are marked damaged.
+  - Abstracts cleared: 299 of 300 (0.997, Wilson interval 0.981 to 0.999), against the bar of
+    0.97. The bar is met.
+  - Junk found: no value, since the 300 hold no junk record. Only the abstracts cleared are
+    checked, as the amendment fixed.
+- **The cells.** None of the 14 is flagged, so no confirmation sample was drawn:
+
+  | Word | Decade | Drawn usages | From records called junk | Regular decade rate | Tail probability |
+  |---|---|---|---|---|---|
+  | *alignment* | 2010s | 1,310 | 4 | 0.8% | 0.995 |
+  | *alignment* | 2020s | 938 | 1 | 0.5% | 0.989 |
+  | *attention* | 1990s | 1,020 | 13 | 3.2% | 1.000 |
+  | *attention* | 2000s | 1,347 | 8 | 1.6% | 1.000 |
+  | *attention* | 2010s | 2,005 | 3 | 0.8% | 1.000 |
+  | *attention* | 2020s | 1,624 | 2 | 0.5% | 0.996 |
+  | *component* | 2010s | 673 | 1 | 0.8% | 0.996 |
+  | *component* | 2020s | 680 | 1 | 0.5% | 0.962 |
+  | *consciousness* | 2010s | 711 | 6 | 0.8% | 0.539 |
+  | *consciousness* | 2020s | 714 | 7 | 0.5% | 0.059 |
+  | *embedding* | 2010s | 642 | 1 | 0.8% | 0.995 |
+  | *embedding* | 2020s | 789 | 0 | 0.5% | 1.000 |
+  | *platform* | 2000s | 570 | 11 | 1.6% | 0.336 |
+  | *platform* | 2010s | 1,425 | 9 | 0.8% | 0.835 |
+
+- **The exclusions.** 67 drawn usages of the downloads, of every word: *attention* 26,
+  *platform* 20, *consciousness* 13, *alignment* 5, *component* 2, *embedding* 1
+  (`data/review/junk_gate/exclusions_topups/topup_2026-11-29.parquet`, registered in DVC,
+  `adb0df1`).
+- **The damage detector** scored the 13,792 usages only the downloads hold, with the cut set on
+  L. 1,085 are OCR-heavy (7.9%: 11.5% of the 1990s' and 5.5% of the 2020s'), against 10.9% of the
+  regular samples' usages (`metrics/damage_detector.json`, `downloads`).
+- **The regular gate is unchanged.** The stage's three regular tables are byte-identical to the
+  snapshot taken before the runs. The regular rows of the damage scores and the regular sections
+  of both metrics files are identical.
+- **Spent:** 0.59 dollars on the two judges. The gate's total is 31.47 dollars of its 36-dollar
+  cap.
+- **The bets** all held: 59 of the 13,351 new records are called junk (bet: 40 to 200); the 300
+  hold no junk record and one abstract called junk (bet: at most 6 and at most 4); no cell is
+  flagged (bet: at most 2); the top-up excludes 67 usages (bet: under 250).
+- **What the top-up does not settle.** The 300 hold no junk record, so they do not test whether
+  the call finds junk in downloaded text. They show that junk is rare there: with none in 300
+  records, its share is under about 1% at 95% confidence. They also show that the call does not
+  remove real abstracts. A downloaded record is one that holds the word in a late decade, which is
+  why it is rarely junk.

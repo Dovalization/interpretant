@@ -58,6 +58,16 @@ junk gate (4b, layer 4).
   prose with abstracts: articles, reviews, book chapters, books, dissertations and conference
   papers; book reviews, editorials, letters, preprints and datasets excluded at download
   (`docs/corpus.md`). Early cells hold every matching work, so they are smaller.
+- **Word downloads, a second source** (2026-11-29; `docs/preprocessing_phase.md`, step 8). Six
+  development words are too rare in the regular samples for their comparisons: *attention*,
+  *alignment*, *platform*, *embedding*, *component* and *consciousness*. For each, the works whose
+  abstract holds the word were downloaded from OpenAlex in the word's comparison cells, 16 cells
+  in all (`curated/download_plans/2026-11-29.tsv`, seed 20261412): 15,597 abstracts, 15,447 kept
+  by the same rules. They are marked by their source (`download:<word>`) and kept apart from the
+  regular samples: the static view never reads them, and the regular samples' cleaning decisions
+  were applied to them unchanged. A downloaded word is measured in its download alone (one source
+  per word), so its sample there holds the word by construction and is not a random sample of its
+  field.
 
 Kept works per cell (kept / sampled):
 
@@ -208,6 +218,11 @@ added or sent back rules are recorded there with their records.
     every word, and the measures are reported with and without them. Its false alarms are higher
     in the 1950s and 1960s (2.6% of abstracts, against 0.2% to 1.8% later). Junk sentences inside
     real abstracts stay (27 of 4,000 sampled usages).
+  - **The gate on the word downloads (2026-11-29, "The top-up for step 8's downloads").** The
+    call names 67 of the 14,023 downloaded records junk (0.5%), and their 67 usages are left out.
+    In 300 judged usages the judges find no junk record, and the call clears 299 of the 300
+    abstracts. So the call is not tested for finding junk in downloaded text, where junk is rare.
+    1,085 of the downloads' 13,792 own usages are OCR-heavy (7.9%).
   - **Damage** from scanning or conversion marks about 14.5% of the 1950s' sampled usages and
     1.4% of the 2020s'. It has two sources: print OCR errors, which fade by the 2010s, and
     extraction failures (markup stripped without spaces, titles run into the text), about 1% to 3%

@@ -911,6 +911,49 @@ cells it was downloaded for. The exclusions it reads are the gate's and every to
 refuses to count a download before a top-up has written its exclusions. Each pool row and each
 line of the gap report names its source.
 
+**The top-up's result (2026-11-29)** (`docs/junk_gate.md`, "The top-up for step 8's downloads";
+`61d4391`). The top-up passes. The judges call all 300 sampled records abstracts, and the gate's
+call clears 299 of them (bar 97%). No download cell is flagged. 67 usages of the downloads are
+excluded. The judging cost 0.59 dollars.
+
+**The pools per source and the final gap report (2026-11-29)** (`count_usage_pools`, `36cfdef`;
+`report_gaps`, `3d1f5f0`). The pools hold 876,669 usages, with 99,619 OCR-heavy usages beside
+them. 3 of the 112 comparison periods are short of n, all three of them held-out changes.
+- **Development: every period is at or above 500.**
+
+  | Comparison | Source | Early pool | Late pool |
+  |---|---|---|---|
+  | attention-ai-2010 | download | 1,260 | 922 |
+  | alignment-ai-2010 | download | 1,215 | 902 |
+  | network-ai-1980 | regular | 1,098 | 2,208 |
+  | platform-communication-2000 | download | 508 | 1,292 |
+  | embedding-ai-2010 | download | 613 | 755 |
+  | attention-ai-1990 | download | 889 | 1,217 |
+  | attention-psychology-2010 | download | 533 | 597 |
+  | component-ai-2010 | download | 632 | 656 |
+  | consciousness-philosophy-2010 | download | 621 | 640 |
+  | representation-ai-1980 | regular | 1,020 | 672 |
+
+  The closest is *platform* in communication in the 2000s, at 508 from every work OpenAlex holds.
+- **Held-out: 21 of the 24 changes and all 22 stable words are at or above their n.** The three
+  changes under the floor are not measurable, as decided above.
+- **The yearly words** aim at 100 usages a year. Every year reaches it except the years where
+  OpenAlex holds too few works, and there every work was taken:
+  - *attention* in AI: 57 to 95 a year in 1990 to 1995 and in 1997 (77 to 115 works a year);
+    106 or more from 2000.
+  - *platform* in communication: 9 to 67 a year in 2000 to 2007 (15 to 78 works a year); 117 or
+    more from 2008.
+  - *alignment* in AI: 116 or more in every year.
+  - A few works dated 2027 give 4 and 9 usages.
+
+  Experiment 3 pools its thin years, as planned.
+
+**Step 8's bar (2026-11-29).** Every planned cell is at or above the floor, or its shortfall is
+documented above: the three held-out changes, and the yearly words' thin years. The regular cells
+are unchanged: the regular samples' stage files are byte-identical through the corpus stages, the
+gate's regular tables are byte-identical, and `metrics/corpus.json` did not change when
+`report_corpus` ran again (`c94e280`).
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.
