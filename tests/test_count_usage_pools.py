@@ -4,6 +4,10 @@ Records 1 to 40 in the 1990s (years 1990 to 1999 by record number) and 41 to 60 
 fifth also holding the held-out word. Record 7 is dropped and record 8 is not from a regular
 sample; the junk gate excludes record 3's *attention* and record 10's held-out usage; the damage
 detector flags the usages of every fourth record. Record 13 was sampled for psychology too.
+
+With a download of *attention*, that word's pool comes from the download alone: records 101 to 110
+(1995) and a copy of regular record 2. The top-up's exclusions leave out record 101, and the
+damage detector flags record 104.
 """
 
 from __future__ import annotations
@@ -18,11 +22,21 @@ import pytest
 from interpretant.catalog.abstracts import load_abstracts_part, save_abstracts
 from interpretant.catalog.config import read_catalog
 from interpretant.catalog.gap_report_tables import USAGE_POOLS_COLUMNS, load_usage_pools
-from interpretant.catalog.junk_gate_tables import save_junk_exclusions
+from interpretant.catalog.junk_gate_tables import (
+    load_junk_exclusions,
+    save_junk_exclusions,
+    save_junk_exclusions_topup,
+)
 from interpretant.catalog.usage_damage import USAGE_DAMAGE_SCORES_COLUMNS, save_usage_damage_scores
 from interpretant.pipelines.count_usage_pools import count_usage_pools
-from interpretant.usages.usage_pools import sum_by_decade
-from tests.junk_gate_records import SyntheticRecord, work_id, write_records, write_words
+from interpretant.usages.usage_pools import read_sources, sum_by_decade
+from tests.junk_gate_records import (
+    SyntheticRecord,
+    work_id,
+    write_download,
+    write_records,
+    write_words,
+)
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 NUMBERS = range(1, 61)
@@ -119,6 +133,7 @@ def test_pools_leave_out_dropped_downloaded_excluded_and_ocr_heavy_usages(
     assert result.pool == sum(pool for pool, _ in by_decade.values())
     assert result.ocr_heavy == sum(flagged for _, flagged in by_decade.values())
     assert set(pools["field"]) == {"ai", "psychology", "all"}
+    assert set(pools["source"]) == {"regular"}
 
 
 def test_a_work_counts_in_each_of_its_fields_and_once_over_all_fields(
@@ -156,3 +171,106 @@ def test_a_non_junk_usage_without_a_damage_score_stops_the_stage(corpus: SimpleN
         ValueError, match=r"1 usages of ai_\d+ outside the junk exclusions have no damage score"
     ):
         count_usage_pools(corpus.catalog)
+
+
+@pytest.fixture
+def downloaded(corpus: SimpleNamespace) -> SimpleNamespace:
+    """The corpus with a download of *attention* in the 1990s, scored for damage."""
+    records = [
+        SyntheticRecord(number, 1995, is_junk=False, has_network=False)
+        for number in [2, *range(101, 111)]
+    ]
+    usages = write_download(corpus.catalog, records, part="ai_1990.attention", scored=())
+    added = pl.DataFrame(
+        [
+            (usage["work_id"], "attention", usage["content_key"], 0.5, number == 104)
+            for number, usage in usages.items()
+            if number > 100
+        ],
+        schema=USAGE_DAMAGE_SCORES_COLUMNS,
+        orient="row",
+    )
+    save_usage_damage_scores(corpus.catalog, pl.concat([corpus.damage, added]))
+    return corpus
+
+
+def write_topup_exclusions(corpus: SimpleNamespace) -> None:
+    save_junk_exclusions_topup(
+        corpus.catalog,
+        "topup_2026-11-29",
+        pl.DataFrame({"work_id": [work_id(101)], "word": ["attention"]}),
+    )
+
+
+def test_a_downloaded_words_pool_comes_from_its_download_alone(
+    downloaded: SimpleNamespace,
+) -> None:
+    write_topup_exclusions(downloaded)
+
+    count_usage_pools(downloaded.catalog)
+
+    pools = load_usage_pools(downloaded.catalog)
+    attention = pools.filter((pl.col("word") == "attention") & (pl.col("field") == "ai"))
+    # Records 2 and 102 to 110, less 104 (OCR-heavy); 101 is excluded by the top-up. Record 8
+    # (1998, OCR-heavy) is the corpus's one abstract already marked as *attention*'s download
+    assert attention.select("source", "decade", "year", "pool", "ocr_heavy").rows() == [
+        ("download:attention", 1990, 1995, 9, 1),
+        ("download:attention", 1990, 1998, 0, 1),
+    ]
+    assert read_sources(pools) == {"attention": "download:attention", "network": "regular"}
+
+
+def test_a_download_changes_no_other_words_pool(downloaded: SimpleNamespace) -> None:
+    write_topup_exclusions(downloaded)
+
+    count_usage_pools(downloaded.catalog)
+
+    network = load_usage_pools(downloaded.catalog).filter(pl.col("word") == "network")
+    by_decade = {
+        decade: (pool, ocr_heavy)
+        for _, field, decade, pool, ocr_heavy in sum_by_decade(network).iter_rows()
+        if field == "ai"
+    }
+    assert by_decade == {
+        1990: expected(range(1, 41), "network"),
+        2000: expected(range(41, 61), "network"),
+    }
+
+
+def test_downloads_are_not_counted_before_a_topup_writes_its_exclusions(
+    downloaded: SimpleNamespace,
+) -> None:
+    with pytest.raises(FileNotFoundError, match="top-up has written no exclusions"):
+        count_usage_pools(downloaded.catalog)
+
+
+def test_the_exclusions_hold_the_gates_and_every_topups(downloaded: SimpleNamespace) -> None:
+    write_topup_exclusions(downloaded)
+
+    exclusions = load_junk_exclusions(downloaded.catalog)
+
+    assert exclusions.rows() == [
+        (work_id(10), "network"),
+        (work_id(101), "attention"),
+        (work_id(3), "attention"),
+    ]
+
+
+def test_a_download_part_of_no_word_is_refused(downloaded: SimpleNamespace) -> None:
+    write_topup_exclusions(downloaded)
+    folder = downloaded.catalog.abstracts.path
+    shutil.copy(folder / "ai_1990.attention.parquet", folder / "ai_1990.memory.parquet")
+
+    with pytest.raises(
+        ValueError, match=r"download parts of no word in the word table: \['memory'\]"
+    ):
+        count_usage_pools(downloaded.catalog)
+
+
+def test_a_word_with_two_sources_in_the_pools_is_refused() -> None:
+    pools = pl.DataFrame(
+        {"word": ["attention", "attention"], "source": ["regular", "download:attention"]}
+    )
+
+    with pytest.raises(ValueError, match="two sources"):
+        read_sources(pools)

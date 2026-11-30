@@ -446,6 +446,7 @@ stages:
       - src/interpretant/catalog/schemas.py
       - src/interpretant/catalog/usage_damage.py
       - src/interpretant/catalog/usages.py
+      - src/interpretant/catalog/words.py
       - src/interpretant/cli/count_usage_pools.py
       - src/interpretant/pipelines/count_usage_pools.py
       - src/interpretant/pipelines/progress.py
@@ -453,7 +454,10 @@ stages:
       - ${usages.path}
       - ${abstracts.path}
       - ${junk_exclusions.path}
+      - ${junk_exclusions_topups.path}
       - ${usage_damage_scores.path}
+      - ${words.path}
+      - ${held_out_words.path}
     outs:
       - ${usage_pools.path}
 

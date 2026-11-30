@@ -889,6 +889,13 @@ is scored or judged. In the code:
 - `draw-junk-gate --set topup` draws the 300 usages and the flagged cells' samples as one set, and
   `score_junk_gate.py topup` scores it once: the bar, the cells and the top-up's exclusions.
 
+**One source per word, in the counts (2026-11-29).** `count_usage_pools` counts a word with a
+download part in its download alone, and every other word in the regular samples. So a downloaded
+word's usages in the regular samples are left out of its pool, and its pool exists only in the
+cells it was downloaded for. The exclusions it reads are the gate's and every top-up's, and it
+refuses to count a download before a top-up has written its exclusions. Each pool row and each
+line of the gap report names its source.
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.

@@ -3,14 +3,15 @@
 - **The usage pools** (``usage_pools``): every word's pool per field and year, the usages its
   samples are drawn from, with the OCR-heavy usages left out of it counted beside it, written by
   ``count_usage_pools``. A word is its lemma. A work counts in every field it was sampled for;
-  the rows whose field is ``all`` count each work once.
+  the rows whose field is ``all`` count each work once. ``source`` is the word's one source:
+  ``regular``, or ``download:<token>`` for a downloaded word.
 - **The word totals** (``word_totals``): OpenAlex's count of works whose abstract holds a word,
   per comparison period of one cell whose pool is under the comparison's n, one JSON file per
   fetch date (``fetch-word-totals``), registered with ``dvc add``. A word appears by its reported
   name.
 - **The report** (``gap_report``, ``gap_report_cells``, ``gap_report_metrics``): each comparison
-  period's pool against the comparison's n, as a page, a table and counts in git, written by
-  ``report_gaps``.
+  period's pool against the comparison's n, with the source the pool comes from, as a page, a
+  table and counts in git, written by ``report_gaps``.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from interpretant.catalog.config import CatalogConfig
 USAGE_POOLS_COLUMNS = pl.Schema(
     {
         "word": pl.String(),
+        "source": pl.String(),
         "field": pl.String(),
         "decade": pl.Int64(),
         "year": pl.Int64(),
@@ -46,6 +48,7 @@ GAP_REPORT_CELLS_COLUMNS = pl.Schema(
     {
         "comparison": pl.String(),
         "purpose": pl.String(),
+        "source": pl.String(),
         "field": pl.String(),
         "period": pl.String(),
         "decades": pl.String(),

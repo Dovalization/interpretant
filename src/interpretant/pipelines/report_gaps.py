@@ -27,7 +27,7 @@ from interpretant.review.gap_report import (
     render_gap_page,
     summarize_gaps,
 )
-from interpretant.usages.usage_pools import sum_by_decade
+from interpretant.usages.usage_pools import read_sources, sum_by_decade
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,9 @@ def report_gaps(
         (comparison, decade): total
         for comparison, decade, total, _ in load_word_totals(catalog).iter_rows()
     }
-    cells = build_gap_cells(comparisons, counts, totals, fields=corpus.fields)
+    cells = build_gap_cells(
+        comparisons, counts, totals, fields=corpus.fields, sources=read_sources(pools)
+    )
     yearly_pairs = pl.DataFrame(
         [(yearly.word, yearly.field) for yearly in settings.yearly_words],
         schema={"word": pl.String(), "field": pl.String()},

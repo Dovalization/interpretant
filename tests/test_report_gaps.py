@@ -65,24 +65,28 @@ SETTINGS = ReportGapsSettings(
 CORPUS = CorpusSelection(fields=("ai", "psychology"), decades=(1990, 2000, 2010, 2020))
 
 
+# *attention* is downloaded; the held-out word, with no row here, counts as regular
+SOURCES = {"attention": "download:attention"}
 # A total for the held-out comparison is never shown: its periods cover several cells
 TOTALS = {("attention-ai-2010", 2010): 4200, (f"{SEALED}-all-2000", 1990): 999}
 
 
 def test_each_period_is_summed_over_its_cells_and_set_against_n() -> None:
-    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, TOTALS, fields=CORPUS.fields)
+    cells = build_gap_cells(
+        [CHANGE, HELD_OUT], COUNTS, TOTALS, fields=CORPUS.fields, sources=SOURCES
+    )
 
     assert cells.schema == GAP_REPORT_CELLS_COLUMNS
     assert cells.drop("purpose", "field").rows() == [
-        ("attention-ai-2010", "early", "2010", 500, 328, 30, 172, 4200),
-        ("attention-ai-2010", "late", "2020", 500, 886, 12, 0, None),
-        (f"{SEALED}-all-2000", "early", "1990-2000", 120, 750, 95, 0, None),
-        (f"{SEALED}-all-2000", "late", "2010-2020", 120, 100, 3, 20, None),
+        ("attention-ai-2010", "download", "early", "2010", 500, 328, 30, 172, 4200),
+        ("attention-ai-2010", "download", "late", "2020", 500, 886, 12, 0, None),
+        (f"{SEALED}-all-2000", "regular", "early", "1990-2000", 120, 750, 95, 0, None),
+        (f"{SEALED}-all-2000", "regular", "late", "2010-2020", 120, 100, 3, 20, None),
     ]
 
 
 def test_the_summary_counts_the_periods_short_of_n_by_purpose() -> None:
-    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, {}, fields=CORPUS.fields)
+    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, {}, fields=CORPUS.fields, sources=SOURCES)
 
     summary = summarize_gaps(cells, **SIZES)
 
@@ -98,7 +102,9 @@ def test_the_summary_counts_the_periods_short_of_n_by_purpose() -> None:
 
 
 def test_the_page_names_held_out_comparisons_only_by_their_sealed_names() -> None:
-    cells = build_gap_cells([CHANGE, HELD_OUT], COUNTS, TOTALS, fields=CORPUS.fields)
+    cells = build_gap_cells(
+        [CHANGE, HELD_OUT], COUNTS, TOTALS, fields=CORPUS.fields, sources=SOURCES
+    )
     yearly = pl.DataFrame(
         {
             "word": ["attention", "attention"],
@@ -111,8 +117,10 @@ def test_the_page_names_held_out_comparisons_only_by_their_sealed_names() -> Non
     page = render_gap_page(cells, yearly, **SIZES)
 
     assert "**2 of 4 periods are short of n.**" in page
-    assert "| attention-ai-2010 | early | 2010 | 500 | 328 | 30 | **172** | 4,200 |" in page
-    assert f"| {SEALED}-all-2000 | late | 2010-2020 | 120 | 100 | 3 | **20** |  |" in page
+    assert (
+        "| attention-ai-2010 | download | early | 2010 | 500 | 328 | 30 | **172** | 4,200 |" in page
+    )
+    assert f"| {SEALED}-all-2000 | regular | late | 2010-2020 | 120 | 100 | 3 | **20** |  |" in page
     assert "network" not in page
     assert "- **attention** (ai): 2018: 30, 2019: 40" in page
 
@@ -131,13 +139,13 @@ def catalog(tmp_path: Path) -> CatalogConfig:
         path.write_text("\t".join(COLUMNS) + "\n" + row + "\n", encoding="utf-8")
     pools = pl.DataFrame(
         [
-            ("attention", "ai", 2010, 2014, 200, 20),
-            ("attention", "ai", 2010, 2017, 128, 10),
-            ("attention", "ai", 2020, 2021, 886, 12),
-            ("network", "all", 1990, 1995, 700, 90),
-            ("network", "all", 2000, 2003, 650, 40),
-            ("network", "all", 2010, 2012, 130, 8),
-            ("network", "ai", 1990, 1995, 700, 90),
+            ("attention", "download:attention", "ai", 2010, 2014, 200, 20),
+            ("attention", "download:attention", "ai", 2010, 2017, 128, 10),
+            ("attention", "download:attention", "ai", 2020, 2021, 886, 12),
+            ("network", "regular", "all", 1990, 1995, 700, 90),
+            ("network", "regular", "all", 2000, 2003, 650, 40),
+            ("network", "regular", "all", 2010, 2012, 130, 8),
+            ("network", "regular", "ai", 1990, 1995, 700, 90),
         ],
         schema=USAGE_POOLS_COLUMNS,
         orient="row",
@@ -168,6 +176,10 @@ def test_the_stage_writes_the_table_the_page_and_the_counts(catalog: CatalogConf
     ]
     held_out = cells.filter(pl.col("comparison") == f"{SEALED}-all-2000")
     assert held_out.select("decades", "pool").rows() == [("1990-2000", 1350), ("2010-2020", 130)]
+    assert dict(cells.select("comparison", "source").unique().iter_rows()) == {
+        "attention-ai-2010": "download",
+        f"{SEALED}-all-2000": "regular",
+    }
     page = catalog.gap_report.path.read_text(encoding="utf-8")
     assert "- **attention** (ai): 2014: 200, 2017: 128, 2021: 886" in page
     assert "network" not in page

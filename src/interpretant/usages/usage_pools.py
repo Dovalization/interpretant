@@ -1,10 +1,14 @@
 """Usage pools: what a comparison cell's floor is checked against (preprocessing step 8).
 
 A word's pool in a field and year holds the usages its samples are drawn from: its drawn usages in
-kept regular abstracts sampled for that field (one per abstract, agenda 4.3), less the junk gate's
+kept abstracts sampled for that field (one per abstract, agenda 4.3), less the junk gate's
 exclusions and the usages the damage detector flags OCR-heavy, since the main measure leaves both
 out (`docs/junk_gate.md`, the gate's results and the OCR check's revision). The OCR-heavy usages
 are counted beside the pool, for the version of the measures reported with them.
+
+A word has one source (agenda 4.8): the regular samples, or its own download when it has one. Its
+pool counts the abstracts of that source alone, so a downloaded word's usages in the regular
+samples are left out, and each row names the source it counts.
 
 A work sampled for several fields is one record that lists them all, kept in the part of its
 first field (agenda 2.5). Its usages count in every field it lists, and once in the rows of
@@ -13,13 +17,15 @@ first field (agenda 2.5). Its usages count in every field it lists, and once in 
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 import polars as pl
 
 from interpretant.catalog.gap_report_tables import USAGE_POOLS_COLUMNS
 from interpretant.catalog.parts import ALL_FIELDS, REGULAR_SOURCE
 from interpretant.catalog.usage_damage import USAGE_KEY
 
-_POOL_KEY = ["word", "field", "decade", "year"]
+_POOL_KEY = ["word", "source", "field", "decade", "year"]
 
 
 def count_part_usage_pools(
@@ -29,24 +35,31 @@ def count_part_usage_pools(
     damage: pl.DataFrame,
     *,
     part: str,
+    download_sources: Mapping[str, str],
 ) -> pl.DataFrame:
     """What one part's works add to the pools per word, field and year (``USAGE_POOLS_COLUMNS``).
 
     ``usages`` has the usage key and ``drawn``; ``abstracts`` the work id, ``year``, ``decade``,
     ``fields``, ``source`` and ``dropped_reason``; ``exclusions`` a work id and a word per row;
-    ``damage`` the usage key and ``ocr_heavy`` for every drawn usage. A field's rows may come from
-    several parts, so the caller adds the parts up (``sum_parts``).
+    ``damage`` the usage key and ``ocr_heavy`` for every drawn usage. ``download_sources`` gives
+    each downloaded word (its lemma) the source of its download; any other word's source is the
+    regular samples. A usage counts when its abstract's source is its word's. A field's rows may
+    come from several parts, so the caller adds the parts up (``sum_parts``).
 
     Raises:
         ValueError: if a usage outside the junk exclusions has no damage score.
     """
-    kept = abstracts.filter(
-        pl.col("dropped_reason").is_null() & (pl.col("source") == REGULAR_SOURCE)
-    ).select("work_id", "year", "decade", "fields")
+    kept = abstracts.filter(pl.col("dropped_reason").is_null()).select(
+        "work_id", "year", "decade", "fields", "source"
+    )
+    word_source = pl.col("word").replace_strict(
+        download_sources, default=REGULAR_SOURCE, return_dtype=pl.String
+    )
     non_junk = (
         usages.filter("drawn")
         .select(USAGE_KEY)
         .join(kept, on="work_id", how="inner")
+        .filter(pl.col("source") == word_source)
         .join(exclusions.select("work_id", "word"), on=["work_id", "word"], how="anti")
         .join(damage.select(*USAGE_KEY, "ocr_heavy"), on=USAGE_KEY, how="left")
     )
@@ -79,6 +92,18 @@ def sum_parts(counted: list[pl.DataFrame]) -> pl.DataFrame:
         .sort("word", "field", "year")
         .select(USAGE_POOLS_COLUMNS.names())
     )
+
+
+def read_sources(pools: pl.DataFrame) -> dict[str, str]:
+    """Each word's source, from the pools' rows; a word with no row is not listed.
+
+    Raises:
+        ValueError: if a word's rows name two sources.
+    """
+    pairs = pools.select("word", "source").unique()
+    if pairs["word"].is_duplicated().any():
+        raise ValueError("a word's usage pools come from two sources")
+    return dict(pairs.iter_rows())
 
 
 def sum_by_decade(pools: pl.DataFrame) -> pl.DataFrame:

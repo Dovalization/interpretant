@@ -159,18 +159,26 @@ def load_download_junk_cells(catalog: CatalogConfig) -> pl.DataFrame:
 
 
 def load_junk_exclusions(catalog: CatalogConfig) -> pl.DataFrame:
-    """The exclusions: a work and a word (its lemma) per row.
+    """The exclusions, the gate's and every top-up's: a work and a word (its lemma) per row.
 
     Raises:
         FileNotFoundError: if the gate's scorer has not written them (or DVC has not pulled them).
-        ValueError: if the columns are not a work id and a word.
+        ValueError: if a file's columns are not a work id and a word.
     """
     path = catalog.junk_exclusions.path
     if not path.exists():
         raise FileNotFoundError(f"no junk exclusions at {path}: pull them with DVC")
-    exclusions = pl.read_parquet(path)
-    _check_columns(exclusions, JUNK_EXCLUSIONS_COLUMNS, path)
-    return exclusions
+    tables = []
+    for file in [path, *list_junk_exclusions_topups(catalog)]:
+        table = pl.read_parquet(file)
+        _check_columns(table, JUNK_EXCLUSIONS_COLUMNS, file)
+        tables.append(table)
+    return pl.concat(tables).unique().sort("work_id", "word")
+
+
+def list_junk_exclusions_topups(catalog: CatalogConfig) -> list[Path]:
+    """The top-ups' exclusions files, sorted; none before a top-up is scored."""
+    return sorted(catalog.junk_exclusions_topups.path.glob("*.parquet"))
 
 
 def save_junk_exclusions(catalog: CatalogConfig, exclusions: pl.DataFrame) -> Path:

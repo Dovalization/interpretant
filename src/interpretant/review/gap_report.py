@@ -3,8 +3,9 @@
 Each comparison period against the comparison's n, the usages it draws per period: the period's
 usage pool over its decades, the OCR-heavy usages left out of the pool, how far the pool falls
 short of n, and OpenAlex's total of works holding the word when the period is one cell and it was
-fetched. The yearly words' usages are counted per year. A comparison appears by its id, which names
-a held-out word only by its sealed name, so the report never shows one.
+fetched. Each pool comes from its word's one source, the regular samples or the word's download,
+which the report names. The yearly words' usages are counted per year. A comparison appears by its
+id, which names a held-out word only by its sealed name, so the report never shows one.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import polars as pl
 
 from interpretant.catalog.comparisons import Comparison, Purpose
 from interpretant.catalog.gap_report_tables import GAP_REPORT_CELLS_COLUMNS
+from interpretant.catalog.parts import REGULAR_SOURCE
 
 # The pool and the OCR-heavy usages beside it by (lemma, field, decade)
 DecadeCounts = Mapping[tuple[str, str, int], tuple[int, int]]
@@ -36,13 +38,16 @@ def build_gap_cells(
     totals: Totals,
     *,
     fields: Sequence[str],
+    sources: Mapping[str, str],
 ) -> pl.DataFrame:
     """One row per comparison period (``GAP_REPORT_CELLS_COLUMNS``), in the comparisons' order.
 
-    ``fields`` are the corpus's, for the comparisons over all of them.
+    ``fields`` are the corpus's, for the comparisons over all of them. ``sources`` gives each
+    word (its lemma) the source its pools come from; a word with no pool counts as regular.
     """
     rows = []
     for comparison in comparisons:
+        source = sources.get(comparison.target, REGULAR_SOURCE)
         for name, period in comparison.periods:
             in_cells = [
                 counts.get((comparison.target, field, decade), (0, 0))
@@ -56,6 +61,7 @@ def build_gap_cells(
                 (
                     comparison.comparison,
                     comparison.purpose,
+                    "regular" if source == REGULAR_SOURCE else "download",
                     comparison.field,
                     name,
                     str(period),
@@ -115,8 +121,9 @@ def render_gap_page(
         "Each comparison period's usage pool against the comparison's n, the usages it draws per "
         f"period: {floor} for a development comparison; for a held-out one the smaller period's "
         f"pool, at least {held_out_floor} and at most {n_per_period}. A pool holds the drawn "
-        "usages of kept regular abstracts, less the junk gate's exclusions and the OCR-heavy "
-        "usages, which the main measure leaves out; the OCR-heavy usages are counted beside it. "
+        "usages of the kept abstracts of the word's source (the regular samples, or the word's "
+        "download when it has one), less the junk gate's exclusions and the OCR-heavy usages, "
+        "which the main measure leaves out; the OCR-heavy usages are counted beside it. "
         "A held-out comparison covers all fields, and appears by its sealed name.",
         "",
         f"**{summary['periods_short']} of {cells.height} periods are short of n.**",
@@ -129,14 +136,16 @@ def render_gap_page(
             "",
             f"## {purpose.replace('_', ' ').capitalize()}",
             "",
-            "| Comparison | Period | Decades | n | Pool | OCR-heavy | Short by | OpenAlex total |",
-            "|---|---|---|---|---|---|---|---|",
+            "| Comparison | Source | Period | Decades | n | Pool | OCR-heavy | Short by | "
+            "OpenAlex total |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         for row in rows.iter_rows(named=True):
             total = "" if row["openalex_total"] is None else f"{row['openalex_total']:,}"
             short = f"**{row['short_by']:,}**" if row["short_by"] else "0"
             lines.append(
-                f"| {row['comparison']} | {row['period']} | {row['decades']} | {row['n']:,} | "
+                f"| {row['comparison']} | {row['source']} | {row['period']} | {row['decades']} | "
+                f"{row['n']:,} | "
                 f"{row['pool']:,} | {row['ocr_heavy']:,} | {short} | {total} |"
             )
     if not yearly.is_empty():
