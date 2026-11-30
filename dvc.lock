@@ -1990,44 +1990,57 @@ stages:
   count_usage_pools:
     cmd: interpretant count-usage-pools
     deps:
+    - path: curated/held_out.tsv
+      hash: md5
+      md5: a011e1e692b0a5a7a31cf172a8d4d575
+      size: 2470
+    - path: curated/words.tsv
+      hash: md5
+      md5: 86f4549e0974b939b4dd6cb2b37385ce
+      size: 2459
     - path: data/processed/abstracts
       hash: md5
-      md5: 468c90361d4c9d5c82b0552272ea318e.dir
-      size: 288325283
-      nfiles: 88
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
     - path: data/processed/junk_gate/usage_damage_scores.parquet
       hash: md5
-      md5: dc60214ff0c13b13fa740d1fd4df60de
-      size: 18199406
+      md5: 0c5607609b1a324935337dbf53dd38c8
+      size: 18436158
     - path: data/processed/usages
       hash: md5
-      md5: 947f15730e7c94b850b0446e35810ddc.dir
-      size: 122230350
-      nfiles: 88
+      md5: fc47874e241619f05fe0eeeb5b0dfced.dir
+      size: 123873168
+      nfiles: 104
     - path: data/review/junk_gate/exclusions.parquet
       hash: md5
       md5: 57135093590f3a0f56d12d48d6157b4c
       size: 113003
+    - path: data/review/junk_gate/exclusions_topups
+      hash: md5
+      md5: 985f3b37663b93900a5bc42d8c2ceea3.dir
+      size: 1702
+      nfiles: 1
     - path: src/interpretant/catalog/abstracts.py
       hash: md5
       md5: a96b4f1a2380be67a9eac4dc4d52d3ef
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/gap_report_tables.py
       hash: md5
-      md5: c1543db0f91a73d4cfa64ca891e2bd22
-      size: 5263
+      md5: 569e0f6cd483fcc5607b22f985c848f4
+      size: 5461
     - path: src/interpretant/catalog/junk_gate_tables.py
       hash: md5
-      md5: 583e6c1ccb0ecabdfefb065ce8b738c2
-      size: 5863
+      md5: 1fc5d56a0fb917b18e76fbd74ef948b4
+      size: 9334
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: f9089cf9e29abb00f84635ed605c1918
-      size: 3005
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/schemas.py
       hash: md5
       md5: 710987f427c34a378079ff53cf823cce
@@ -2040,27 +2053,31 @@ stages:
       hash: md5
       md5: 330449528dd2b8f1494b6a9634a2f437
       size: 8267
+    - path: src/interpretant/catalog/words.py
+      hash: md5
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
     - path: src/interpretant/cli/count_usage_pools.py
       hash: md5
       md5: 5e3930568ceba2f37972d22b53551001
       size: 1773
     - path: src/interpretant/pipelines/count_usage_pools.py
       hash: md5
-      md5: e1764b1b0435185633f5628e1f6e3eea
-      size: 2873
+      md5: 232c08446c27f98067e7ffe2ec9bf941
+      size: 4261
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
       size: 4811
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: e82bd9ac5eaabb4b2b0378878897022c
-      size: 3810
+      md5: ff48606b18918290aec3ad26eb2a0939
+      size: 4914
     outs:
     - path: data/processed/usage_pools.parquet
       hash: md5
-      md5: bf22852379a283b1873f663a36a9d354
-      size: 100092
+      md5: cbc3e045b6ff7f97a225608d43f18465
+      size: 94781
   report_gaps:
     cmd: interpretant report-gaps
     deps:
