@@ -3144,5 +3144,30 @@
     ]
    }
   ]
+ },
+ "downloads": {
+  "records": {
+   "behind_drawn_usages": 14023,
+   "in_regular_samples": 672,
+   "called_junk": 67,
+   "confirmed_records": 155
+  },
+  "usages": {
+   "drawn": 14448,
+   "from_records_called_junk": 67
+  },
+  "cells": {
+   "cells": 14,
+   "gated": 14,
+   "flagged": 0,
+   "decade_rates": {
+    "1990": 0.0317,
+    "2000": 0.0164,
+    "2010": 0.0083,
+    "2020": 0.0048
+   },
+   "flagged_cells": [],
+   "ungated_cells": []
+  }
  }
 }
