@@ -1,0 +1,6 @@
+outs:
+- md5: 985f3b37663b93900a5bc42d8c2ceea3.dir
+  size: 1702
+  nfiles: 1
+  hash: md5
+  path: exclusions_topups
