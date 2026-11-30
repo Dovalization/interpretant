@@ -4,12 +4,12 @@ Each record is an abstract of three sentences, prose or junk, whose middle sente
 drawn usages: *attention* (a development word) and, for some records, *network* (a held-out word
 under a sealed name). A junk record's middle sentence is a run-on list with OCR damage. Both
 decision models score every record: a junk record high and a prose record low, with a little
-noise of its own.
+noise of its own. A word download is a part of its own, holding *attention*'s usages alone.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -158,6 +158,36 @@ def write_records(
         save_decision_part(catalog.record_decisions.path, pass_name, scores)
     save_staging_table(catalog, "openalex", build_sources(records))
     return usages_by_record
+
+
+def write_download(
+    catalog: CatalogConfig,
+    records: Sequence[SyntheticRecord],
+    *,
+    part: str,
+    scored: Collection[int],
+) -> dict[int, dict[str, Any]]:
+    """Write a download of *attention* as the part ``part``, such as ``ai_2000.attention``.
+
+    The part holds the records' abstracts and their drawn usages of *attention* alone. Both
+    models' scores are added for the records numbered in ``scored``: a record that is also a
+    regular one has its scores already. Returns each drawn usage by work number.
+    """
+    token = part.partition(".")[2]
+    abstracts = [build_abstract(record) | {"source": f"download:{token}"} for record in records]
+    usages = [build_usage(abstract, "attention") for abstract in abstracts]
+    save_abstracts(catalog, abstracts_table(abstracts), part)
+    save_usages(catalog, pl.DataFrame(usages, schema=USAGES_COLUMNS), part)
+    new = [record for record in records if record.number in scored]
+    for pass_name in PASSES if new else ():
+        scores = pl.DataFrame(
+            {
+                "work_id": [work_id(record.number) for record in new],
+                "probability": [build_probability(record, pass_name) for record in new],
+            }
+        )
+        save_decision_part(catalog.record_decisions.path, pass_name, scores)
+    return {record.number: usage for record, usage in zip(records, usages, strict=True)}
 
 
 def build_sources(records: Sequence[SyntheticRecord]) -> pl.DataFrame:

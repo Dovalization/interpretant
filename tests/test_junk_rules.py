@@ -68,6 +68,26 @@ def test_a_cell_at_its_decades_rate_is_not_flagged() -> None:
     assert cells["gated"].all()
 
 
+def test_given_rates_take_the_place_of_the_usages_own() -> None:
+    drawn = drawn_usages({("attention", 2010): (400, 12), ("embedding", 2020): (120, 1)})
+    rates = pl.DataFrame({"decade": [2010, 2020, 1990], "decade_rate": [0.008, 0.005, 0.03]})
+
+    cells = screen_cells(drawn, min_drawn_usages=100, alpha=0.01, decade_rates=rates)
+
+    attention = cells.filter(pl.col("word") == "attention").row(0, named=True)
+    assert attention["decade_rate"] == 0.008
+    assert attention["tail_probability"] == pytest.approx(binom.sf(11, 400, 0.008))
+    assert cells.filter("flagged").select("word", "decade").rows() == [("attention", 2010)]
+
+
+def test_given_rates_must_cover_every_decade_of_the_usages() -> None:
+    drawn = drawn_usages({("attention", 2010): (400, 12)})
+    rates = pl.DataFrame({"decade": [2020], "decade_rate": [0.005]})
+
+    with pytest.raises(ValueError, match="no decade rate for the decades \\[2010\\]"):
+        screen_cells(drawn, min_drawn_usages=100, alpha=0.01, decade_rates=rates)
+
+
 def test_each_decade_is_tested_against_the_other_decades_together_one_sided() -> None:
     verdicts = compute_decade_verdicts({1960: (40, 500), 1950: (60, 500), 1970: (20, 500)})
 

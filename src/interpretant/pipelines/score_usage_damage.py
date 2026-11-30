@@ -17,6 +17,9 @@ trained, so no label is read while the usages are scored.
   (``review.ocr_damage.find_mostly_damaged_cut``). Every usage at or above it is OCR-heavy. The
   metrics report the detector against L's marks; the confirmation samples' marks are the
   revision's test and are never read here.
+- **Word downloads** (step 8). The regular samples' parts are read first, so a usage that a
+  download shares with them stays theirs. The metrics count the regular samples' usages as
+  before, and the usages only the downloads hold apart.
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ import polars as pl
 from interpretant.catalog.abstracts import abstracts_parts, load_abstracts_part
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.junk_gate import load_junk_labels
+from interpretant.catalog.parts import parse_part, sort_regular_first
 from interpretant.catalog.usage_damage import (
     DAMAGE_DECISIONS_COLUMNS,
     USAGE_KEY,
@@ -61,6 +65,8 @@ from interpretant.review.ocr_damage import DamageCheck, compute_damage_check
 # What a usage's text is: its sentence's part of the kept text, with no mark
 RENDERING = "review.junk_gate.read_kept_sentence"
 _USAGE_COLUMNS = [*USAGE_KEY, "sentence_start", "sentence_end", "drawn"]
+# Whether a usage is held by a word download alone, beside the decisions' columns
+_IS_DOWNLOAD = "is_download"
 
 
 class DamageScoringIncompleteError(RuntimeError):
@@ -83,12 +89,14 @@ class ScoreUsageDamageResult:
 def find_usages(catalog: CatalogConfig, *, limit: int | None = None) -> dict[str, pl.DataFrame]:
     """Each part's drawn usages with their sentences' spans, a usage in its first part only.
 
-    ``limit`` keeps only the first usages, in part then usage order, for a trial.
+    The regular samples' parts come first, then the word downloads', so a download's part holds
+    only the usages no regular part has. ``limit`` keeps only the first usages, in part then
+    usage order, for a trial.
 
     Raises:
         FileNotFoundError: if the abstracts table has no part, or a usages part is missing.
     """
-    parts = abstracts_parts(catalog)
+    parts = sort_regular_first(abstracts_parts(catalog))
     if not parts:
         raise FileNotFoundError(f"no part of the abstracts table under {catalog.abstracts.path}")
     usages: dict[str, pl.DataFrame] = {}
@@ -174,12 +182,14 @@ def score_usage_damage(
     if limit is not None:
         return ScoreUsageDamageResult(needed=needed, scored=scored, check=None, ocr_heavy=None)
     progress.stage("setting the cut and writing the scores")
-    decisions = pl.concat(list(usages.values())).join(
-        load_damage_decisions(root), on=USAGE_KEY, how="inner"
+    found = pl.concat(
+        [
+            table.select(*USAGE_KEY, pl.lit(parse_part(part).is_download).alias(_IS_DOWNLOAD))
+            for part, table in usages.items()
+        ]
     )
-    check, scores, metrics = build_scores(
-        catalog, decisions.select(DAMAGE_DECISIONS_COLUMNS.names()), settings
-    )
+    decisions = found.join(load_damage_decisions(root), on=USAGE_KEY, how="inner")
+    check, scores, metrics = build_scores(catalog, decisions, settings)
     save_usage_damage_scores(catalog, scores)
     save_damage_detector_metrics(catalog, metrics)
     return ScoreUsageDamageResult(
@@ -246,12 +256,16 @@ def build_scores(
 ) -> tuple[DamageCheck, pl.DataFrame, dict[str, Any]]:
     """The cut's check on L, every usage's probability and flag, and the metrics.
 
-    ``decisions`` holds every drawn usage's probability.
+    ``decisions`` holds every drawn usage's probability, and whether a word download alone holds
+    the usage (``is_download``). The metrics' counts are the regular samples'; the downloads'
+    usages are counted under ``downloads``, when there are any.
 
     Raises:
         ValueError: if one of L's usages has no probability.
     """
-    labelled = load_labelled_usages(catalog).join(decisions, on=USAGE_KEY, how="left")
+    labelled = load_labelled_usages(catalog).join(
+        decisions.drop(_IS_DOWNLOAD), on=USAGE_KEY, how="left"
+    )
     if labelled["probability"].null_count():
         raise ValueError(f"{labelled['probability'].null_count()} of L's usages have no score")
     check = compute_damage_check(
@@ -269,11 +283,15 @@ def build_scores(
         is_heavy.alias("ocr_heavy"),
     ).sort(USAGE_KEY)
     flagged_labelled = labelled.with_columns(is_heavy.alias("ocr_heavy"))
-    with_decades = scores.join(load_decades(catalog), on="work_id", how="left")
-    metrics = {
+    with_decades = decisions.select(*USAGE_KEY, _IS_DOWNLOAD, is_heavy.alias("ocr_heavy")).join(
+        load_decades(catalog), on="work_id", how="left"
+    )
+    regular = with_decades.filter(~pl.col(_IS_DOWNLOAD))
+    downloads = with_decades.filter(_IS_DOWNLOAD)
+    metrics: dict[str, Any] = {
         "model": settings.model,
         "damaged_share": settings.damaged_share,
-        "usages": scores.height,
+        "usages": regular.height,
         "labelled": {
             "sentences": check.sentences,
             "damaged": check.damaged,
@@ -287,12 +305,10 @@ def build_scores(
             else round(check.damaged_share_of_flagged, 4),
             "flagged_share_by_decade": _share_by_decade(flagged_labelled),
         },
-        "ocr_heavy": {
-            "usages": int(scores["ocr_heavy"].sum()),
-            "share": round(int(scores["ocr_heavy"].sum()) / max(scores.height, 1), 4),
-            "share_by_decade": _share_by_decade(with_decades),
-        },
+        "ocr_heavy": _report_heavy(regular),
     }
+    if downloads.height:
+        metrics["downloads"] = {"usages": downloads.height, "ocr_heavy": _report_heavy(downloads)}
     return check, scores, metrics
 
 
@@ -330,6 +346,16 @@ def load_decades(catalog: CatalogConfig) -> pl.DataFrame:
         for part in abstracts_parts(catalog)
     ]
     return pl.concat(parts).unique("work_id", keep="first")
+
+
+def _report_heavy(usages: pl.DataFrame) -> dict[str, Any]:
+    """The usages' OCR-heavy count, its share, and the share in each decade."""
+    heavy = int(usages["ocr_heavy"].sum())
+    return {
+        "usages": heavy,
+        "share": round(heavy / max(usages.height, 1), 4),
+        "share_by_decade": _share_by_decade(usages),
+    }
 
 
 def _share_by_decade(usages: pl.DataFrame) -> dict[str, float]:

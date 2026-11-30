@@ -33,6 +33,7 @@ import polars as pl
 from interpretant.catalog.abstracts import abstracts_parts, load_abstracts_part
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.junk_gate import load_junk_labels
+from interpretant.catalog.parts import sort_regular_first
 from interpretant.catalog.record_decisions import (
     Pass,
     load_decisions,
@@ -90,12 +91,14 @@ class ScoreRecordsResult:
 def find_records(catalog: CatalogConfig, *, limit: int | None = None) -> dict[str, list[str]]:
     """Each part's records behind drawn usages, sorted, each record in its first part only.
 
-    ``limit`` keeps only the first records, in part then work-id order, for a trial.
+    The regular samples' parts come first, then the word downloads' (step 8): a download adds only
+    the records no regular part has behind a drawn usage. ``limit`` keeps only the first records,
+    in part then work-id order, for a trial.
 
     Raises:
         FileNotFoundError: if the abstracts table has no part, or a usages part is missing.
     """
-    parts = abstracts_parts(catalog)
+    parts = sort_regular_first(abstracts_parts(catalog))
     if not parts:
         raise FileNotFoundError(f"no part of the abstracts table under {catalog.abstracts.path}")
     records: dict[str, list[str]] = {}

@@ -18,10 +18,15 @@ from interpretant.catalog.junk_gate import (
     save_junk_labels,
     save_run3_records,
 )
+from interpretant.catalog.junk_gate_tables import (
+    JUNK_CELLS_TABLE_COLUMNS,
+    save_download_junk_cells,
+)
 from interpretant.catalog.static_view import STATIC_VIEW_SCHEMA, save_static_view
 from interpretant.catalog.usages import USAGES_COLUMNS, save_usages
 from interpretant.pipelines import draw_junk_gate as pipeline
 from interpretant.pipelines.draw_junk_gate import draw_junk_gate
+from interpretant.review.junk_gate import OPEN_MARK
 from interpretant.usages.identifiers import build_content_key, build_draw_key
 from tests.abstracts_tables import abstract_row, abstracts_table
 
@@ -334,3 +339,133 @@ def test_the_confirmation_reuses_the_labels_already_made(
     assert draw.items_by_set == {"confirmation": 5}
     counts = json.loads((tmp_path / "counts.json").read_text())
     assert counts == {"items": 5, "flagged_cells": 1, "usages": 6, "already_labelled": 1}
+
+
+def write_download(catalog: CatalogConfig, part: str, year: int, numbers: list[int]) -> None:
+    """A download of *attention* as the part ``part``: abstracts and usages, no static view."""
+    token = part.partition(".")[2]
+    abstracts = [build_abstract(number, year, source=f"download:{token}") for number in numbers]
+    usages = [build_usage(abstract, "attention") for abstract in abstracts]
+    save_abstracts(catalog, abstracts_table(abstracts), part)
+    save_usages(catalog, pl.DataFrame(usages, schema=USAGES_COLUMNS), part)
+
+
+def write_download_cells(catalog: CatalogConfig, flagged: dict[tuple[str, int], bool]) -> None:
+    cells = pl.DataFrame(
+        {
+            "word": [word for word, _ in flagged],
+            "decade": [decade for _, decade in flagged],
+            "drawn": [100] * len(flagged),
+            "predicted_junk": [9] * len(flagged),
+            "decade_rate": [0.01] * len(flagged),
+            "tail_probability": [0.001] * len(flagged),
+            "flagged": list(flagged.values()),
+            "gated": [True] * len(flagged),
+        },
+        schema=JUNK_CELLS_TABLE_COLUMNS,
+    )
+    save_download_junk_cells(catalog, cells)
+
+
+@pytest.fixture
+def topup_catalog(catalog: CatalogConfig, monkeypatch: pytest.MonkeyPatch) -> CatalogConfig:
+    """The corpus with two downloads of *attention*: seven records in the 1990s (record 1 is also
+    a regular one), four in the 2000s. The 1990s' cell is flagged; the sample takes 5 usages and
+    a cell 4."""
+    monkeypatch.setattr(pipeline, "TOPUP_USAGES", 5)
+    monkeypatch.setattr(pipeline, "CONFIRMATION_PER_CELL", 4)
+    write_corpus(catalog)
+    write_download(catalog, "ai_1990.attention", 1995, [1, 21, 22, 23, 24, 25, 26])
+    write_download(catalog, "ai_2000.attention", 2005, [31, 32, 33, 34])
+    write_download_cells(catalog, {("attention", 1990): True, ("attention", 2000): False})
+    save_junk_labels(catalog, JunkLabels(codebook_sha256="a" * 64, items={}))
+    return catalog
+
+
+def test_a_topup_draws_the_downloads_sample_and_the_flagged_cells_usages(
+    topup_catalog: CatalogConfig, tmp_path: Path
+) -> None:
+    draw = draw_junk_gate(topup_catalog, tmp_path, draw_set="topup", process_count=1)
+
+    key = json.loads((tmp_path / "key.json").read_text())
+    items = read_items(tmp_path)
+    regular = {work_id(number) for number in range(2, 11)}
+    assert len(key["sample"]) == 5
+    [cell] = key["cells"]
+    assert (cell["word"], cell["decade"]) == ("attention", 1990)
+    assert len(cell["items"]) == 4
+    used = {*key["sample"], *cell["items"]}
+    assert used == set(key["items"]) == {item["id"] for item in items}
+    assert all(item_id.startswith("T") for item_id in used)
+    assert {entry["part"] for entry in key["items"].values()} <= {
+        "ai_1990.attention",
+        "ai_2000.attention",
+    }
+    assert not {entry["work_id"] for entry in key["items"].values()} & regular
+    assert {key["items"][item_id]["set"] for item_id in key["sample"]} == {"topup"}
+    assert {
+        key["items"][item_id]["set"] for item_id in set(cell["items"]) - set(key["sample"])
+    } <= {"confirmation"}
+    assert all(item["text"].count(OPEN_MARK) == 1 for item in items)
+    assert draw.item_count == len(used)
+    counts = json.loads((tmp_path / "counts.json").read_text())
+    assert counts == {
+        "items": len(used),
+        "download_drawn_usages": 11,
+        "sample_usages": 5,
+        "flagged_cells": 1,
+        "cell_usages": 4,
+        "already_labelled": 0,
+    }
+
+
+def test_a_topup_is_drawn_into_the_same_files_each_time(
+    topup_catalog: CatalogConfig, tmp_path: Path
+) -> None:
+    draw_junk_gate(topup_catalog, tmp_path / "first", draw_set="topup", process_count=1)
+    draw_junk_gate(topup_catalog, tmp_path / "second", draw_set="topup", process_count=1)
+
+    assert read_folder(tmp_path / "first") == read_folder(tmp_path / "second")
+
+
+def test_a_topup_usage_already_labelled_keeps_its_label(
+    topup_catalog: CatalogConfig, tmp_path: Path
+) -> None:
+    draw_junk_gate(topup_catalog, tmp_path / "first", draw_set="topup", process_count=1)
+    first = json.loads((tmp_path / "first" / "key.json").read_text())
+    entry = first["items"][first["sample"][0]]
+    label = JunkLabel(
+        set="confirmation",
+        stratum=None,
+        work_id=entry["work_id"],
+        part="ai_1990",
+        decade=entry["decade"],
+        word=entry["word"],
+        content_key=entry["content_key"],
+        verdict="abstract",
+        kind="none",
+        sentence="own",
+        damaged="no",
+    )
+    save_junk_labels(topup_catalog, JunkLabels(codebook_sha256="a" * 64, items={"C0007": label}))
+
+    draw_junk_gate(topup_catalog, tmp_path / "second", draw_set="topup", process_count=1)
+
+    key = json.loads((tmp_path / "second" / "key.json").read_text())
+    counts = json.loads((tmp_path / "second" / "counts.json").read_text())
+    assert key["sample"][0] == "C0007"
+    assert "C0007" not in key["items"]
+    assert counts["already_labelled"] == 1
+    assert counts["items"] == len(first["items"]) - 1
+
+
+def test_the_regular_draws_leave_the_downloads_out(
+    topup_catalog: CatalogConfig, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "LABELLED_PER_DECADE", 50)
+    monkeypatch.setattr(pipeline, "ENRICHMENT_PER_STRATUM", 1)
+
+    draw_junk_gate(topup_catalog, tmp_path, draw_set="sample", process_count=1)
+
+    key = json.loads((tmp_path / "key.json").read_text())
+    assert {entry["part"] for entry in key.values()} == {"ai_1990", "ai_2000"}

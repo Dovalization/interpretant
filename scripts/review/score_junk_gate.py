@@ -32,7 +32,14 @@ verdict is `junk`; `abstract` and `mixed` are not. Run from the repository root 
   called junk, of the
   failed cells' words in all their decades, or of every word when a decade fails) and
   `data/review/junk_gate/results.json`. It scores only from a checkout that keeps the
-  pre-registration (`check_scoring`, on the sample's draw and the confirmation's), once.
+  pre-registration (`check_scoring`, on the sample's draw and the confirmation's), once;
+- `topup FOLDER --amendment COMMIT`: a top-up for step 8's word downloads (the amendment of
+  2026-11-29), once `build-junk-gate` has called the downloads' records and the top-up's draw in
+  FOLDER is judged. The call against the judges on the draw's 300 usages, record by record, with
+  the bar of the gate's call; each flagged download cell's 40 usages, failing at 9; and the
+  top-up's exclusions, the downloads' drawn usages from records called junk. Writes FOLDER's
+  `labels.json` and `results.json` and the catalog's `junk_exclusions_topups` file named after
+  FOLDER. It scores once, from a checkout that keeps the pre-registration.
 
 A junk usage is one whose final verdict is `junk` or whose marked sentence is `other`. The author's
 answers map an item id to `abstract`, `junk` or `unsure`, or to the answer the review page saves
@@ -65,13 +72,20 @@ from interpretant.catalog.junk_gate import (
     load_run3_verdicts,
     save_junk_labels,
 )
-from interpretant.catalog.junk_gate_tables import load_junk_scores, save_junk_exclusions
+from interpretant.catalog.junk_gate_tables import (
+    load_download_junk_cells,
+    load_download_junk_scores,
+    load_junk_scores,
+    save_junk_exclusions,
+    save_junk_exclusions_topup,
+)
 from interpretant.catalog.words import Word, load_words
 from interpretant.pipelines.draw_usages_audit import load_usages_with_decades
 from interpretant.pipelines.preregistration import JUNK_GATE, PreregistrationError, check_scoring
 from interpretant.review import verdicts
 from interpretant.review.judging import load_items
-from interpretant.review.junk_gate import CONFIRMATION_PER_CELL, LABELLED_PER_DECADE
+from interpretant.review.junk_calls import SENSITIVITY_BAR, SPECIFICITY_BAR, compute_rate
+from interpretant.review.junk_gate import CONFIRMATION_PER_CELL, LABELLED_PER_DECADE, TOPUP_USAGES
 from interpretant.review.junk_rules import (
     CELL_FAILING_JUNK,
     DECADE_COMPARISON_ALPHA,
@@ -107,6 +121,8 @@ FRESH_AGREEMENT_BAR = 27
 SAMPLE_FOLDER = GATE_FOLDER / "sample"
 CORRECTION_SEED = 20261407
 CORRECTION_DRAWS = 20_000
+# The exclusions' scope when a decade fails the decade rule
+EVERY_WORD = "every word"
 
 
 @dataclass(frozen=True)
@@ -499,10 +515,13 @@ def read_predictor_bar(catalog: CatalogConfig) -> dict[str, Any]:
     return {name: predictor[name] for name in ("sensitivity", "specificity", "bar", "meets_bar")}
 
 
-def load_flagged_cells(catalog: CatalogConfig, words: Mapping[str, Word]) -> list[tuple[str, int]]:
-    """The cells the screen flags, each word by its reported name, and its decade."""
-    cells = load_junk_cells(catalog).filter("flagged")
-    return [(words[word].reported_name, decade) for word, decade, _ in cells.iter_rows()]
+def find_flagged_cells(cells: pl.DataFrame, words: Mapping[str, Word]) -> list[tuple[str, int]]:
+    """The cells the screen flags, each word by its reported name, and its decade.
+
+    ``cells`` is the regular samples' cells table or the word downloads'.
+    """
+    flagged = cells.filter("flagged").select("word", "decade")
+    return [(words[word].reported_name, decade) for word, decade in flagged.iter_rows()]
 
 
 def score_cells(
@@ -549,14 +568,19 @@ def score_cells(
     return confirmed
 
 
-def load_drawn_calls(catalog: CatalogConfig) -> pl.DataFrame:
+def load_drawn_calls(catalog: CatalogConfig, *, downloads: bool) -> pl.DataFrame:
     """Each drawn usage's work, word (a lemma) and decade, and the call on its record.
+
+    The regular samples' drawn usages, or the word downloads' when ``downloads``.
 
     Raises:
         SystemExit: if a record behind a drawn usage has no score.
     """
-    drawn = load_usages_with_decades(catalog, ["work_id", "word", "drawn"]).filter("drawn")
-    calls = load_junk_scores(catalog).select("work_id", "predicted_junk")
+    drawn = load_usages_with_decades(
+        catalog, ["work_id", "word", "drawn"], downloads=downloads
+    ).filter("drawn")
+    scores = load_download_junk_scores(catalog) if downloads else load_junk_scores(catalog)
+    calls = scores.select("work_id", "predicted_junk")
     joined = drawn.join(calls, on="work_id", how="left")
     unscored = joined["predicted_junk"].null_count()
     if unscored:
@@ -592,12 +616,12 @@ def score_gate(
     labels = load_junk_labels(catalog)
     decades = score_decades(labels, load_confusion(gate_folder))
     predictor = read_predictor_bar(catalog)
-    cells = score_cells(load_flagged_cells(catalog, words), labels, confirmation)
-    drawn = load_drawn_calls(catalog)
+    cells = score_cells(find_flagged_cells(load_junk_cells(catalog), words), labels, confirmation)
+    drawn = load_drawn_calls(catalog, downloads=False)
     lemmas = {word.reported_name: lemma for lemma, word in words.items()}
     failed_words = {lemmas[cell["word"]] for cell in cells if cell["fails"]}
     if not decades["passes"]:
-        scope, excluded_words = "every word", set(drawn["word"])
+        scope, excluded_words = EVERY_WORD, set(drawn["word"])
     elif failed_words:
         scope, excluded_words = "the failed cells' words", failed_words
     else:
@@ -619,6 +643,118 @@ def score_gate(
         "passes": decades["passes"] and predictor["meets_bar"] and not failed_words,
     }
     return results, exclusions
+
+
+def score_topup_sample(
+    item_ids: Sequence[str], labels: JunkLabels, calls: Mapping[str, bool]
+) -> dict[str, Any]:
+    """The call against the judges on a top-up's sample of usages, record by record.
+
+    ``calls`` says whether each download record is called junk. A record is junk when its final
+    verdict is ``junk``; one with several of the usages takes the label of its item with the
+    smallest id. The bar is the call's: at least 70% of the junk records called junk and at least
+    97% of the abstracts cleared, as point estimates. With no junk record the first share has no
+    value, and the second alone is checked.
+
+    Raises:
+        SystemExit: if the sample does not hold the top-up's 300 usages, a usage has no label, a
+            record has no call, or no record is an abstract.
+    """
+    if len(item_ids) != TOPUP_USAGES:
+        raise SystemExit(f"the sample holds {len(item_ids)} usages, not {TOPUP_USAGES}")
+    unlabelled = [item_id for item_id in item_ids if item_id not in labels.items]
+    if unlabelled:
+        raise SystemExit(f"{len(unlabelled)} of the sample's usages have no label")
+    is_junk_record: dict[str, bool] = {}
+    for item_id in sorted(item_ids):
+        label = labels.items[item_id]
+        is_junk_record.setdefault(label.work_id, label.verdict == "junk")
+    uncalled = [work for work in is_junk_record if work not in calls]
+    if uncalled:
+        raise SystemExit(f"{len(uncalled)} of the sample's records have no call")
+    junk = [work for work, is_junk_one in is_junk_record.items() if is_junk_one]
+    abstracts = [work for work, is_junk_one in is_junk_record.items() if not is_junk_one]
+    if not abstracts:
+        raise SystemExit("the sample holds no abstract: the share cleared has no value")
+    found = sum(calls[work] for work in junk)
+    cleared = sum(not calls[work] for work in abstracts)
+    sensitivity = _format_rate(found, len(junk)) if junk else None
+    specificity = _format_rate(cleared, len(abstracts))
+    return {
+        "usages": len(item_ids),
+        "records": len(is_junk_record),
+        "junk_records": len(junk),
+        "junk_usages": sum(
+            is_junk_usage(labels.items[item_id].verdict, labels.items[item_id].sentence)
+            for item_id in item_ids
+        ),
+        "sensitivity": sensitivity,
+        "specificity": specificity,
+        "bar": {"sensitivity": SENSITIVITY_BAR, "specificity": SPECIFICITY_BAR},
+        "meets_bar": cleared / len(abstracts) >= SPECIFICITY_BAR
+        and (not junk or found / len(junk) >= SENSITIVITY_BAR),
+    }
+
+
+def score_topup(
+    catalog: CatalogConfig, gate_folder: Path, folder: Path, new_labels: JunkLabels
+) -> tuple[dict[str, Any], pl.DataFrame]:
+    """A top-up's results and its exclusions table (the amendment of 2026-11-29).
+
+    ``folder`` holds the top-up's draw and ``new_labels`` its items' labels; a usage labelled
+    before the top-up keeps the label of the catalog's labels file. The call is read on the
+    sample's records against its bar, each flagged download cell fails at 9 junk usages of its
+    40, and the exclusions are the downloads' drawn usages from records called junk, of every
+    word. Under the bar the results wait for the author's decision.
+
+    Raises:
+        SystemExit: if the gate's exclusions do not cover every word, the top-up was judged under
+            another codebook than the gate's labels, or the sample or a cell is not as drawn.
+    """
+    gate = json.loads((gate_folder / "results.json").read_text())
+    if gate["exclusions"]["scope"] != EVERY_WORD:
+        raise SystemExit("a top-up's exclusions are written for a gate that excludes every word")
+    known = load_junk_labels(catalog)
+    if known.codebook_sha256 != new_labels.codebook_sha256:
+        raise SystemExit("the top-up was judged under another codebook than the gate's labels")
+    labels = JunkLabels(codebook_sha256=known.codebook_sha256, items=known.items | new_labels.items)
+    words = {word.lemma: word for word in load_words(catalog)}
+    key = json.loads((folder / "key.json").read_text())
+    drawn = load_drawn_calls(catalog, downloads=True)
+    calls = dict(drawn.select("work_id", "predicted_junk").unique().iter_rows())
+    sample = score_topup_sample(key["sample"], labels, calls)
+    flagged = find_flagged_cells(load_download_junk_cells(catalog), words)
+    cells = score_cells(flagged, labels, folder)
+    exclusions = build_exclusions(drawn, set(drawn["word"]))
+    failed = sum(cell["fails"] for cell in cells)
+    results = {
+        "sample": sample,
+        "cells": {"fails_at": CELL_FAILING_JUNK, "confirmed": cells, "failed": failed},
+        "exclusions": {
+            "scope": EVERY_WORD,
+            "usages": exclusions.height,
+            "by_word_and_decade": count_exclusions(exclusions, drawn, words),
+        },
+        "waits_for_the_author": not sample["meets_bar"],
+        "passes": sample["meets_bar"] and not failed,
+    }
+    return results, exclusions
+
+
+def check_topup_preregistration(root: Path, folder: Path, amendment: str) -> None:
+    """Refuse to score a top-up from a checkout that does not keep its pre-registration.
+
+    ``check_scoring`` runs on the top-up's draw in ``folder``: the amendment, the scorer, the
+    codebook and the draw's key and counts must be as committed, and the folder must hold no
+    results yet.
+
+    Raises:
+        SystemExit: naming the first rule the checkout breaks.
+    """
+    try:
+        check_scoring(JUNK_GATE, root, folder, amendment, None)
+    except PreregistrationError as exc:
+        raise SystemExit(f"not scored: {exc}") from exc
 
 
 def compute_committed_sha256(path: Path) -> str:
@@ -705,12 +841,49 @@ def run_score(options: argparse.Namespace) -> str:
     )
 
 
+def run_topup(options: argparse.Namespace) -> str:
+    """The ``topup`` mode."""
+    check_topup_preregistration(Path.cwd(), options.folder, options.amendment)
+    catalog = read_catalog()
+    labels = build_labels([options.folder], compute_committed_sha256(CODEBOOK))
+    results, exclusions = score_topup(catalog, GATE_FOLDER, options.folder, labels)
+    path = save_junk_exclusions_topup(catalog, options.folder.name, exclusions)
+    (options.folder / "labels.json").write_text(
+        labels.model_dump_json(indent=1) + "\n", encoding="utf-8"
+    )
+    _write_json(options.folder / "results.json", {"amendment": options.amendment} | results)
+    sample = results["sample"]
+    found = sample["sensitivity"]
+    junk_found = "no junk record" if found is None else f"{found['count']} of {found['of']}"
+    cleared = sample["specificity"]
+    failed_cells = [
+        f"{cell['word']} {cell['decade']}"
+        for cell in results["cells"]["confirmed"]
+        if cell["fails"]
+    ]
+    if results["waits_for_the_author"]:
+        verdict = "the call is under its bar: the author decides"
+    else:
+        verdict = f"the top-up {'passes' if results['passes'] else 'fails'}"
+    return "\n".join(
+        [
+            f"the sample: {sample['records']} records, {sample['junk_records']} junk; junk found "
+            f"{junk_found}; abstracts cleared {cleared['count']} of {cleared['of']}",
+            f"cells: {len(failed_cells)} of {len(results['cells']['confirmed'])} flagged fail "
+            f"{failed_cells}",
+            f"exclusions ({results['exclusions']['scope']}): {exclusions.height} usages in {path}",
+            verdict,
+        ]
+    )
+
+
 MODES: dict[str, Callable[[argparse.Namespace], str]] = {
     "pending": run_pending,
     "calibrate": run_calibrate,
     "labels": run_labels,
     "fresh": run_fresh,
     "score": run_score,
+    "topup": run_topup,
 }
 
 
@@ -734,8 +907,24 @@ def main() -> None:
         type=Path,
         help="the confirmation draw's folder, from the repository's root, when cells are flagged",
     )
+    topup = modes.add_parser("topup", help="a top-up's bar, cells and exclusions")
+    topup.add_argument("folder", type=Path, help="the top-up's draw, from the repository's root")
+    topup.add_argument(
+        "--amendment", required=True, help="the commit that last changed the plan before scoring"
+    )
     options = parser.parse_args()
     sys.stdout.write(MODES[options.mode](options) + "\n")
+
+
+def _format_rate(count: int, total: int) -> dict[str, Any]:
+    """A share of a count with its Wilson interval, as the stage's metrics write one."""
+    rate = compute_rate(count, total)
+    return {
+        "count": rate.count,
+        "of": rate.total,
+        "share": round(rate.share, 4),
+        "interval": [round(rate.low, 4), round(rate.high, 4)],
+    }
 
 
 def _bar(count: int, of: int, bar: int, *, passes: bool) -> dict[str, Any]:

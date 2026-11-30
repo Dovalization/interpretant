@@ -40,6 +40,7 @@ from tests.junk_gate_records import (
     SEALED,
     SyntheticRecord,
     build_label,
+    write_download,
     write_records,
     write_words,
 )
@@ -248,6 +249,34 @@ def test_a_usage_in_two_parts_is_scored_once(corpus: SimpleNamespace) -> None:
     result = run(corpus, StandInServer())
 
     assert result.needed == USAGES
+
+
+def test_a_downloads_own_usages_are_scored_and_counted_apart(corpus: SimpleNamespace) -> None:
+    catalog: CatalogConfig = corpus.catalog
+    run(corpus, StandInServer())
+    regular_scores = load_usage_damage_scores(catalog)
+    regular_metrics = json.loads(catalog.damage_detector_metrics.path.read_text())
+    # The part sorts before every regular one, and record 61 is also a regular record
+    download = [
+        SyntheticRecord(61, 2005, is_junk=False, has_network=False),
+        SyntheticRecord(501, 2005, is_junk=True, has_network=False),
+        SyntheticRecord(502, 2005, is_junk=False, has_network=False),
+    ]
+    write_download(catalog, download, part="aa_2000.attention", scored=())
+    server = StandInServer()
+
+    result = run(corpus, server)
+
+    scores = load_usage_damage_scores(catalog)
+    metrics = json.loads(catalog.damage_detector_metrics.path.read_text())
+    assert result.scored == 2 == len(server.decisions)
+    assert scores.height == USAGES + 2
+    assert scores.join(regular_scores, on=USAGE_KEY, how="semi").equals(regular_scores)
+    assert {name: metrics[name] for name in regular_metrics} == regular_metrics
+    assert metrics["downloads"] == {
+        "usages": 2,
+        "ocr_heavy": {"usages": 1, "share": 0.5, "share_by_decade": {"2000": 0.5}},
+    }
 
 
 def test_the_params_hold_the_revisions_model_and_cut() -> None:

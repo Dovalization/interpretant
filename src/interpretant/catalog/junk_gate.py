@@ -47,8 +47,8 @@ RecordKind = Literal[
 ]
 RecordSentence = Literal["own", "other", "none"]
 RecordDamage = Literal["yes", "no"]
-# The sets whose items are labelled: L, E and the confirmation samples
-LabelledSet = Literal["labelled", "enrichment", "confirmation"]
+# The sets whose items are labelled: L, E, the confirmation samples and a top-up's 300 usages
+LabelledSet = Literal["labelled", "enrichment", "confirmation", "topup"]
 
 
 class Run3Verdict(BaseModel):

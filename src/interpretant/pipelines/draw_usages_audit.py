@@ -128,18 +128,28 @@ def draw_usages_audit(
 
 
 def load_usages_with_decades(
-    catalog: CatalogConfig, columns: Sequence[str] = COLUMNS
+    catalog: CatalogConfig, columns: Sequence[str] = COLUMNS, *, downloads: bool | None = None
 ) -> pl.DataFrame:
-    """The usages table's ``columns`` (the audit's by default), with each row's part and decade."""
-    return pl.concat(
-        [
-            pl.read_parquet(path, columns=list(columns)).with_columns(
-                pl.lit(path.stem).alias("part"),
-                pl.lit(parse_part(path.stem).decade).alias("decade"),
-            )
-            for path in sorted(catalog.usages.path.glob("*.parquet"))
-        ]
-    )
+    """The usages table's ``columns`` (the audit's by default), with each row's part and decade.
+
+    ``downloads`` keeps the word downloads' parts alone when true and the regular samples' alone
+    when false; by default every part is read.
+    """
+    paths = [
+        path
+        for path in sorted(catalog.usages.path.glob("*.parquet"))
+        if downloads is None or parse_part(path.stem).is_download == downloads
+    ]
+    tables = [
+        pl.read_parquet(path, columns=list(columns)).with_columns(
+            pl.lit(path.stem).alias("part"),
+            pl.lit(parse_part(path.stem).decade).alias("decade"),
+        )
+        for path in paths
+    ]
+    if not tables:
+        raise FileNotFoundError(f"no such part of the usages table under {catalog.usages.path}")
+    return pl.concat(tables)
 
 
 def load_texts(catalog: CatalogConfig, samples: list[Sample]) -> dict[str, str]:

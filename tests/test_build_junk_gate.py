@@ -2,7 +2,9 @@
 
 In the 1990s, 60 of 320 records are junk, and *network* (held out) is drawn in all 60 and in 60
 prose records: its cell is half junk where the decade's drawn usages are about a quarter. In the
-2000s, *network* is drawn in 30 junk records only, a cell under 100 drawn usages.
+2000s, *network* is drawn in 30 junk records only, a cell under 100 drawn usages. Two downloads of
+*attention* are then added: the regular samples' tables must not change, and the downloads get
+their own.
 """
 
 from __future__ import annotations
@@ -15,14 +17,20 @@ from types import SimpleNamespace
 import polars as pl
 import pytest
 import yaml
+from scipy.stats import binom
 
 from interpretant.catalog.config import read_catalog
 from interpretant.catalog.junk_gate import JunkLabel, JunkLabels, load_junk_cells, save_junk_labels
+from interpretant.catalog.junk_gate_tables import (
+    load_download_junk_cells,
+    load_download_junk_scores,
+)
 from interpretant.pipelines.build_junk_gate import (
     OcrSettings,
     ScreenSettings,
     build_calls,
     build_junk_gate,
+    call_download_records,
 )
 from interpretant.pipelines.params import DecisionSettings
 from interpretant.review.junk_gate import GATED_CELL_USAGES
@@ -31,6 +39,7 @@ from tests.junk_gate_records import (
     SyntheticRecord,
     build_label,
     work_id,
+    write_download,
     write_records,
     write_words,
 )
@@ -121,6 +130,49 @@ def gate(tmp_path_factory: pytest.TempPathFactory) -> SimpleNamespace:
     save_junk_labels(catalog, labels)
     result = build_junk_gate(catalog, DECISION, SCREEN, OCR, process_count=1)
     return SimpleNamespace(catalog=catalog, labels=labels, result=result)
+
+
+def build_downloads() -> dict[str, list[SyntheticRecord]]:
+    """Two downloads of *attention*.
+
+    The 2000s' holds 80 junk and 50 prose records of its own, and copies of two regular records:
+    1001 (junk, one of L's) and 1100 (prose). The 1990s' holds 50 prose records.
+    """
+    heavy = [
+        SyntheticRecord(number, 2005, is_junk=number <= 5080, has_network=False)
+        for number in range(5001, 5131)
+    ]
+    copies = [
+        SyntheticRecord(1001, 2005, is_junk=True, has_network=True),
+        SyntheticRecord(1100, 2005, is_junk=False, has_network=False),
+    ]
+    small = [
+        SyntheticRecord(number, 1995, is_junk=False, has_network=False)
+        for number in range(5201, 5251)
+    ]
+    return {"ai_2000.attention": heavy + copies, "ai_1990.attention": small}
+
+
+@pytest.fixture(scope="module")
+def topped_up(tmp_path_factory: pytest.TempPathFactory) -> SimpleNamespace:
+    """The synthetic corpus with the stage run on it, before and after two downloads are added."""
+    folder = tmp_path_factory.mktemp("junk_gate_downloads")
+    shutil.copy(REPOSITORY / "catalog.yaml", folder / "catalog.yaml")
+    catalog = read_catalog(folder / "catalog.yaml")
+    write_words(catalog)
+    save_junk_labels(catalog, build_labels(write_records(catalog, build_records())))
+    build_junk_gate(catalog, DECISION, SCREEN, OCR, process_count=1)
+    tables = [catalog.junk_scores.path, catalog.usage_ocr_scores.path, catalog.junk_cells.path]
+    before = {path.name: path.read_bytes() for path in tables}
+    metrics_before = json.loads(catalog.junk_gate_metrics.path.read_text())
+    for part, records in build_downloads().items():
+        write_download(
+            catalog, records, part=part, scored={r.number for r in records if r.number > 5000}
+        )
+    result = build_junk_gate(catalog, DECISION, SCREEN, OCR, process_count=1)
+    return SimpleNamespace(
+        catalog=catalog, tables=tables, before=before, metrics_before=metrics_before, result=result
+    )
 
 
 def read_cells(gate: SimpleNamespace) -> dict[tuple[str, int], dict[str, object]]:
@@ -260,6 +312,107 @@ def test_a_record_the_screen_could_call_junk_without_a_confirming_score_is_refus
         build_calls(
             records, labelled, [f"source-{n % 6}" for n in range(40)], screen, confirm, DECISION
         )
+
+
+def test_without_a_download_the_downloads_tables_are_empty(gate: SimpleNamespace) -> None:
+    assert load_download_junk_scores(gate.catalog).is_empty()
+    assert load_download_junk_cells(gate.catalog).is_empty()
+    assert "downloads" not in json.loads(gate.catalog.junk_gate_metrics.path.read_text())
+    assert gate.result.download_record_count == 0
+
+
+def test_a_download_changes_nothing_of_the_regular_samples(topped_up: SimpleNamespace) -> None:
+    after = {path.name: path.read_bytes() for path in topped_up.tables}
+    metrics = json.loads(topped_up.catalog.junk_gate_metrics.path.read_text())
+
+    assert after == topped_up.before
+    assert set(metrics) == {*topped_up.metrics_before, "downloads"}
+    assert {name: metrics[name] for name in topped_up.metrics_before} == topped_up.metrics_before
+    assert topped_up.result.record_count == 470
+
+
+def test_a_download_record_of_the_regular_samples_keeps_its_call(
+    topped_up: SimpleNamespace,
+) -> None:
+    regular = pl.read_parquet(topped_up.catalog.junk_scores.path)
+    downloads = load_download_junk_scores(topped_up.catalog)
+    copies = [work_id(1001), work_id(1100)]
+
+    assert downloads.height == 132 + 50
+    assert downloads.filter(pl.col("work_id").is_in(copies)).equals(
+        regular.filter(pl.col("work_id").is_in(copies))
+    )
+    assert downloads.filter(pl.col("work_id") == work_id(1001))["fold"].item() is not None
+
+
+def test_a_new_download_record_is_called_by_the_cut_offs_set_on_all_of_l(
+    topped_up: SimpleNamespace,
+) -> None:
+    metrics = json.loads(topped_up.catalog.junk_gate_metrics.path.read_text())
+    cut_offs = metrics["predictor"]["cut_offs"]
+    new = load_download_junk_scores(topped_up.catalog).filter(
+        pl.col("work_id").str.extract(r"W(\d+)$").cast(pl.Int64) > 5000
+    )
+
+    expected = (new["screen_probability"] >= cut_offs["screen"]["final"]) & (
+        new["confirm_probability"] >= cut_offs["confirm"]["final"]
+    )
+
+    assert new.height == 180
+    assert new["fold"].null_count() == 180
+    assert new["predicted_junk"].equals(expected)
+    assert 78 <= new["predicted_junk"].sum() <= 86
+
+
+def test_a_download_cell_is_screened_against_the_regular_decade_rate(
+    topped_up: SimpleNamespace,
+) -> None:
+    regular = pl.read_parquet(topped_up.catalog.junk_cells.path)
+    rates = dict(regular.select("decade", "decade_rate").unique().iter_rows())
+    cells = {
+        (row["word"], row["decade"]): row
+        for row in load_download_junk_cells(topped_up.catalog).iter_rows(named=True)
+    }
+
+    assert set(cells) == {("attention", 1990), ("attention", 2000)}
+    heavy, small = cells["attention", 2000], cells["attention", 1990]
+    assert heavy["drawn"] == 132
+    assert heavy["decade_rate"] == rates[2000]
+    assert heavy["tail_probability"] == pytest.approx(
+        binom.sf(heavy["predicted_junk"] - 1, 132, rates[2000])
+    )
+    assert heavy["flagged"]
+    assert small["drawn"] == 50
+    assert not small["gated"]
+    assert not small["flagged"]
+    assert topped_up.result.download_flagged_count == 1
+
+
+def test_the_metrics_report_the_downloads_apart(topped_up: SimpleNamespace) -> None:
+    downloads = json.loads(topped_up.catalog.junk_gate_metrics.path.read_text())["downloads"]
+
+    assert downloads["records"]["behind_drawn_usages"] == 182
+    assert downloads["records"]["in_regular_samples"] == 2
+    assert downloads["usages"]["drawn"] == 182
+    assert downloads["cells"]["gated"] == 1
+    assert [(cell["word"], cell["decade"]) for cell in downloads["cells"]["flagged_cells"]] == [
+        ("attention", 2000)
+    ]
+
+
+def test_a_download_record_without_a_screening_score_is_refused() -> None:
+    regular = pl.DataFrame({"work_id": [work_id(number) for number in range(1, 41)]})
+    labelled = regular.with_row_index("row").with_columns(
+        is_junk=pl.col("row") < 4, in_labelled_sample=pl.col("row") < 30
+    )
+    screen = regular.with_columns(probability=pl.Series([0.9] * 4 + [0.1] * 36))
+    calls = build_calls(
+        regular, labelled, [f"source-{n % 6}" for n in range(40)], screen, screen, DECISION
+    )
+    downloads = pl.DataFrame({"work_id": [work_id(1), work_id(99)]})
+
+    with pytest.raises(ValueError, match="1 records have no screening score"):
+        call_download_records(downloads, calls, screen, screen)
 
 
 def test_the_gates_settings_in_params_yaml_are_the_preregistered_ones() -> None:

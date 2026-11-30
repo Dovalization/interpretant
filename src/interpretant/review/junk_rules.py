@@ -40,7 +40,13 @@ CELLS_SCHEMA = pl.Schema(
 )
 
 
-def screen_cells(drawn: pl.DataFrame, *, min_drawn_usages: int, alpha: float) -> pl.DataFrame:
+def screen_cells(
+    drawn: pl.DataFrame,
+    *,
+    min_drawn_usages: int,
+    alpha: float,
+    decade_rates: pl.DataFrame | None = None,
+) -> pl.DataFrame:
     """Each cell's drawn usages, those from records called junk, and whether the screen flags it.
 
     ``drawn`` has one row per drawn usage: ``word``, ``decade`` and ``predicted_junk`` (whether
@@ -50,11 +56,23 @@ def screen_cells(drawn: pl.DataFrame, *, min_drawn_usages: int, alpha: float) ->
     chance of x or more such usages in a binomial draw of its size at rate q, and it is flagged
     when that is under ``alpha``. A cell under the size is never flagged and has no tail
     probability. One row per cell (``CELLS_SCHEMA``), sorted by word and decade.
+
+    ``decade_rates`` (a ``decade`` and its ``decade_rate`` per row) takes the place of the usages'
+    own rates: a word download's cells are screened against the regular samples' rates.
+
+    Raises:
+        ValueError: if ``decade_rates`` lacks a decade of the usages.
     """
     usages = drawn.select("word", pl.col("decade").cast(pl.Int64), "predicted_junk")
-    rates = usages.group_by("decade").agg(
-        pl.col("predicted_junk").mean().cast(pl.Float64).alias("decade_rate")
-    )
+    if decade_rates is None:
+        rates = usages.group_by("decade").agg(
+            pl.col("predicted_junk").mean().cast(pl.Float64).alias("decade_rate")
+        )
+    else:
+        rates = decade_rates.select(pl.col("decade").cast(pl.Int64), "decade_rate")
+        missing = sorted(set(usages["decade"]) - set(rates["decade"]))
+        if missing:
+            raise ValueError(f"no decade rate for the decades {missing}")
     cells = (
         usages.group_by("word", "decade")
         .agg(

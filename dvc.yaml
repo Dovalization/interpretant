@@ -372,6 +372,8 @@ stages:
       - ${junk_scores.path}
       - ${usage_ocr_scores.path}
       - ${junk_cells.path}
+      - ${download_junk_scores.path}
+      - ${download_junk_cells.path}
     metrics:
       # Kept in git, with words by their reported names only
       - ${junk_gate_metrics.path}:

@@ -23,7 +23,8 @@ from interpretant.review.junk_gate import DRAW_SETS, DrawSet
     type=click.Choice(DRAW_SETS),
     default="sample",
     show_default=True,
-    help="sample: L and E; run3: run 3's records; confirmation: the flagged cells' samples.",
+    help="sample: L and E; run3: run 3's records; confirmation: the flagged cells' samples; "
+    "topup: the word downloads' sample and their flagged cells' samples.",
 )
 @click.option(
     "--catalog",
@@ -42,8 +43,9 @@ def draw_junk_gate_command(
     sample: the labelled sample (each decade's 500 drawn usages with the smallest keys) and the
     enrichment set (200 records of each stratum likely to be junk), together; run3: run 3's 200
     judged records with the text they had then; confirmation: 40 drawn usages of each cell the
-    screen flags, reusing the labels already made. Writes the items in batches (batch_NN.jsonl:
-    they quote the corpus and stay out of git), key.json and counts.json.
+    screen flags, reusing the labels already made; topup: the word downloads' 300 drawn usages
+    with the smallest keys and 40 of each download cell the screen flags. Writes the items in
+    batches (batch_NN.jsonl: they quote the corpus and stay out of git), key.json and counts.json.
     """
     run_on_command_line(
         f"draw-junk-gate {draw_set}",

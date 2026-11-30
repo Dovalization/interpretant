@@ -4,7 +4,9 @@ Every draw takes the smallest draw keys (``usages.identifiers.build_draw_key``) 
 so whether a usage is drawn depends on its own key, never on row order. The labelled sample L takes
 each decade's drawn usages with the smallest keys; the enrichment set E takes the records of each
 stratum likely to be junk with the smallest keys, skipping L's records; the confirmation samples
-take each flagged cell's drawn usages with the smallest keys. An item shows a record's kept text,
+take each flagged cell's drawn usages with the smallest keys; a top-up takes the word downloads'
+drawn usages with the smallest keys, over all words and decades, and its flagged cells' samples.
+An item shows a record's kept text,
 cut to length, with the drawn usage's sentence between ⟦ and ⟧, and nothing else: the judges see
 no word, field, decade or year. The key maps each item to its usage, words by their reported names.
 """
@@ -25,16 +27,18 @@ from interpretant.corpus.sentence_view import merge_ranges
 from interpretant.review.usages_audit import build_with_keys
 from interpretant.usages.identifiers import build_draw_key
 
-DrawSet = Literal["sample", "run3", "confirmation"]
-DRAW_SETS: tuple[DrawSet, ...] = ("sample", "run3", "confirmation")
+DrawSet = Literal["sample", "run3", "confirmation", "topup"]
+DRAW_SETS: tuple[DrawSet, ...] = ("sample", "run3", "confirmation", "topup")
 # The seeds and sizes are pre-registered (docs/junk_gate.md), so they live here, not in params.yaml
 LABELLED_SEED = 20261401
 ENRICHMENT_SEED = 20261402
 CONFIRMATION_SEED = 20261404
 ORDER_SEED = 20261405
+TOPUP_SEED = 20261410
 LABELLED_PER_DECADE = 500
 ENRICHMENT_PER_STRATUM = 200
 CONFIRMATION_PER_CELL = 40
+TOPUP_USAGES = 300
 # A repository-only record shorter than this, in kept characters, belongs to E's third stratum
 SHORT_RECORD_CHARACTERS = 500
 # The screen gates the cells with at least this many drawn usages
@@ -192,6 +196,14 @@ def draw_confirmation(
     )
 
 
+def draw_topup_sample(drawn: pl.DataFrame, *, seed: int, size: int) -> pl.DataFrame:
+    """The ``size`` drawn usages with the smallest keys, over all words and decades, in key order.
+
+    ``drawn`` holds the word downloads' drawn usages (the gate's amendment of 2026-11-29).
+    """
+    return build_with_keys(drawn, seed).sort("key").head(size)
+
+
 def build_items(
     samples: Sequence[Mapping[str, Any]],
     texts: Mapping[str, str],
@@ -247,26 +259,42 @@ def build_confirmation_items(
     usages as item ids in key order (``cells``: word by its reported name, decade, ids), the
     cells sorted by word and decade.
     """
-    labelled = {
-        (label.work_id, label.word, label.content_key): item_id
-        for item_id, label in labels.items.items()
-    }
     rows = chosen.to_dicts()
-    new = [row | {"set": "confirmation"} for row in rows if _identity(row, words) not in labelled]
-    items, entries = build_items(new, texts, removals, words, prefix="C")
-    item_ids = labelled | {
-        (entry["work_id"], entry["word"], entry["content_key"]): item_id
-        for item_id, entry in entries.items()
-    }
-    cells: dict[tuple[str, int], list[str]] = {}
-    for row in rows:
-        cell = (words[row["word"]].reported_name, row["decade"])
-        cells.setdefault(cell, []).append(item_ids[_identity(row, words)])
-    listed = [
-        {"word": word, "decade": decade, "items": cells[word, decade]}
-        for word, decade in sorted(cells)
+    items, entries, item_ids = _build_unlabelled_items(
+        [row | {"set": "confirmation"} for row in rows], labels, texts, removals, words, prefix="C"
+    )
+    return items, {"items": entries, "cells": _list_cells(rows, item_ids, words)}
+
+
+def build_topup_items(
+    sample: pl.DataFrame,
+    chosen: pl.DataFrame,
+    labels: JunkLabels,
+    texts: Mapping[str, str],
+    removals: Mapping[str, Sequence[Removal]],
+    words: Mapping[str, Word],
+) -> tuple[list[dict[str, str]], dict[str, Any]]:
+    """Items for a top-up's usages not yet labelled, and a key listing the usages of each use.
+
+    ``sample`` is the top-up's sample of the downloads' drawn usages, in key order, and ``chosen``
+    its flagged cells' confirmation usages. A usage in both is one item, of the set ``topup``; a
+    usage that already has a label keeps it and gets no item. The key holds the new items' entries
+    (``items``, numbered ``T0001`` on), the sample's usages as item ids in key order (``sample``)
+    and each cell's (``cells``, as the confirmation's key lists them).
+    """
+    sample_rows, cell_rows = sample.to_dicts(), chosen.to_dicts()
+    in_sample = {_identity(row, words) for row in sample_rows}
+    rows = [row | {"set": "topup"} for row in sample_rows] + [
+        row | {"set": "confirmation"} for row in cell_rows if _identity(row, words) not in in_sample
     ]
-    return items, {"items": entries, "cells": listed}
+    items, entries, item_ids = _build_unlabelled_items(
+        rows, labels, texts, removals, words, prefix="T"
+    )
+    return items, {
+        "items": entries,
+        "sample": [item_ids[_identity(row, words)] for row in sample_rows],
+        "cells": _list_cells(cell_rows, item_ids, words),
+    }
 
 
 def build_run3_items(
@@ -342,6 +370,48 @@ def count_sample(
         "enrichment_strata": dict(strata_sizes),
         "held_out_words": sum(word.held_out for word in words.values()),
     }
+
+
+def _build_unlabelled_items(
+    rows: Sequence[Mapping[str, Any]],
+    labels: JunkLabels,
+    texts: Mapping[str, str],
+    removals: Mapping[str, Sequence[Removal]],
+    words: Mapping[str, Word],
+    *,
+    prefix: str,
+) -> tuple[list[dict[str, str]], dict[str, dict[str, Any]], dict[tuple[str, str, str], str]]:
+    """Items and key entries for the rows without a label, and every usage's item id.
+
+    The item ids come by usage (``_identity``): a labelled usage's is its label's.
+    """
+    labelled = {
+        (label.work_id, label.word, label.content_key): item_id
+        for item_id, label in labels.items.items()
+    }
+    new = [row for row in rows if _identity(row, words) not in labelled]
+    items, entries = build_items(new, texts, removals, words, prefix=prefix)
+    item_ids = labelled | {
+        (entry["work_id"], entry["word"], entry["content_key"]): item_id
+        for item_id, entry in entries.items()
+    }
+    return items, entries, item_ids
+
+
+def _list_cells(
+    rows: Sequence[Mapping[str, Any]],
+    item_ids: Mapping[tuple[str, str, str], str],
+    words: Mapping[str, Word],
+) -> list[dict[str, Any]]:
+    """Each cell's usages as item ids, in the rows' order; the cells sorted by word and decade."""
+    cells: dict[tuple[str, int], list[str]] = {}
+    for row in rows:
+        cell = (words[row["word"]].reported_name, row["decade"])
+        cells.setdefault(cell, []).append(item_ids[_identity(row, words)])
+    return [
+        {"word": word, "decade": decade, "items": cells[word, decade]}
+        for word, decade in sorted(cells)
+    ]
 
 
 def _find_kept_span(text: str, removals: Sequence[Removal], sentence: Span) -> Span:

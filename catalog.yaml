@@ -234,11 +234,28 @@ junk_cells:
   path: data/processed/junk_gate/cells.parquet
   format: parquet
 
+# The same two tables for the word downloads (step 8; the gate's amendment of 2026-11-29): each
+# record behind a download's drawn usage with its call, and each downloaded word and decade's cell,
+# screened against the regular samples' decade rates.
+download_junk_scores:
+  path: data/processed/junk_gate/download_records.parquet
+  format: parquet
+
+download_junk_cells:
+  path: data/processed/junk_gate/download_cells.parquet
+  format: parquet
+
 # The usages the measures leave out, a work and a word per row: predicted junk of the words with a
 # failing cell, or of every word when a decade fails. The gate's scorer writes it once, so it is
 # registered in DVC beside the gate's other results (`exclusions.parquet.dvc`).
 junk_exclusions:
   path: data/review/junk_gate/exclusions.parquet
+  format: parquet
+
+# The exclusions each top-up adds for its downloads, one file per top-up named after its draw's
+# folder, written once by the gate's scorer and registered with dvc add.
+junk_exclusions_topups:
+  path: data/review/junk_gate/exclusions_topups
   format: parquet
 
 # The gate's counts for the datasheet and the run log, with held-out words under their sealed names.

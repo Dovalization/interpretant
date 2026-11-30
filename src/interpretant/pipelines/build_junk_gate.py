@@ -10,6 +10,12 @@ OpenAlex staging table's ISSN-L or source name), against the judges' labels (``j
 records are called by their own fold's cut-offs, every other record by the cut-offs set on all of
 L. The screen flags the cells with more drawn usages from records called junk than their decade's
 rate gives by chance. The metrics name words by their reported names only.
+
+All of this reads the regular samples alone, so a word download changes none of it (step 8; the
+amendment of 2026-11-29). The downloads get tables of their own: each record behind a download's
+drawn usage keeps the call it has as a record of the regular samples, or is called by the cut-offs
+set on all of L, and each downloaded word and decade is a cell screened against the regular
+samples' decade rate.
 """
 
 from __future__ import annotations
@@ -20,6 +26,7 @@ from typing import Any
 
 import numpy as np
 import polars as pl
+from numpy.typing import NDArray
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
@@ -27,11 +34,15 @@ from interpretant.catalog.abstracts import abstracts_parts, load_abstracts_part
 from interpretant.catalog.config import CatalogConfig
 from interpretant.catalog.junk_gate import JunkLabels, load_junk_labels
 from interpretant.catalog.junk_gate_tables import (
+    JUNK_SCORES_COLUMNS,
+    save_download_junk_cells,
+    save_download_junk_scores,
     save_junk_cells,
     save_junk_gate_metrics,
     save_junk_scores,
     save_usage_ocr_scores,
 )
+from interpretant.catalog.parts import parse_part
 from interpretant.catalog.record_decisions import load_decisions
 from interpretant.catalog.staging import load_staging_table
 from interpretant.catalog.usages import load_usages_part
@@ -151,8 +162,21 @@ class Calls:
 
 
 @dataclass(frozen=True)
+class DownloadScreen:
+    """The downloads' records with their calls, their drawn usages' count, and their cells."""
+
+    scores: pl.DataFrame
+    usage_count: int
+    cells: pl.DataFrame
+
+
+@dataclass(frozen=True)
 class JunkGateResult:
-    """What the stage wrote: its records and usages, the call's quality and the screen."""
+    """What the stage wrote: its records and usages, the call's quality and the screen.
+
+    The counts are the regular samples'; ``download_record_count`` and the two after it are the
+    word downloads'.
+    """
 
     record_count: int
     usage_count: int
@@ -160,6 +184,9 @@ class JunkGateResult:
     quality: CallQuality
     gated_count: int
     flagged_count: int
+    download_record_count: int
+    download_gated_count: int
+    download_flagged_count: int
 
 
 def build_junk_gate(
@@ -173,13 +200,18 @@ def build_junk_gate(
 ) -> JunkGateResult:
     """Call every record behind a drawn usage, score every drawn usage, screen the cells, write all.
 
+    The regular samples' tables and metrics are built from the regular parts alone; the word
+    downloads' records and cells are written beside them.
+
     Raises:
-        FileNotFoundError: if the abstracts table has no part, or an input is missing.
+        FileNotFoundError: if the abstracts table has no regular part, or an input is missing.
         ValueError: if a record behind a drawn usage lacks its text or its screening score, one
             of L's records or a record the screening model could call junk lacks its confirming
             score, or a labelled usage is not a drawn usage of the table.
     """
-    parts = abstracts_parts(catalog)
+    every_part = abstracts_parts(catalog)
+    parts = [part for part in every_part if not parse_part(part).is_download]
+    download_parts = [part for part in every_part if parse_part(part).is_download]
     if not parts:
         raise FileNotFoundError(f"no part of the abstracts table under {catalog.abstracts.path}")
     words = {word.lemma: word for word in load_words(catalog)}
@@ -191,12 +223,14 @@ def build_junk_gate(
     labelled = find_labelled_rows(records, record_labels.table)
     progress.stage("calling the records and screening the cells")
     root = catalog.record_decisions.path
+    screen_decisions = load_decisions(root, "screen")
+    confirm_decisions = load_decisions(root, "confirm")
     calls = build_calls(
         records,
         labelled,
         build_sources(load_sources(catalog, records)),
-        load_decisions(root, "screen"),
-        load_decisions(root, "confirm"),
+        screen_decisions,
+        confirm_decisions,
         decision,
     )
     scores = calls.scores
@@ -217,10 +251,17 @@ def build_junk_gate(
         "ocr": _report_ocr(items),
         "cells": _report_cells(cells, words),
     }
+    downloads = screen_downloads(
+        catalog, download_parts, calls, cells, screen_decisions, confirm_decisions, screen
+    )
+    if download_parts:
+        metrics["downloads"] = _report_downloads(downloads, scores, words)
     progress.stage("writing the tables")
     save_junk_scores(catalog, scores)
     save_usage_ocr_scores(catalog, usages.select(_USAGE_OCR_COLUMNS))
     save_junk_cells(catalog, cells)
+    save_download_junk_scores(catalog, downloads.scores)
+    save_download_junk_cells(catalog, downloads.cells)
     save_junk_gate_metrics(catalog, metrics)
     return JunkGateResult(
         record_count=records.height,
@@ -229,6 +270,85 @@ def build_junk_gate(
         quality=quality,
         gated_count=int(cells["gated"].sum()),
         flagged_count=int(cells["flagged"].sum()),
+        download_record_count=downloads.scores.height,
+        download_gated_count=int(downloads.cells["gated"].sum()),
+        download_flagged_count=int(downloads.cells["flagged"].sum()),
+    )
+
+
+def screen_downloads(
+    catalog: CatalogConfig,
+    parts: Sequence[str],
+    calls: Calls,
+    regular_cells: pl.DataFrame,
+    screen: pl.DataFrame,
+    confirm: pl.DataFrame,
+    settings: ScreenSettings,
+) -> DownloadScreen:
+    """The word downloads' records with their calls, and their cells screened.
+
+    ``parts`` are the download parts. A cell is a downloaded word in a decade, over that word's
+    download cells; its rate q is the decade's in the regular samples (``regular_cells``).
+
+    Raises:
+        ValueError: if a download record has no screening score, one the screening model could
+            call junk has no confirming score, or a download's decade has no regular rate.
+    """
+    drawn = [
+        load_usages_part(catalog, part, ["work_id", "word", "drawn"])
+        .filter("drawn")
+        .select("work_id", "word", pl.lit(parse_part(part).decade, dtype=pl.Int64).alias("decade"))
+        for part in parts
+    ]
+    usages = pl.concat(
+        [
+            pl.DataFrame(
+                schema={"work_id": pl.String(), "word": pl.String(), "decade": pl.Int64()}
+            ),
+            *drawn,
+        ]
+    )
+    scores = call_download_records(usages.select("work_id").unique(), calls, screen, confirm)
+    cells = screen_cells(
+        usages.join(scores.select("work_id", "predicted_junk"), on="work_id"),
+        min_drawn_usages=settings.min_drawn_usages,
+        alpha=settings.alpha,
+        decade_rates=regular_cells.select("decade", "decade_rate").unique(),
+    )
+    return DownloadScreen(scores=scores, usage_count=usages.height, cells=cells)
+
+
+def call_download_records(
+    records: pl.DataFrame, calls: Calls, screen: pl.DataFrame, confirm: pl.DataFrame
+) -> pl.DataFrame:
+    """Each download record's call (``JUNK_SCORES_COLUMNS``), sorted by work id.
+
+    A record that is also a record of the regular samples keeps its row of ``calls``. Any other
+    is called junk when both models' probabilities reach the cut-offs set on all of L; it has no
+    fold.
+
+    Raises:
+        ValueError: if a record has no screening score, or a record the screening model could
+            call junk has no confirming score.
+    """
+    known = calls.scores.join(records, on="work_id", how="semi")
+    joined = _join_decisions(records.join(calls.scores, on="work_id", how="anti"), screen, confirm)
+    screen_probability = joined["screen_probability"].to_numpy()
+    confirm_probability = joined["confirm_probability"].fill_null(np.nan).to_numpy()
+    _check_confirmed(screen_probability, confirm_probability, calls.screen_cut_offs)
+    predicted = call_by_agreement(
+        screen_probability,
+        confirm_probability,
+        np.full(joined.height, -1, dtype=np.int64),
+        calls.screen_cut_offs,
+        calls.confirm_cut_offs,
+    )
+    called = joined.with_columns(
+        pl.Series("predicted_junk", predicted, dtype=pl.Boolean()),
+        pl.lit(None, dtype=pl.Int64).alias("fold"),
+    )
+    return pl.concat([known.cast(JUNK_SCORES_COLUMNS), called.cast(JUNK_SCORES_COLUMNS)]).sort(
+        "work_id"
     )
 
 
@@ -381,15 +501,7 @@ def build_calls(
         ValueError: if a record has no screening score, or one of L's records or a record the
             screening model could call junk has no confirming score.
     """
-    joined = (
-        records.select("work_id")
-        .join(screen.rename({"probability": "screen_probability"}), on="work_id", how="left")
-        .join(confirm.rename({"probability": "confirm_probability"}), on="work_id", how="left")
-        .sort("work_id")
-    )
-    missing = joined["screen_probability"].null_count()
-    if missing:
-        raise ValueError(f"{missing} records have no screening score: run score-records")
+    joined = _join_decisions(records, screen, confirm)
     screen_probability = joined["screen_probability"].to_numpy()
     confirm_probability = joined["confirm_probability"].fill_null(np.nan).to_numpy()
     in_sample = labelled.filter("in_labelled_sample")
@@ -408,14 +520,7 @@ def build_calls(
         )
         for probability in (screen_probability, confirm_probability)
     ]
-    unconfirmed = int(
-        ((screen_probability >= cut_offs[0].lowest) & np.isnan(confirm_probability)).sum()
-    )
-    if unconfirmed:
-        raise ValueError(
-            f"{unconfirmed} records the screening model could call junk have no confirming "
-            "score: run score-records"
-        )
+    _check_confirmed(screen_probability, confirm_probability, cut_offs[0])
     folds = np.full(records.height, -1, dtype=np.int64)
     folds[rows] = sample_folds
     predicted = call_by_agreement(screen_probability, confirm_probability, folds, *cut_offs)
@@ -424,6 +529,46 @@ def build_calls(
         pl.when(pl.Series(folds) >= 0).then(pl.Series(folds)).alias("fold"),
     )
     return Calls(scores=scores, screen_cut_offs=cut_offs[0], confirm_cut_offs=cut_offs[1])
+
+
+def _join_decisions(
+    records: pl.DataFrame, screen: pl.DataFrame, confirm: pl.DataFrame
+) -> pl.DataFrame:
+    """The records' two probabilities, sorted by work id; the confirming one null where unscored.
+
+    Raises:
+        ValueError: if a record has no screening score.
+    """
+    joined = (
+        records.select("work_id")
+        .join(screen.rename({"probability": "screen_probability"}), on="work_id", how="left")
+        .join(confirm.rename({"probability": "confirm_probability"}), on="work_id", how="left")
+        .sort("work_id")
+    )
+    missing = joined["screen_probability"].null_count()
+    if missing:
+        raise ValueError(f"{missing} records have no screening score: run score-records")
+    return joined
+
+
+def _check_confirmed(
+    screen_probability: NDArray[np.float64],
+    confirm_probability: NDArray[np.float64],
+    screen_cut_offs: CutOffs,
+) -> None:
+    """Refuse records the screening model could call junk that the confirming model did not score.
+
+    Raises:
+        ValueError: naming how many there are.
+    """
+    unconfirmed = int(
+        ((screen_probability >= screen_cut_offs.lowest) & np.isnan(confirm_probability)).sum()
+    )
+    if unconfirmed:
+        raise ValueError(
+            f"{unconfirmed} records the screening model could call junk have no confirming "
+            "score: run score-records"
+        )
 
 
 def build_labelled_items(
@@ -544,6 +689,26 @@ def _report_predictor(
             }
             for decade, difference in compute_corrections(items).items()
         },
+    }
+
+
+def _report_downloads(
+    downloads: DownloadScreen, regular_scores: pl.DataFrame, words: Mapping[str, Word]
+) -> dict[str, Any]:
+    """The word downloads' records, drawn usages and cells, as the regular samples' are reported."""
+    scores = downloads.scores
+    return {
+        "records": {
+            "behind_drawn_usages": scores.height,
+            "in_regular_samples": scores.join(regular_scores, on="work_id", how="semi").height,
+            "called_junk": int(scores["predicted_junk"].sum()),
+            "confirmed_records": int(scores["confirm_probability"].is_not_null().sum()),
+        },
+        "usages": {
+            "drawn": downloads.usage_count,
+            "from_records_called_junk": int(downloads.cells["predicted_junk"].sum()),
+        },
+        "cells": _report_cells(downloads.cells, words),
     }
 
 

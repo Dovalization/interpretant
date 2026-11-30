@@ -5,14 +5,17 @@ E together: worker processes describe, part by part, each record behind a drawn 
 ranges, whether a finite verb lies outside them, the repository-only flag and its kept length), and
 the draws themselves are ``review.junk_gate``'s. Run 3's items are its judged records with the text
 they had then (the catalog's ``run3_records``), under run 3's ids. The confirmation samples are
-drawn from the cells the gate's screen flags, reusing every label already made. Writes the items
-in batches of 50 (``batch_NN.jsonl``: they quote the corpus and stay out of git), ``key.json`` and
-``counts.json``.
+drawn from the cells the gate's screen flags, reusing every label already made. These three read
+the regular samples alone. A top-up is drawn from the word downloads (step 8; the amendment of
+2026-11-29): the 300 drawn usages with the smallest keys, and the confirmation sample of each
+download cell the screen flags, as one set of items. Writes the items in batches of 50
+(``batch_NN.jsonl``: they quote the corpus and stay out of git), ``key.json`` and ``counts.json``.
 """
 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +31,7 @@ from interpretant.catalog.junk_gate import (
     load_run3_records,
     load_run3_verdicts,
 )
+from interpretant.catalog.junk_gate_tables import load_download_junk_cells
 from interpretant.catalog.static_view import load_static_view
 from interpretant.catalog.words import load_words
 from interpretant.corpus.removals import Removal, kept_text
@@ -48,17 +52,21 @@ from interpretant.review.junk_gate import (
     LABELLED_PER_DECADE,
     LABELLED_SEED,
     RECORDS_SCHEMA,
+    TOPUP_SEED,
+    TOPUP_USAGES,
     USAGE_COLUMNS,
     DrawSet,
     build_confirmation_items,
     build_items,
     build_run3_items,
     build_strata,
+    build_topup_items,
     count_sample,
     count_strata,
     draw_confirmation,
     draw_enrichment,
     draw_labelled,
+    draw_topup_sample,
     parse_removals,
 )
 from interpretant.review.usages_audit import Sample
@@ -114,6 +122,7 @@ def draw_junk_gate(
         "confirmation": lambda: draw_confirmation_samples(
             catalog, out, process_count=process_count, progress=progress
         ),
+        "topup": lambda: draw_topup(catalog, out),
     }
     return draws[draw_set]()
 
@@ -123,7 +132,7 @@ def draw_sample(
 ) -> JunkGateDraw:
     """Draw L and E from the drawn usages and write them as one set of items."""
     words = {word.lemma: word for word in load_words(catalog)}
-    usages = load_usages_with_decades(catalog, USAGE_COLUMNS)
+    usages = load_usages_with_decades(catalog, USAGE_COLUMNS, downloads=False)
     drawn = usages.filter("drawn")
     labelled = draw_labelled(drawn, seed=LABELLED_SEED, per_decade=LABELLED_PER_DECADE)
     records = describe_records(catalog, drawn, process_count=process_count, progress=progress)
@@ -175,7 +184,7 @@ def draw_confirmation_samples(
     """
     words = {word.lemma: word for word in load_words(catalog)}
     labels = load_junk_labels(catalog)
-    drawn = load_usages_with_decades(catalog, USAGE_COLUMNS).filter("drawn")
+    drawn = load_usages_with_decades(catalog, USAGE_COLUMNS, downloads=False).filter("drawn")
     chosen = draw_confirmation(
         drawn, load_junk_cells(catalog), seed=CONFIRMATION_SEED, per_cell=CONFIRMATION_PER_CELL
     )
@@ -191,6 +200,69 @@ def draw_confirmation_samples(
         "already_labelled": chosen.height - len(items),
     }
     return _write_draw(out, items, key, counts, {"confirmation": len(items)})
+
+
+def draw_topup(catalog: CatalogConfig, out: Path) -> JunkGateDraw:
+    """Draw a top-up from the word downloads: its sample and its flagged cells' confirmation.
+
+    The sample is the downloads' 300 drawn usages with the smallest keys; each download cell the
+    screen flags gives its 40. A usage in both is one item, and a usage already labelled keeps
+    its label.
+
+    Raises:
+        FileNotFoundError: if there is no download part, or the downloads' cells or the labels
+            are missing.
+        ValueError: if a work's text differs between two download parts.
+    """
+    words = {word.lemma: word for word in load_words(catalog)}
+    labels = load_junk_labels(catalog)
+    drawn = load_usages_with_decades(catalog, USAGE_COLUMNS, downloads=True).filter("drawn")
+    sample = draw_topup_sample(drawn, seed=TOPUP_SEED, size=TOPUP_USAGES)
+    chosen = draw_confirmation(
+        drawn,
+        load_download_junk_cells(catalog),
+        seed=CONFIRMATION_SEED,
+        per_cell=CONFIRMATION_PER_CELL,
+    )
+    records = pl.concat([sample.select("part", "work_id"), chosen.select("part", "work_id")])
+    texts, removals = load_shown_records(catalog, records)
+    items, key = build_topup_items(sample, chosen, labels, texts, removals, words)
+    used = {*key["sample"], *(item for cell in key["cells"] for item in cell["items"])}
+    counts = {
+        "items": len(items),
+        "download_drawn_usages": drawn.height,
+        "sample_usages": sample.height,
+        "flagged_cells": len(key["cells"]),
+        "cell_usages": chosen.height,
+        "already_labelled": len(used - set(key["items"])),
+    }
+    by_set = Counter(entry["set"] for entry in key["items"].values())
+    return _write_draw(out, items, key, counts, dict(by_set))
+
+
+def load_shown_records(
+    catalog: CatalogConfig, usages: pl.DataFrame
+) -> tuple[dict[str, str], dict[str, list[Removal]]]:
+    """The text and the removed ranges of every record behind the usages, by work id.
+
+    Each record is read from its usages' part.
+
+    Raises:
+        ValueError: if a work's text differs between two parts.
+    """
+    texts: dict[str, str] = {}
+    removals: dict[str, list[Removal]] = {}
+    by_part = usages.group_by("part").agg(pl.col("work_id").unique()).sort("part")
+    for part, work_ids in by_part.iter_rows():
+        wanted = pl.DataFrame({"work_id": work_ids}, schema={"work_id": pl.String()})
+        records = load_abstracts_part(catalog, part, ["work_id", "text", "removals"]).join(
+            wanted, on="work_id", how="semi"
+        )
+        for work_id, text, removed in records.iter_rows():
+            if texts.setdefault(work_id, text) != text:
+                raise ValueError(f"the text of {work_id} differs between two parts")
+            removals[work_id] = parse_removals(removed)
+    return texts, removals
 
 
 def describe_records(

@@ -11,6 +11,7 @@ name, source or path shows a held-out word (``Word.download_token``).
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -72,6 +73,15 @@ def parse_part(name: str) -> Part:
     if match is None:
         raise ValueError(f"{name!r} is not <field>_<decade> or <field>_<decade>.<token>")
     return Part(match["field"], int(match["decade"]), match["token"] or "")
+
+
+def sort_regular_first(names: Iterable[str]) -> list[str]:
+    """The part names sorted, every regular sample's part before any download's.
+
+    A stage that reads a work or a usage "in its first part" then reads it from the regular
+    samples whenever they hold it.
+    """
+    return sorted(names, key=lambda name: (parse_part(name).is_download, name))
 
 
 def part_path(folder: Path, part: str, suffix: str) -> Path:

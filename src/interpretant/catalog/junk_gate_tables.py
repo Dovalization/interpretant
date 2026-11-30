@@ -13,6 +13,12 @@
   its reported name only.
 - **The exclusions** (``junk_exclusions``): the drawn usages the measures leave out, a work and a
   word (its lemma) per row, written by the gate's scorer (``scripts/review/score_junk_gate.py``).
+- **The downloads' calls and cells** (``download_junk_scores``, ``download_junk_cells``): the
+  records' calls and the cells again, for the word downloads of step 8 (the amendment of
+  2026-11-29). A cell is a downloaded word in a decade over that word's download cells, screened
+  against the regular samples' decade rate.
+- **A top-up's exclusions** (``junk_exclusions_topups``): the exclusions a top-up adds for its
+  downloads, one file per top-up, written by the gate's scorer.
 
 The stage, ``build_junk_gate``, writes all but the exclusions.
 """
@@ -27,6 +33,7 @@ from typing import Any
 import polars as pl
 
 from interpretant.catalog.config import CatalogConfig
+from interpretant.catalog.parts import part_path
 
 JUNK_SCORES_COLUMNS = pl.Schema(
     {
@@ -103,6 +110,54 @@ def save_junk_cells(catalog: CatalogConfig, cells: pl.DataFrame) -> Path:
     return _save_table(catalog.junk_cells.path, cells, JUNK_CELLS_TABLE_COLUMNS)
 
 
+def save_download_junk_scores(catalog: CatalogConfig, scores: pl.DataFrame) -> Path:
+    """Write the download records' scores and calls, replacing the file.
+
+    Raises:
+        ValueError: if the columns are not the records' table's (``JUNK_SCORES_COLUMNS``).
+    """
+    return _save_table(catalog.download_junk_scores.path, scores, JUNK_SCORES_COLUMNS)
+
+
+def load_download_junk_scores(catalog: CatalogConfig) -> pl.DataFrame:
+    """The download records' scores and calls.
+
+    Raises:
+        FileNotFoundError: if the gate's stage has not written them.
+        ValueError: if the columns are not the records' table's.
+    """
+    path = catalog.download_junk_scores.path
+    if not path.exists():
+        raise FileNotFoundError(f"no download records' scores at {path}: run build-junk-gate")
+    scores = pl.read_parquet(path)
+    _check_columns(scores, JUNK_SCORES_COLUMNS, path)
+    return scores
+
+
+def save_download_junk_cells(catalog: CatalogConfig, cells: pl.DataFrame) -> Path:
+    """Write the downloads' cells, replacing the file.
+
+    Raises:
+        ValueError: if the columns are not the cells' table's (``JUNK_CELLS_TABLE_COLUMNS``).
+    """
+    return _save_table(catalog.download_junk_cells.path, cells, JUNK_CELLS_TABLE_COLUMNS)
+
+
+def load_download_junk_cells(catalog: CatalogConfig) -> pl.DataFrame:
+    """The downloads' cells: each downloaded word (its lemma) and decade, with the screen's flag.
+
+    Raises:
+        FileNotFoundError: if the gate's stage has not written them.
+        ValueError: if the columns are not the cells' table's.
+    """
+    path = catalog.download_junk_cells.path
+    if not path.exists():
+        raise FileNotFoundError(f"no download cells at {path}: run build-junk-gate")
+    cells = pl.read_parquet(path)
+    _check_columns(cells, JUNK_CELLS_TABLE_COLUMNS, path)
+    return cells
+
+
 def load_junk_exclusions(catalog: CatalogConfig) -> pl.DataFrame:
     """The exclusions: a work and a word (its lemma) per row.
 
@@ -125,6 +180,20 @@ def save_junk_exclusions(catalog: CatalogConfig, exclusions: pl.DataFrame) -> Pa
         ValueError: if the columns are not a work id and a word (``JUNK_EXCLUSIONS_COLUMNS``).
     """
     return _save_table(catalog.junk_exclusions.path, exclusions, JUNK_EXCLUSIONS_COLUMNS)
+
+
+def save_junk_exclusions_topup(catalog: CatalogConfig, name: str, exclusions: pl.DataFrame) -> Path:
+    """Write the exclusions of the top-up ``name`` (its draw's folder name) as its own file.
+
+    Raises:
+        ValueError: if the name is not safe as a file name, or the columns are not a work id and
+            a word (``JUNK_EXCLUSIONS_COLUMNS``).
+        FileExistsError: if the top-up's exclusions are already written.
+    """
+    path = part_path(catalog.junk_exclusions_topups.path, name, ".parquet")
+    if path.exists():
+        raise FileExistsError(f"{path} exists: the top-up's exclusions are written once")
+    return _save_table(path, exclusions, JUNK_EXCLUSIONS_COLUMNS)
 
 
 def save_junk_gate_metrics(catalog: CatalogConfig, metrics: Mapping[str, Any]) -> Path:

@@ -67,7 +67,10 @@ class CatalogConfig(BaseModel):
     junk_scores: DatasetEntry
     usage_ocr_scores: DatasetEntry
     junk_cells: DatasetEntry
+    download_junk_scores: DatasetEntry
+    download_junk_cells: DatasetEntry
     junk_exclusions: DatasetEntry
+    junk_exclusions_topups: DatasetEntry
     junk_gate_metrics: DatasetEntry
     usage_damage_decisions: DatasetEntry
     usage_damage_scores: DatasetEntry

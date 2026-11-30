@@ -19,11 +19,20 @@ from interpretant.catalog.junk_gate import JunkLabel, JunkLabels, Run3Verdict, s
 from interpretant.catalog.junk_gate_tables import (
     JUNK_CELLS_TABLE_COLUMNS,
     JUNK_SCORES_COLUMNS,
+    save_download_junk_cells,
+    save_download_junk_scores,
     save_junk_cells,
     save_junk_scores,
 )
 from interpretant.review.sampling_plans import ConfusionMatrix
-from tests.junk_gate_records import SEALED, SyntheticRecord, work_id, write_records, write_words
+from tests.junk_gate_records import (
+    SEALED,
+    SyntheticRecord,
+    work_id,
+    write_download,
+    write_records,
+    write_words,
+)
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 CODEBOOK_SHA256 = "c" * 64
@@ -667,3 +676,274 @@ def test_the_gate_is_not_scored_by_an_uncommitted_scorer_nor_twice(tmp_path: Pat
     (root / scorer.GATE_FOLDER / "results.json").write_text("{}\n")
     with pytest.raises(SystemExit, match="the gate is scored"):
         scorer.check_preregistration(root, amendment, None)
+
+
+def topup_label(number: int, verdict: str, work: int | None = None) -> JunkLabel:
+    """A top-up label on the download record ``work`` (the item's own number by default)."""
+    return JunkLabel(
+        set="topup",
+        stratum=None,
+        work_id=work_id(work or number),
+        part="ai_2000.attention",
+        decade=2000,
+        word="attention",
+        content_key=f"{number:020d}",
+        verdict=verdict,
+        kind="fragment" if verdict == "junk" else "none",
+        sentence="own",
+        damaged="no",
+    )
+
+
+def topup_labels(junk: set[int], count: int = 300) -> JunkLabels:
+    """A top-up's sample: ``count`` usages, each its own record, those numbered in ``junk`` junk."""
+    items = {
+        f"T{number:04d}": topup_label(number, "junk" if number in junk else "abstract")
+        for number in range(1, count + 1)
+    }
+    return JunkLabels(codebook_sha256=CODEBOOK_SHA256, items=items)
+
+
+def test_the_call_is_read_on_the_samples_records_against_its_bar() -> None:
+    labels = topup_labels(junk={1, 2, 3, 4})
+    calls = {work_id(number): number in {1, 2, 3, 10, 11} for number in range(1, 301)}
+
+    sample = scorer.score_topup_sample(sorted(labels.items), labels, calls)
+
+    assert (sample["usages"], sample["records"], sample["junk_records"]) == (300, 300, 4)
+    assert sample["sensitivity"]["count"] == 3 and sample["sensitivity"]["of"] == 4
+    assert sample["specificity"]["count"] == 294 and sample["specificity"]["of"] == 296
+    assert sample["bar"] == {"sensitivity": 0.7, "specificity": 0.97}
+    assert sample["meets_bar"]
+
+
+def test_the_sample_is_under_the_bar_when_too_many_abstracts_are_called_junk() -> None:
+    labels = topup_labels(junk={1, 2})
+    calls = {work_id(number): number <= 11 for number in range(1, 301)}
+
+    sample = scorer.score_topup_sample(sorted(labels.items), labels, calls)
+
+    assert sample["specificity"]["count"] == 289
+    assert sample["specificity"]["share"] == pytest.approx(0.9698, abs=1e-4)
+    assert not sample["meets_bar"]
+
+
+def test_the_sample_is_under_the_bar_when_too_little_junk_is_found() -> None:
+    labels = topup_labels(junk={1, 2, 3})
+    calls = {work_id(number): number <= 2 for number in range(1, 301)}
+
+    sample = scorer.score_topup_sample(sorted(labels.items), labels, calls)
+
+    assert sample["sensitivity"]["share"] == pytest.approx(0.6667, abs=1e-4)
+    assert not sample["meets_bar"]
+
+
+def test_with_no_junk_record_only_the_abstracts_cleared_are_checked() -> None:
+    labels = topup_labels(junk=set())
+    calls = {work_id(number): number <= 5 for number in range(1, 301)}
+
+    sample = scorer.score_topup_sample(sorted(labels.items), labels, calls)
+
+    assert sample["sensitivity"] is None
+    assert sample["specificity"]["count"] == 295
+    assert sample["meets_bar"]
+
+
+def test_a_record_with_two_of_the_usages_takes_its_first_items_label() -> None:
+    labels = topup_labels(junk={1})
+    items = labels.items | {"T0300": topup_label(300, "abstract", work=1)}
+    calls = {work_id(number): number == 1 for number in range(1, 300)}
+
+    sample = scorer.score_topup_sample(
+        sorted(items), JunkLabels(codebook_sha256=CODEBOOK_SHA256, items=items), calls
+    )
+
+    assert (sample["records"], sample["junk_records"]) == (299, 1)
+    assert sample["sensitivity"]["count"] == 1
+
+
+def test_a_sample_that_is_not_the_topups_300_usages_is_refused() -> None:
+    labels = topup_labels(junk=set(), count=299)
+
+    with pytest.raises(SystemExit, match="299 usages, not 300"):
+        scorer.score_topup_sample(sorted(labels.items), labels, {})
+
+
+DOWNLOAD_RECORDS = [
+    SyntheticRecord(number, 2005, is_junk=number <= 5003, has_network=False)
+    for number in range(5001, 5013)
+]
+
+
+def write_topup(
+    folder: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    called_junk: set[int],
+    confirmed_junk: int,
+    nineties_junk: int = 60,
+) -> SimpleNamespace:
+    """A scored gate with a download of *attention* in the 2000s, its calls and its top-up's draw.
+
+    The download holds 12 records, the first three junk; the sample is its 12 drawn usages, and
+    its one cell is flagged, with ``confirmed_junk`` junk usages of its 40.
+    """
+    gate = write_gate(folder, nineties_junk=nineties_junk, confirmed_junk=8)
+    results, _ = scorer.score_gate(gate.catalog, gate.gate_folder, gate.confirmation)
+    (gate.gate_folder / "results.json").write_text(json.dumps(results))
+    usages = write_download(gate.catalog, DOWNLOAD_RECORDS, part="ai_2000.attention", scored=())
+    numbers = sorted(usages, key=work_id)
+    save_download_junk_scores(
+        gate.catalog,
+        pl.DataFrame(
+            {
+                "work_id": [work_id(number) for number in numbers],
+                "screen_probability": [0.5] * len(numbers),
+                "confirm_probability": [0.5] * len(numbers),
+                "predicted_junk": [number in called_junk for number in numbers],
+                "fold": [None] * len(numbers),
+            },
+            schema=JUNK_SCORES_COLUMNS,
+        ),
+    )
+    save_download_junk_cells(
+        gate.catalog,
+        pl.DataFrame(
+            [("attention", 2000, 12, len(called_junk), 0.01, 0.001, True, True)],
+            schema=JUNK_CELLS_TABLE_COLUMNS,
+            orient="row",
+        ),
+    )
+    monkeypatch.setattr(scorer, "TOPUP_USAGES", len(numbers))
+    sampled = {
+        f"T{index:04d}": JunkLabel(
+            set="topup",
+            stratum=None,
+            work_id=work_id(number),
+            part="ai_2000.attention",
+            decade=2000,
+            word="attention",
+            content_key=usages[number]["content_key"],
+            verdict="junk" if number <= 5003 else "abstract",
+            kind="fragment" if number <= 5003 else "none",
+            sentence="own",
+            damaged="no",
+        )
+        for index, number in enumerate(numbers, start=1)
+    }
+    confirmed = {
+        item_id.replace("C", "T1"): label.model_copy(update={"word": "attention", "decade": 2000})
+        for item_id, label in confirmation_labels(confirmed_junk).items()
+    }
+    topup = gate.gate_folder / "topup_2026-11-29"
+    topup.mkdir()
+    key = {
+        "items": {},
+        "sample": sorted(sampled),
+        "cells": [{"word": "attention", "decade": 2000, "items": sorted(confirmed)}],
+    }
+    (topup / "key.json").write_text(json.dumps(key))
+    labels = JunkLabels(codebook_sha256=CODEBOOK_SHA256, items=sampled | confirmed)
+    return SimpleNamespace(
+        catalog=gate.catalog, gate_folder=gate.gate_folder, topup=topup, labels=labels
+    )
+
+
+def test_a_topup_excludes_the_downloads_usages_from_records_called_junk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    topup = write_topup(tmp_path, monkeypatch, called_junk={5001, 5002, 5003}, confirmed_junk=8)
+
+    results, exclusions = scorer.score_topup(
+        topup.catalog, topup.gate_folder, topup.topup, topup.labels
+    )
+
+    assert exclusions.rows() == [(work_id(number), "attention") for number in (5001, 5002, 5003)]
+    assert results["exclusions"] == {
+        "scope": "every word",
+        "usages": 3,
+        "by_word_and_decade": {"attention": {"2000": 3}},
+    }
+    assert results["sample"]["sensitivity"]["count"] == 3
+    assert results["sample"]["specificity"]["count"] == 9
+    assert results["cells"]["confirmed"] == [
+        {"word": "attention", "decade": 2000, "junk": 8, "of": 40, "fails": False}
+    ]
+    assert results["passes"] and not results["waits_for_the_author"]
+
+
+def test_a_topup_under_the_bar_waits_for_the_author_and_still_writes_its_exclusions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    topup = write_topup(tmp_path, monkeypatch, called_junk={5001, 5002, 5010}, confirmed_junk=8)
+
+    results, exclusions = scorer.score_topup(
+        topup.catalog, topup.gate_folder, topup.topup, topup.labels
+    )
+
+    assert results["sample"]["sensitivity"]["count"] == 2
+    assert results["sample"]["specificity"]["count"] == 8
+    assert results["waits_for_the_author"] and not results["passes"]
+    assert exclusions.height == 3
+
+
+def test_a_topups_cell_fails_at_9_junk_usages(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    topup = write_topup(tmp_path, monkeypatch, called_junk={5001, 5002, 5003}, confirmed_junk=9)
+
+    results, _ = scorer.score_topup(topup.catalog, topup.gate_folder, topup.topup, topup.labels)
+
+    assert results["cells"]["failed"] == 1
+    assert not results["passes"] and not results["waits_for_the_author"]
+
+
+def test_a_topup_is_refused_when_the_gate_does_not_exclude_every_word(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    topup = write_topup(
+        tmp_path, monkeypatch, called_junk={5001}, confirmed_junk=8, nineties_junk=20
+    )
+
+    with pytest.raises(SystemExit, match="a gate that excludes every word"):
+        scorer.score_topup(topup.catalog, topup.gate_folder, topup.topup, topup.labels)
+
+
+def test_a_topup_judged_under_another_codebook_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    topup = write_topup(tmp_path, monkeypatch, called_junk={5001}, confirmed_junk=8)
+    other = topup.labels.model_copy(update={"codebook_sha256": "d" * 64})
+
+    with pytest.raises(SystemExit, match="another codebook"):
+        scorer.score_topup(topup.catalog, topup.gate_folder, topup.topup, other)
+
+
+def test_a_topup_is_scored_once_from_a_checkout_that_keeps_its_draw(tmp_path: Path) -> None:
+    root = tmp_path / "checkout"
+    root.mkdir()
+    git(root, "init", "--quiet")
+    git(root, "config", "user.email", "test@example.com")
+    git(root, "config", "user.name", "Test")
+    folder = scorer.GATE_FOLDER / "topup_2026-11-29"
+    commit(
+        root,
+        {
+            "docs/junk_gate.md": "the plan\n",
+            "curated/judging/junk_gate/prompt.md": "the codebook\n",
+            "scripts/review/score_junk_gate.py": "score\n",
+        },
+    )
+    amendment = commit(root, {"docs/junk_gate.md": "the plan, with the top-up\n"})
+    (root / folder).mkdir(parents=True)
+    (root / folder / "key.json").write_text("{}\n")
+    (root / folder / "counts.json").write_text("{}\n")
+
+    with pytest.raises(SystemExit, match=r"key\.json is not committed unchanged"):
+        scorer.check_topup_preregistration(root, folder, amendment)
+
+    commit(root, {f"{folder}/key.json": "{}\n", f"{folder}/counts.json": "{}\n"})
+    scorer.check_topup_preregistration(root, folder, amendment)
+    (root / folder / "results.json").write_text("{}\n")
+    with pytest.raises(SystemExit, match="already scored"):
+        scorer.check_topup_preregistration(root, folder, amendment)

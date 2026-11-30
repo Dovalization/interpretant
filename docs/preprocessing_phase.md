@@ -877,6 +877,18 @@ samples' 708 stage files outside the document cache are byte-identical to the sn
   held-out word is measured; if the set is too weak then, the words are downloaded by the same
   procedure. Until then the three changes under the floor are not measurable.
 
+**Step 7 on the downloads (2026-11-29).** The gate's rules for a top-up are applied by its
+amendment of the same day (`docs/junk_gate.md`, `8977e82`), committed before any downloaded record
+is scored or judged. In the code:
+- `score_records` and `score_usage_damage` read the regular samples' parts first, so they score
+  only what the downloads add: 13,351 of the 14,023 records behind the downloads' drawn usages,
+  and the usages no regular part holds. The damage detector's metrics count the downloads apart.
+- `build_junk_gate` builds the regular samples' tables and metrics from the regular parts alone.
+  It writes the downloads' records with their calls and the downloads' cells in two more tables,
+  and a `downloads` section in the metrics.
+- `draw-junk-gate --set topup` draws the 300 usages and the flagged cells' samples as one set, and
+  `score_junk_gate.py topup` scores it once: the bar, the cells and the top-up's exclusions.
+
 ## Order, gates and runtimes
 
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7's pre-registration → 6's full run → 7's gate → 8.
