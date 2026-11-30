@@ -2,34 +2,23 @@
  "floor": 500,
  "held_out_floor": 50,
  "n_per_period": 500,
- "comparisons": 57,
- "periods_short": 15,
+ "comparisons": 56,
+ "periods_short": 3,
  "by_purpose": {
   "documented_change": {
    "comparisons": 5,
-   "periods_short": 6,
-   "comparisons_short": [
-    "alignment-ai-2010",
-    "attention-ai-2010",
-    "embedding-ai-2010",
-    "platform-communication-2000"
-   ]
+   "periods_short": 0,
+   "comparisons_short": []
   },
   "stable_check": {
-   "comparisons": 4,
-   "periods_short": 5,
-   "comparisons_short": [
-    "attention-ai-1990",
-    "component-ai-2010",
-    "having-ai-2010"
-   ]
+   "comparisons": 3,
+   "periods_short": 0,
+   "comparisons_short": []
   },
   "exploratory": {
    "comparisons": 2,
-   "periods_short": 1,
-   "comparisons_short": [
-    "consciousness-philosophy-2010"
-   ]
+   "periods_short": 0,
+   "comparisons_short": []
   },
   "held_out_change": {
    "comparisons": 24,

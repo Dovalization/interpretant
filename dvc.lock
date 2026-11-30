@@ -2083,8 +2083,8 @@ stages:
     deps:
     - path: curated/comparisons.tsv
       hash: md5
-      md5: fcd85d5d4d423b063745105b3ea5b994
-      size: 2225
+      md5: 8dfa69bcfce44e18f7eb6e43b7d97d9f
+      size: 2406
     - path: curated/held_out.tsv
       hash: md5
       md5: a011e1e692b0a5a7a31cf172a8d4d575
@@ -2099,8 +2099,8 @@ stages:
       size: 2459
     - path: data/processed/usage_pools.parquet
       hash: md5
-      md5: bf22852379a283b1873f663a36a9d354
-      size: 100092
+      md5: cbc3e045b6ff7f97a225608d43f18465
+      size: 94781
     - path: data/raw/word_totals
       hash: md5
       md5: 3f18c956068ca16273f32f863842cf80.dir
@@ -2112,16 +2112,16 @@ stages:
       size: 8086
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/gap_report_tables.py
       hash: md5
-      md5: c1543db0f91a73d4cfa64ca891e2bd22
-      size: 5263
+      md5: 569e0f6cd483fcc5607b22f985c848f4
+      size: 5461
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: f9089cf9e29abb00f84635ed605c1918
-      size: 3005
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/usage_damage.py
       hash: md5
       md5: 1043c74fb54298a2ff0e70a54d610533
@@ -2144,16 +2144,16 @@ stages:
       size: 4811
     - path: src/interpretant/pipelines/report_gaps.py
       hash: md5
-      md5: 71267662f6ad42518d90f2d36f19ede6
-      size: 3840
+      md5: fe07506d3d8355b040b2bf404fa98ce7
+      size: 3897
     - path: src/interpretant/review/gap_report.py
       hash: md5
-      md5: 083df7f6946858d9053c40b4a768aa91
-      size: 6017
+      md5: afd7b885baef06358c5aafd9f811a09d
+      size: 6625
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: e82bd9ac5eaabb4b2b0378878897022c
-      size: 3810
+      md5: ff48606b18918290aec3ad26eb2a0939
+      size: 4914
     params:
       params.yaml:
         corpus:
@@ -2193,13 +2193,13 @@ stages:
     outs:
     - path: data/processed/gap_report.md
       hash: md5
-      md5: ab7f4040a1e61d4614828ec947b4d3df
-      size: 11937
+      md5: ae9caab4970b71a0fe665cbc0f41b243
+      size: 12079
     - path: data/processed/gap_report.parquet
       hash: md5
-      md5: 6ae2e4888a598a7ed43cd9152ef3c9d6
-      size: 5818
+      md5: c0d517f8453130819d0f52c6060b781c
+      size: 6053
     - path: metrics/gap_report.json
       hash: md5
-      md5: 06697f76c633b4261e00359cab6e25a2
-      size: 962
+      md5: f407a049eeb0d191ea2947d0f8ac4de4
+      size: 733
