@@ -1668,46 +1668,46 @@ stages:
       size: 6144
     - path: data/interim/openalex_works.parquet
       hash: md5
-      md5: c74affd56f494e163d271e91393878ff
-      size: 38380657
+      md5: b3488424e037c69f5b51962f4e759ec8
+      size: 39201185
     - path: data/processed/abstracts
       hash: md5
-      md5: 468c90361d4c9d5c82b0552272ea318e.dir
-      size: 288325283
-      nfiles: 88
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
     - path: data/processed/usages
       hash: md5
-      md5: 947f15730e7c94b850b0446e35810ddc.dir
-      size: 122230350
-      nfiles: 88
+      md5: fc47874e241619f05fe0eeeb5b0dfced.dir
+      size: 123873168
+      nfiles: 104
     - path: data/review/junk_gate/labels.json
       hash: md5
-      md5: d7f9b33a00fc76be600434d29ee8b896
-      size: 1441330
+      md5: 4eda562f3b331b94886029a48635fff1
+      size: 3053332
     - path: src/interpretant/catalog/abstracts.py
       hash: md5
       md5: a96b4f1a2380be67a9eac4dc4d52d3ef
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: f0f1650981a3d49a41aa25117cf80bd7
-      size: 2857
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
       size: 11084
     - path: src/interpretant/catalog/junk_gate.py
       hash: md5
-      md5: 44d7b61cf74b03498407fc1826ae51ea
-      size: 6495
+      md5: 6d5118f1084b612757140800efb59879
+      size: 6527
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: bd9edd2c1e8cbe90de37d96b91bf92be
-      size: 603
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
-      md5: 79df39a6daf4785b0f869fc2b5bee60a
-      size: 1913
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
     - path: src/interpretant/catalog/record_decisions.py
       hash: md5
       md5: c7896c57ef7fc06afb1aa28f1673eb36
@@ -1730,16 +1730,16 @@ stages:
       size: 8267
     - path: src/interpretant/catalog/words.py
       hash: md5
-      md5: 1f88dbc27e5c43506cb04b5f5da5f8c9
-      size: 6476
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
     - path: src/interpretant/cli/score_records.py
       hash: md5
-      md5: 114f62b22e2e790271d9f88b40df6b52
-      size: 3255
+      md5: 3caa428bea3668e944fdb762de646c19
+      size: 3296
     - path: src/interpretant/corpus/cleaning.py
       hash: md5
-      md5: 1608ee959caae88b72fb7692165a8bc6
-      size: 8800
+      md5: f8b7bfc3f57f323bce83370ed0dea98f
+      size: 10039
     - path: src/interpretant/corpus/language.py
       hash: md5
       md5: f61baff05035379afccbb1ad54a947b4
@@ -1762,20 +1762,20 @@ stages:
       size: 1895
     - path: src/interpretant/pipelines/judge_ollama.py
       hash: md5
-      md5: 4712705f69d8baa5cb393fad634bd6f7
-      size: 22353
+      md5: 16a60694e26d5afaa284154ec8ac2f5c
+      size: 23480
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: 8c24dc10222553270451bab6e91afdce
-      size: 1741
+      md5: d0dd90761e281898d925dcf070450742
+      size: 3138
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
       size: 4811
     - path: src/interpretant/pipelines/score_records.py
       hash: md5
-      md5: 2c45e1c5e7c066340780111e2fbf0b7a
-      size: 12709
+      md5: 82940e07e1db9ec919f56b059f55a9cb
+      size: 12414
     - path: src/interpretant/review/judging.py
       hash: md5
       md5: 187f7c941886ed59b13064b73bdb4aca
@@ -1786,8 +1786,8 @@ stages:
       size: 11540
     - path: src/interpretant/review/junk_gate.py
       hash: md5
-      md5: dc8fd57f1ee59b3c1277462de6233597
-      size: 16465
+      md5: 4a9f18fc42ccf796d84d430eaab20e6c
+      size: 20029
     - path: src/interpretant/review/sampling_plans.py
       hash: md5
       md5: 6afd41827073fe100117c143b90c9d81
@@ -1813,9 +1813,9 @@ stages:
     outs:
     - path: data/interim/record_decisions
       hash: md5
-      md5: 472eec2ac54b94780291402815d37868.dir
-      size: 6215975
-      nfiles: 357
+      md5: fe5031f6a0e9c0c3091c66bbb7eab8c1.dir
+      size: 6421568
+      nfiles: 387
   score_usage_damage:
     cmd: interpretant score-usage-damage
     deps:
