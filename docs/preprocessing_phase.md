@@ -889,6 +889,21 @@ is scored or judged. In the code:
 - `draw-junk-gate --set topup` draws the 300 usages and the flagged cells' samples as one set, and
   `score_junk_gate.py topup` scores it once: the bar, the cells and the top-up's exclusions.
 
+**Step 7 on the downloads: the runs before the judges (2026-11-29)** (the last record is
+`c94e280`):
+- **The call.** The two decision models scored the 13,351 new records; 129 reached the screening
+  model's lowest cut-off and went to the confirming model. 67 of the 14,023 download records are
+  called junk (0.5%): 59 new ones and 8 that are also regular records. They hold 67 drawn usages.
+- **The screen.** None of the 14 download cells is flagged, so no confirmation sample is drawn.
+  The cells hold 0 to 13 usages from records called junk, at or below what their decade's regular
+  rate gives.
+- **The damage detector** scored the 13,792 usages only the downloads hold. 1,085 are OCR-heavy
+  (7.9%: 11.5% of the 1990s', 5.5% of the 2020s'), against 10.9% of the regular samples' usages.
+- **The regular results are unchanged.** The gate's three regular tables are byte-identical to
+  the snapshot taken before the runs, the regular rows of the damage scores are identical, the
+  metrics' regular sections are identical, and `metrics/corpus.json` did not change.
+- **The top-up's draw** (`f61604f`): the 300 usages, none already labelled, from all 14 cells.
+
 **One source per word, in the counts (2026-11-29).** `count_usage_pools` counts a word with a
 download part in its download alone, and every other word in the regular samples. So a downloaded
 word's usages in the regular samples are left out of its pool, and its pool exists only in the
