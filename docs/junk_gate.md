@@ -619,6 +619,74 @@ usages this section defines.
   - Michail et al. 2025, "Cheap character noise for OCR-robust multilingual embeddings", Findings
     of ACL: noise anywhere in a sentence moves its vector.
 
+## Amendment, 2026-11-29: the top-up for step 8's downloads, before any of its items is judged
+
+"After a top-up (step 8)" fixed the rules. This section fixes how they are applied to the first
+download (`curated/download_plans/2026-11-29.tsv`), before any downloaded record is scored by a
+model or read by a judge. Nothing above is edited.
+
+- **What is topped up.** 16 download cells of six development words (*attention*, *alignment*,
+  *platform*, *embedding*, *component*, *consciousness*): 15,447 kept abstracts, with 14,448 drawn
+  usages from 14,023 records. Of these records, 672 are also records of the regular samples.
+- **The regular gate is frozen.** Its labels, cut-offs, decade rates, cells, exclusions and results
+  stay as scored on 2026-11-28. `build_junk_gate` reads the regular samples alone for everything
+  it wrote then: its three tables must come out identical, byte for byte.
+- **The call on a downloaded record.**
+  - A record that is also a record of the regular samples keeps its call.
+  - Any other record is scored by the same two decision models, with the same codebook, question
+    and rendering (`score_records` resumes, under its saved manifests). It is called junk when
+    both probabilities reach the cut-offs set on all of L.
+- **The 300.** Of all the downloads' drawn usages together, the 300 with the smallest keys under
+  seed 20261410. The same judges label them (two judges and the adjudicator, the codebook of the
+  third amendment, the settings of the confirmation samples). A usage that already has a label
+  keeps it.
+- **The bar on the 300,** record by record, against the judges' junk records: at least 70% of the
+  junk records called junk and at least 97% of the abstracts cleared, as point estimates, each
+  with its Wilson interval. With no junk record among them, the first share has no value and the
+  second alone is checked.
+- **Under the bar, the author decides** before the top-up's cells and exclusions are used. The
+  scorer still writes its results, marked as waiting for that decision.
+  - The downloads are of the 1990s to the 2020s, where 0.5% to 3% of the regular drawn usages come
+    from records called junk. So the 300 will hold only a few junk records, and their share found
+    is a weak estimate: it mostly tests whether real abstracts are cleared.
+  - Claude's advice for that decision, written now: keep the call if the abstracts cleared meet
+    the bar and the interval of the junk found still holds 0.70; otherwise read the missed junk
+    records before deciding.
+- **The cells.** A cell is a downloaded word in a decade, over that word's download cells: 14
+  cells, each with more than 100 drawn usages.
+  - **The screen:** x is the cell's drawn usages from records called junk, and q the decade's rate
+    in the regular samples (`metrics/junk_gate.json`, `decade_rates`). The cell is flagged when a
+    count of x or more has a probability under 0.01 in a binomial draw of the cell's size at rate
+    q.
+  - **The confirmation:** for each flagged cell, its 40 drawn usages with the smallest keys under
+    seed 20261404; a usage already labelled keeps its label. The cell fails at 9 or more junk
+    usages.
+- **One draw, one round of judging.** The screen does not read the judges' labels, so the 300 and
+  the flagged cells' samples are drawn together and judged together: at most 860 items. A usage
+  in both is one item.
+- **The exclusions.** The decade rule failed, so the remedy covers every word: every drawn usage of
+  a download from a record called junk is excluded. A failing cell is reported; its usages from
+  records called junk are already excluded.
+- **Not rerun, not computed.** The decade rule is not rerun, as fixed above. The first OCR score
+  is not computed for the downloads, since the revision replaced it. `score_usage_damage` scores
+  the usages it lacks with the cut set on L, and reports the downloads apart from the regular
+  samples.
+- **Scored once.** `score_junk_gate.py topup` scores the top-up from a checkout that holds this
+  section's commit, and refuses a second run.
+- **Storage.** `data/review/junk_gate/topup_2026-11-29/` holds the draw's key and counts, the
+  labels and the results. The exclusions are
+  `data/review/junk_gate/exclusions_topups/topup_2026-11-29.parquet`, tracked by DVC. The stage
+  writes the downloads' calls and cells beside the regular ones
+  (`data/processed/junk_gate/download_records.parquet`, `download_cells.parquet`).
+- **Budget.** The confirmation samples cost 2.12 dollars per 1,000 items for the two judges. At
+  most 860 items cost under 2 dollars with the adjudicator. Each run's cap is set from its worst
+  case, so the total stays within the 36-dollar cap (30.88 dollars spent).
+- **Bets** (Claude's, before any downloaded record is scored):
+  1. Between 0.3% and 1.5% of the 13,351 new records are called junk (40 to 200).
+  2. The 300 hold at most 6 junk records, and at most 4 of their abstracts are called junk.
+  3. At most 2 of the 14 cells are flagged, and none fails.
+  4. The top-up excludes fewer than 250 usages.
+
 ## Results
 
 ### The gate, scored 2026-11-28
