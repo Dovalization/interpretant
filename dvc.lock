@@ -14,8 +14,8 @@ stages:
       size: 3310
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -26,8 +26,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -157,8 +157,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -173,8 +173,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -387,8 +387,8 @@ stages:
       nfiles: 104
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -403,8 +403,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -553,8 +553,8 @@ stages:
       size: 3310
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -573,8 +573,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -694,8 +694,8 @@ stages:
       nfiles: 16
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -714,8 +714,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -806,8 +806,8 @@ stages:
       nfiles: 88
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -830,8 +830,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -983,8 +983,8 @@ stages:
       size: 4157
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -999,8 +999,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -1105,12 +1105,12 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/schemas.py
       hash: md5
       md5: 710987f427c34a378079ff53cf823cce
@@ -1202,8 +1202,8 @@ stages:
       size: 3310
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 6dfcd60283420515b0f3b8dfa65c524a
-      size: 3354
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -1218,8 +1218,8 @@ stages:
       size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: 8c0e217ff4944ccbba02e1c53b805943
-      size: 3265
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
       md5: acaec8d373cd64b6a027956316e54f49
@@ -1515,8 +1515,8 @@ stages:
       size: 6527
     - path: src/interpretant/catalog/junk_gate_tables.py
       hash: md5
-      md5: cef4fa1f4e6ea0399ad4d60b486fb339
-      size: 8925
+      md5: 1fc5d56a0fb917b18e76fbd74ef948b4
+      size: 9334
     - path: src/interpretant/catalog/parts.py
       hash: md5
       md5: 96f4d16e543fe2c0fb59a990a73c82c0
