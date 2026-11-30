@@ -288,41 +288,41 @@ stages:
     deps:
     - path: data/interim/openalex_works.parquet
       hash: md5
-      md5: c74affd56f494e163d271e91393878ff
-      size: 38380657
+      md5: b3488424e037c69f5b51962f4e759ec8
+      size: 39201185
     - path: data/processed/abstracts
       hash: md5
-      md5: 468c90361d4c9d5c82b0552272ea318e.dir
-      size: 288325283
-      nfiles: 88
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
     - path: src/interpretant/catalog/abstracts.py
       hash: md5
       md5: a96b4f1a2380be67a9eac4dc4d52d3ef
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 857877587cc075526016437df66fbf1f
-      size: 2822
+      md5: 04fe33e6fb23cd740f6bb45d550efad7
+      size: 3472
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
       size: 11084
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
-      md5: 18fb2759772b5e9b95b480b56c0af1f8
-      size: 1613
+      md5: b30ace4c30cbe7450a8c785ea87a23eb
+      size: 1764
     - path: src/interpretant/catalog/metadata.py
       hash: md5
-      md5: f29bf6c15b0dd82aa083d4d2a43297c3
-      size: 4185
+      md5: 6fdb7c726e5e6d4f35b7a805663b5311
+      size: 4357
     - path: src/interpretant/catalog/parts.py
       hash: md5
-      md5: bd9edd2c1e8cbe90de37d96b91bf92be
-      size: 603
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
     - path: src/interpretant/catalog/raw.py
       hash: md5
-      md5: 79df39a6daf4785b0f869fc2b5bee60a
-      size: 1913
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
     - path: src/interpretant/catalog/reports.py
       hash: md5
       md5: 49de7acb98dfce5a34892c84f97349ee
@@ -345,8 +345,8 @@ stages:
       size: 1847
     - path: src/interpretant/corpus/cleaning.py
       hash: md5
-      md5: 1608ee959caae88b72fb7692165a8bc6
-      size: 8800
+      md5: f8b7bfc3f57f323bce83370ed0dea98f
+      size: 10039
     - path: src/interpretant/corpus/work_metadata.py
       hash: md5
       md5: 8e8b4ebaff533c2b5f62e5f4632e23a4
@@ -357,8 +357,8 @@ stages:
       size: 4811
     - path: src/interpretant/pipelines/report_corpus.py
       hash: md5
-      md5: c414ba7cadfebb0e8d20d9e25adf4d16
-      size: 1841
+      md5: ebc356052e6231f29d43f73df7d59de4
+      size: 2157
     - path: src/interpretant/review/corpus_report.py
       hash: md5
       md5: e74f70b4997e5f929f6de839fbc5c894
