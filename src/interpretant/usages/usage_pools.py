@@ -28,6 +28,17 @@ from interpretant.catalog.usage_damage import USAGE_KEY
 _POOL_KEY = ["word", "source", "field", "decade", "year"]
 # A pool usage: its key, its abstract's source, fields and year, and whether it is OCR-heavy
 POOL_USAGE_COLUMNS = [*USAGE_KEY, "source", "fields", "decade", "year", "ocr_heavy"]
+# The usages table's columns a sample keeps: the sentence's and the target's spans, and the
+# traits the junk gate's checks left for inference read (`docs/junk_gate.md`)
+SAMPLE_SPAN_COLUMNS = ["sentence_start", "sentence_end", "target_start", "target_end"]
+SAMPLE_TRAIT_COLUMNS = [
+    "capitalised", "role", "mention", "list_like", "sentence_word_count", "inside_name",
+]  # fmt: skip
+# A usage a sample may draw: a pool usage, whether the junk gate excludes it, its part, its spans
+# and its traits
+SAMPLE_USAGE_COLUMNS = [
+    *POOL_USAGE_COLUMNS, "is_excluded_junk", "part", *SAMPLE_SPAN_COLUMNS, *SAMPLE_TRAIT_COLUMNS,
+]  # fmt: skip
 
 
 def find_part_pool_usages(
@@ -71,6 +82,53 @@ def find_part_pool_usages(
             f"{missing} usages of {part} outside the junk exclusions have no damage score"
         )
     return non_junk.select(POOL_USAGE_COLUMNS)
+
+
+def find_part_sample_usages(
+    usages: pl.DataFrame,
+    abstracts: pl.DataFrame,
+    exclusions: pl.DataFrame,
+    damage: pl.DataFrame,
+    *,
+    part: str,
+    download_sources: Mapping[str, str],
+) -> pl.DataFrame:
+    """One part's drawn usages a sample may draw, one row each (``SAMPLE_USAGE_COLUMNS``).
+
+    The usages of ``find_part_pool_usages`` (its inputs, with the usages' spans and traits beside
+    the usage key and ``drawn``), plus the junk gate's exclusions, kept and flagged
+    (``is_excluded_junk``) rather than left out: the samples drawn with every usage need them. An
+    excluded usage may have no damage score; its ``ocr_heavy`` is then null.
+
+    Raises:
+        ValueError: if a usage outside the junk exclusions has no damage score.
+    """
+    kept = abstracts.filter(pl.col("dropped_reason").is_null()).select(
+        "work_id", "year", "decade", "fields", "source"
+    )
+    word_source = pl.col("word").replace_strict(
+        download_sources, default=REGULAR_SOURCE, return_dtype=pl.String
+    )
+    excluded = (
+        exclusions.select("work_id", "word")
+        .unique()
+        .with_columns(pl.lit(value=True).alias("is_excluded_junk"))
+    )
+    found = (
+        usages.filter("drawn")
+        .select(*USAGE_KEY, *SAMPLE_SPAN_COLUMNS, *SAMPLE_TRAIT_COLUMNS)
+        .join(kept, on="work_id", how="inner")
+        .filter(pl.col("source") == word_source)
+        .join(excluded, on=["work_id", "word"], how="left")
+        .join(damage.select(*USAGE_KEY, "ocr_heavy"), on=USAGE_KEY, how="left")
+        .with_columns(pl.col("is_excluded_junk").fill_null(value=False), pl.lit(part).alias("part"))
+    )
+    missing = found.filter(~pl.col("is_excluded_junk") & pl.col("ocr_heavy").is_null()).height
+    if missing:
+        raise ValueError(
+            f"{missing} usages of {part} outside the junk exclusions have no damage score"
+        )
+    return found.select(SAMPLE_USAGE_COLUMNS)
 
 
 def count_part_usage_pools(

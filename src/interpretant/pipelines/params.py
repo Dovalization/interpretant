@@ -87,6 +87,14 @@ class AuditCorpusSettings(ParamsSettings):
     score_threshold: float = Field(gt=0, le=1)
 
 
+class DetectChangeSettings(ParamsSettings):
+    """The ``detect_change`` section of ``params.yaml``: the seed of the comparisons' samples."""
+
+    model_config = SettingsConfigDict(yaml_config_section="detect_change")
+
+    sample_seed: int
+
+
 class DamageSettings(ParamsSettings):
     """The ``junk_gate.damage`` section of ``params.yaml``: the damage detector and its cut."""
 

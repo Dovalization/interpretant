@@ -551,6 +551,51 @@ stages:
       - ${corpus_audit_metrics.path}:
           cache: false
 
+  # The development comparisons' samples (inference step I2; docs/inference_phase.md): each
+  # comparison period's n usages by the seeded draw key, from its pool without the junk exclusions
+  # and the OCR-heavy usages, and from every usage. Held-out comparisons are read with the others,
+  # for their checks, and never sampled.
+  draw_samples:
+    cmd: interpretant draw-samples
+    deps:
+      - src/interpretant/catalog/abstracts.py
+      - src/interpretant/catalog/comparisons.py
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/gap_report_tables.py
+      - src/interpretant/catalog/junk_gate_tables.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/samples.py
+      - src/interpretant/catalog/schemas.py
+      - src/interpretant/catalog/usage_damage.py
+      - src/interpretant/catalog/usages.py
+      - src/interpretant/catalog/words.py
+      - src/interpretant/cli/draw_samples.py
+      - src/interpretant/pipelines/count_usage_pools.py
+      - src/interpretant/pipelines/draw_samples.py
+      - src/interpretant/pipelines/params.py
+      - src/interpretant/pipelines/progress.py
+      - src/interpretant/usages/identifiers.py
+      - src/interpretant/usages/samples.py
+      - src/interpretant/usages/usage_pools.py
+      - ${usages.path}
+      - ${abstracts.path}
+      - ${junk_exclusions.path}
+      - ${junk_exclusions_topups.path}
+      - ${usage_damage_scores.path}
+      - ${comparisons.path}
+      - ${held_out_comparisons.path}
+      - ${words.path}
+      - ${held_out_words.path}
+    params:
+      - corpus
+      - detect_change
+    outs:
+      - ${samples.path}
+    metrics:
+      # Kept in git, development comparisons only
+      - ${samples_metrics.path}:
+          cache: false
+
   clean_corpus:
     cmd: interpretant clean-corpus
     deps:

@@ -152,6 +152,12 @@ audit_corpus:
   abstract_share_flag: 0.20
   score_threshold: 0.9
 
+# Detecting change (the inference phase; docs/inference_phase.md). The development comparisons'
+# samples (step I2, draw-samples): each period's n usages with the smallest draw keys under this
+# seed, from its pool without the junk exclusions and the OCR-heavy usages, and from every usage.
+detect_change:
+  sample_seed: 20261414
+
 # The junk gate (phase step 7; docs/junk_gate.md).
 junk_gate:
   # The decision models behind the gate's call (score-records, build-junk-gate; the deviation of
