@@ -2617,3 +2617,88 @@ stages:
       md5: ff0658eebeace7a61d6c6b48ac4705f9.dir
       size: 17272493
       nfiles: 48
+  encode_usages:
+    cmd: interpretant encode-usages
+    deps:
+    - path: curated/held_out.tsv
+      hash: md5
+      md5: a011e1e692b0a5a7a31cf172a8d4d575
+      size: 2470
+    - path: curated/words.tsv
+      hash: md5
+      md5: 86f4549e0974b939b4dd6cb2b37385ce
+      size: 2459
+    - path: data/processed/abstracts
+      hash: md5
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
+    - path: data/processed/samples.parquet
+      hash: md5
+      md5: 47a11488c9c41f1d933ea3e4b3cb364e
+      size: 826159
+    - path: src/interpretant/catalog/abstracts.py
+      hash: md5
+      md5: a96b4f1a2380be67a9eac4dc4d52d3ef
+      size: 4649
+    - path: src/interpretant/catalog/config.py
+      hash: md5
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
+    - path: src/interpretant/catalog/parts.py
+      hash: md5
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
+    - path: src/interpretant/catalog/samples.py
+      hash: md5
+      md5: 2d13be04a8268a08d0e82287f82b1e59
+      size: 3983
+    - path: src/interpretant/catalog/schemas.py
+      hash: md5
+      md5: 710987f427c34a378079ff53cf823cce
+      size: 7809
+    - path: src/interpretant/catalog/vectors.py
+      hash: md5
+      md5: 85fa218bd39d2c2b5c7c43275b3e4301
+      size: 7113
+    - path: src/interpretant/catalog/words.py
+      hash: md5
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
+    - path: src/interpretant/cli/encode_usages.py
+      hash: md5
+      md5: bef9bf61d38884d624fbcc390f1332e6
+      size: 2383
+    - path: src/interpretant/embeddings/encoders.py
+      hash: md5
+      md5: 9a131df6468e47d5fa4fd2d4f6074937
+      size: 9352
+    - path: src/interpretant/pipelines/encode_usages.py
+      hash: md5
+      md5: a677b4d792c77446004ae7660a43ca7b
+      size: 6450
+    - path: src/interpretant/pipelines/encoding.py
+      hash: md5
+      md5: c7f01d94cb1f6bc56a6a41ffe4ddfb1a
+      size: 2220
+    - path: src/interpretant/pipelines/progress.py
+      hash: md5
+      md5: f268ab869f3c4e662d3609408619c2ff
+      size: 4811
+    - path: src/interpretant/usages/identifiers.py
+      hash: md5
+      md5: 196f82b49c8f332e55812a83419e06a3
+      size: 1468
+    params:
+      params.yaml:
+        encode_usages:
+          encoder: xl-lexeme
+          batch_size: 128
+          half: false
+          chunk_size: 2000
+    outs:
+    - path: data/interim/vectors
+      hash: md5
+      md5: b59817a9b20c3ab904ddbbd02203282b.dir
+      size: 20560238
+      nfiles: 11
