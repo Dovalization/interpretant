@@ -2407,3 +2407,156 @@ stages:
       hash: md5
       md5: 7aa154e4a686e427a38e7340f11abbc1
       size: 4041
+  draw_samples:
+    cmd: interpretant draw-samples
+    deps:
+    - path: curated/comparisons.tsv
+      hash: md5
+      md5: 8dfa69bcfce44e18f7eb6e43b7d97d9f
+      size: 2406
+    - path: curated/held_out.tsv
+      hash: md5
+      md5: a011e1e692b0a5a7a31cf172a8d4d575
+      size: 2470
+    - path: curated/held_out_comparisons.tsv
+      hash: md5
+      md5: eea1efb8db8e1130faa6f19e15f0d64d
+      size: 5916
+    - path: curated/words.tsv
+      hash: md5
+      md5: 86f4549e0974b939b4dd6cb2b37385ce
+      size: 2459
+    - path: data/processed/abstracts
+      hash: md5
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
+    - path: data/processed/junk_gate/usage_damage_scores.parquet
+      hash: md5
+      md5: 0c5607609b1a324935337dbf53dd38c8
+      size: 18436158
+    - path: data/processed/usages
+      hash: md5
+      md5: fc47874e241619f05fe0eeeb5b0dfced.dir
+      size: 123873168
+      nfiles: 104
+    - path: data/review/junk_gate/exclusions.parquet
+      hash: md5
+      md5: 57135093590f3a0f56d12d48d6157b4c
+      size: 113003
+    - path: data/review/junk_gate/exclusions_topups
+      hash: md5
+      md5: 985f3b37663b93900a5bc42d8c2ceea3.dir
+      size: 1702
+      nfiles: 1
+    - path: src/interpretant/catalog/abstracts.py
+      hash: md5
+      md5: a96b4f1a2380be67a9eac4dc4d52d3ef
+      size: 4649
+    - path: src/interpretant/catalog/comparisons.py
+      hash: md5
+      md5: f96d5b788644995f360e4715803beb70
+      size: 8086
+    - path: src/interpretant/catalog/config.py
+      hash: md5
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
+    - path: src/interpretant/catalog/gap_report_tables.py
+      hash: md5
+      md5: 569e0f6cd483fcc5607b22f985c848f4
+      size: 5461
+    - path: src/interpretant/catalog/junk_gate_tables.py
+      hash: md5
+      md5: 1fc5d56a0fb917b18e76fbd74ef948b4
+      size: 9334
+    - path: src/interpretant/catalog/parts.py
+      hash: md5
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
+    - path: src/interpretant/catalog/samples.py
+      hash: md5
+      md5: 2d13be04a8268a08d0e82287f82b1e59
+      size: 3983
+    - path: src/interpretant/catalog/schemas.py
+      hash: md5
+      md5: 710987f427c34a378079ff53cf823cce
+      size: 7809
+    - path: src/interpretant/catalog/usage_damage.py
+      hash: md5
+      md5: 1043c74fb54298a2ff0e70a54d610533
+      size: 5813
+    - path: src/interpretant/catalog/usages.py
+      hash: md5
+      md5: 330449528dd2b8f1494b6a9634a2f437
+      size: 8267
+    - path: src/interpretant/catalog/words.py
+      hash: md5
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
+    - path: src/interpretant/cli/draw_samples.py
+      hash: md5
+      md5: 71bd8bffba73a7d634db57aff6b8d030
+      size: 1995
+    - path: src/interpretant/pipelines/count_usage_pools.py
+      hash: md5
+      md5: 232c08446c27f98067e7ffe2ec9bf941
+      size: 4261
+    - path: src/interpretant/pipelines/draw_samples.py
+      hash: md5
+      md5: 35f9c14f4999c4005c4be4724925cfbc
+      size: 8530
+    - path: src/interpretant/pipelines/params.py
+      hash: md5
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
+    - path: src/interpretant/pipelines/progress.py
+      hash: md5
+      md5: f268ab869f3c4e662d3609408619c2ff
+      size: 4811
+    - path: src/interpretant/usages/identifiers.py
+      hash: md5
+      md5: 196f82b49c8f332e55812a83419e06a3
+      size: 1468
+    - path: src/interpretant/usages/samples.py
+      hash: md5
+      md5: 29e0f82689b71109c096ca2c3368f8f5
+      size: 2737
+    - path: src/interpretant/usages/usage_pools.py
+      hash: md5
+      md5: 5b0dead4396a2a364c6988afcecae0d1
+      size: 8439
+    params:
+      params.yaml:
+        corpus:
+          fields:
+          - ai
+          - cogpsych
+          - communication
+          - compsci
+          - hci
+          - histphilsci
+          - linguistics
+          - neuroscience
+          - philosophy
+          - psychology
+          - sociology
+          decades:
+          - 1950
+          - 1960
+          - 1970
+          - 1980
+          - 1990
+          - 2000
+          - 2010
+          - 2020
+        detect_change:
+          sample_seed: 20261414
+    outs:
+    - path: data/processed/samples.parquet
+      hash: md5
+      md5: 47a11488c9c41f1d933ea3e4b3cb364e
+      size: 826159
+    - path: metrics/samples.json
+      hash: md5
+      md5: 6f49becedb86bd7d550ff5e5e0a52ee3
+      size: 3118

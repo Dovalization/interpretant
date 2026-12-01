@@ -1,0 +1,225 @@
+{
+ "sample_seed": 20261414,
+ "comparisons": {
+  "attention-ai-2010": {
+   "early": {
+    "main": {
+     "pool": 1260,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 1373,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 922,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 962,
+     "drawn": 500
+    }
+   }
+  },
+  "alignment-ai-2010": {
+   "early": {
+    "main": {
+     "pool": 1215,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 1310,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 902,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 938,
+     "drawn": 500
+    }
+   }
+  },
+  "network-ai-1980": {
+   "early": {
+    "main": {
+     "pool": 1098,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 1195,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 2208,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 2451,
+     "drawn": 500
+    }
+   }
+  },
+  "platform-communication-2000": {
+   "early": {
+    "main": {
+     "pool": 508,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 570,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 1292,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 1425,
+     "drawn": 500
+    }
+   }
+  },
+  "embedding-ai-2010": {
+   "early": {
+    "main": {
+     "pool": 613,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 642,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 755,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 789,
+     "drawn": 500
+    }
+   }
+  },
+  "attention-ai-1990": {
+   "early": {
+    "main": {
+     "pool": 889,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 1020,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 1217,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 1347,
+     "drawn": 500
+    }
+   }
+  },
+  "attention-psychology-2010": {
+   "early": {
+    "main": {
+     "pool": 533,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 632,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 597,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 662,
+     "drawn": 500
+    }
+   }
+  },
+  "component-ai-2010": {
+   "early": {
+    "main": {
+     "pool": 632,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 673,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 656,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 680,
+     "drawn": 500
+    }
+   }
+  },
+  "consciousness-philosophy-2010": {
+   "early": {
+    "main": {
+     "pool": 621,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 711,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 640,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 714,
+     "drawn": 500
+    }
+   }
+  },
+  "representation-ai-1980": {
+   "early": {
+    "main": {
+     "pool": 1020,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 1167,
+     "drawn": 500
+    }
+   },
+   "late": {
+    "main": {
+     "pool": 672,
+     "drawn": 500
+    },
+    "with_all": {
+     "pool": 713,
+     "drawn": 500
+    }
+   }
+  }
+ }
+}
