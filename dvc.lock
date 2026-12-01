@@ -2560,3 +2560,60 @@ stages:
       hash: md5
       md5: 6f49becedb86bd7d550ff5e5e0a52ee3
       size: 3118
+  encode_benchmarks:
+    cmd: interpretant encode-benchmarks
+    deps:
+    - path: data/external/dwug_en_2.0.1
+      hash: md5
+      md5: 3457f32f6f29cd10bc3b984833c27401.dir
+      size: 24145272
+      nfiles: 190
+    - path: src/interpretant/catalog/config.py
+      hash: md5
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
+    - path: src/interpretant/catalog/parts.py
+      hash: md5
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
+    - path: src/interpretant/catalog/vectors.py
+      hash: md5
+      md5: 85fa218bd39d2c2b5c7c43275b3e4301
+      size: 7113
+    - path: src/interpretant/cli/encode_benchmarks.py
+      hash: md5
+      md5: bb63f73d25dd59349065f24f0fce2f84
+      size: 2411
+    - path: src/interpretant/embeddings/encoders.py
+      hash: md5
+      md5: 9a131df6468e47d5fa4fd2d4f6074937
+      size: 9352
+    - path: src/interpretant/evaluation/benchmarks.py
+      hash: md5
+      md5: d91052f4a49906122dfa920d4e8d9b96
+      size: 2331
+    - path: src/interpretant/pipelines/encode_benchmarks.py
+      hash: md5
+      md5: cefdc8e4383320712ee43793691d54ff
+      size: 3193
+    - path: src/interpretant/pipelines/encoding.py
+      hash: md5
+      md5: c7f01d94cb1f6bc56a6a41ffe4ddfb1a
+      size: 2220
+    - path: src/interpretant/pipelines/progress.py
+      hash: md5
+      md5: f268ab869f3c4e662d3609408619c2ff
+      size: 4811
+    params:
+      params.yaml:
+        encode_usages:
+          encoder: xl-lexeme
+          batch_size: 128
+          half: false
+          chunk_size: 2000
+    outs:
+    - path: data/interim/benchmark_vectors
+      hash: md5
+      md5: ff0658eebeace7a61d6c6b48ac4705f9.dir
+      size: 17272493
+      nfiles: 48
