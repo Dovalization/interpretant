@@ -27,9 +27,19 @@ from interpretant.catalog.junk_gate_tables import (
     save_junk_exclusions,
     save_junk_exclusions_topup,
 )
-from interpretant.catalog.usage_damage import USAGE_DAMAGE_SCORES_COLUMNS, save_usage_damage_scores
+from interpretant.catalog.usage_damage import (
+    USAGE_DAMAGE_SCORES_COLUMNS,
+    USAGE_KEY,
+    save_usage_damage_scores,
+)
+from interpretant.catalog.usages import load_usages_part
 from interpretant.pipelines.count_usage_pools import count_usage_pools
-from interpretant.usages.usage_pools import read_sources, sum_by_decade
+from interpretant.usages.usage_pools import (
+    POOL_USAGE_COLUMNS,
+    find_part_pool_usages,
+    read_sources,
+    sum_by_decade,
+)
 from tests.junk_gate_records import (
     SyntheticRecord,
     work_id,
@@ -162,6 +172,32 @@ def test_the_count_is_per_year_with_the_ocr_heavy_usages_beside_the_pool(
     # Records 4, 14, 24 and 34: 4 and 24 are flagged (every fourth record), 14 and 34 pooled
     assert attention_1994.select("pool", "ocr_heavy").row(0) == (2, 2)
     assert sorted(set(pools.filter(pl.col("decade") == 1990)["year"])) == list(range(1990, 2000))
+
+
+def test_the_pool_usages_are_one_row_per_non_junk_usage_with_its_ocr_flag(
+    corpus: SimpleNamespace,
+) -> None:
+    usages = find_part_pool_usages(
+        load_usages_part(corpus.catalog, "ai_1990", [*USAGE_KEY, "drawn"]),
+        load_abstracts_part(
+            corpus.catalog,
+            "ai_1990",
+            ["work_id", "year", "decade", "fields", "source", "dropped_reason"],
+        ),
+        load_junk_exclusions(corpus.catalog),
+        corpus.damage,
+        part="ai_1990",
+        download_sources={},
+    )
+
+    assert usages.columns == POOL_USAGE_COLUMNS
+    attention = usages.filter(pl.col("word") == "attention")
+    # Records 1 to 40 less 7 (dropped), 8 (not regular) and 3 (excluded); OCR-heavy ones stay
+    assert attention.height == 37
+    assert attention["ocr_heavy"].sum() == expected(range(1, 41), "attention")[1]
+    assert attention.filter(pl.col("work_id") == work_id(13))["fields"].to_list() == [
+        ["ai", "psychology"]
+    ]
 
 
 def test_a_non_junk_usage_without_a_damage_score_stops_the_stage(corpus: SimpleNamespace) -> None:

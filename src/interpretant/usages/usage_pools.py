@@ -26,9 +26,11 @@ from interpretant.catalog.parts import ALL_FIELDS, REGULAR_SOURCE
 from interpretant.catalog.usage_damage import USAGE_KEY
 
 _POOL_KEY = ["word", "source", "field", "decade", "year"]
+# A pool usage: its key, its abstract's source, fields and year, and whether it is OCR-heavy
+POOL_USAGE_COLUMNS = [*USAGE_KEY, "source", "fields", "decade", "year", "ocr_heavy"]
 
 
-def count_part_usage_pools(
+def find_part_pool_usages(
     usages: pl.DataFrame,
     abstracts: pl.DataFrame,
     exclusions: pl.DataFrame,
@@ -37,14 +39,14 @@ def count_part_usage_pools(
     part: str,
     download_sources: Mapping[str, str],
 ) -> pl.DataFrame:
-    """What one part's works add to the pools per word, field and year (``USAGE_POOLS_COLUMNS``).
+    """One part's drawn usages outside the junk exclusions, one row each (``POOL_USAGE_COLUMNS``).
 
     ``usages`` has the usage key and ``drawn``; ``abstracts`` the work id, ``year``, ``decade``,
     ``fields``, ``source`` and ``dropped_reason``; ``exclusions`` a work id and a word per row;
     ``damage`` the usage key and ``ocr_heavy`` for every drawn usage. ``download_sources`` gives
     each downloaded word (its lemma) the source of its download; any other word's source is the
-    regular samples. A usage counts when its abstract's source is its word's. A field's rows may
-    come from several parts, so the caller adds the parts up (``sum_parts``).
+    regular samples. A usage is kept when its abstract is kept and its abstract's source is its
+    word's. The OCR-heavy usages stay, flagged: the pool leaves them out, and counts them beside it.
 
     Raises:
         ValueError: if a usage outside the junk exclusions has no damage score.
@@ -68,6 +70,29 @@ def count_part_usage_pools(
         raise ValueError(
             f"{missing} usages of {part} outside the junk exclusions have no damage score"
         )
+    return non_junk.select(POOL_USAGE_COLUMNS)
+
+
+def count_part_usage_pools(
+    usages: pl.DataFrame,
+    abstracts: pl.DataFrame,
+    exclusions: pl.DataFrame,
+    damage: pl.DataFrame,
+    *,
+    part: str,
+    download_sources: Mapping[str, str],
+) -> pl.DataFrame:
+    """What one part's works add to the pools per word, field and year (``USAGE_POOLS_COLUMNS``).
+
+    The inputs are ``find_part_pool_usages``'s. A field's rows may come from several parts, so the
+    caller adds the parts up (``sum_parts``).
+
+    Raises:
+        ValueError: if a usage outside the junk exclusions has no damage score.
+    """
+    non_junk = find_part_pool_usages(
+        usages, abstracts, exclusions, damage, part=part, download_sources=download_sources
+    )
     columns = [*_POOL_KEY, "ocr_heavy"]
     in_each_field = non_junk.explode("fields").rename({"fields": "field"}).select(columns)
     once = non_junk.with_columns(pl.lit(ALL_FIELDS).alias("field")).select(columns)
