@@ -37,7 +37,8 @@ from interpretant.drift.labels import (
     divergence,
     load_sense_lists,
 )
-from interpretant.drift.pairs import Usage, dwug_graded_change
+from interpretant.embeddings.encoders import Usage
+from interpretant.evaluation.benchmarks import dwug_graded_change
 from interpretant.predictions import report
 
 ROOT = Path("data/external/dwug_en_2.0.1/dwug_en")

@@ -31,7 +31,7 @@ from interpretant.drift.classifier import (
     tidy_usage,
 )
 from interpretant.drift.labels import shown
-from interpretant.drift.pairs import Usage, XLLexeme
+from interpretant.embeddings.encoders import Usage, XLLexeme
 from interpretant.usages.identifiers import build_content_key
 
 LABEL = {

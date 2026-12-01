@@ -11,9 +11,9 @@ from scipy import stats
 from interpretant.drift.pairs import (
     across_minus_within,
     average_pairwise_distance,
-    dwug_graded_change,
     prototype_distance,
 )
+from interpretant.evaluation.benchmarks import dwug_graded_change
 
 ROOT = Path("data/external/dwug_en_2.0.1/dwug_en")
 stored = np.load("data/drift/pairs_dwug_en_2.0.1.npz")

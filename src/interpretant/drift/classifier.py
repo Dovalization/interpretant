@@ -13,7 +13,7 @@ from collections.abc import Mapping, Sequence
 
 import numpy as np
 
-from interpretant.drift.pairs import Usage
+from interpretant.embeddings.encoders import Usage
 
 TOKEN = re.compile(r"[a-z']+")
 

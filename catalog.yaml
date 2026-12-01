@@ -368,3 +368,32 @@ download_plans:
 held_out_download_plans:
   path: curated/held_out_download_plans
   format: tsv
+
+# The development comparisons' samples (inference step I2; docs/inference_phase.md): each
+# comparison period's n usages drawn by a seeded key from its pool, without the junk exclusions
+# and the OCR-heavy usages (main) and from every usage (with_all), and their counts in git.
+samples:
+  path: data/processed/samples.parquet
+  format: parquet
+
+samples_metrics:
+  path: metrics/samples.json
+  format: json
+
+# The vector store (decision agenda 4.6): encoder=<name>-<revision>/word=<token>/part-NNNNN.parquet,
+# one row per content key with its vector as 16-bit floats, and a manifest per encoder. Parts
+# are only ever added, so an encoding run resumes. The benchmarks' vectors are kept apart, under
+# the release's name and keyed by its own usage identifiers.
+vectors:
+  path: data/interim/vectors
+  format: parquet
+
+benchmark_vectors:
+  path: data/interim/benchmark_vectors
+  format: parquet
+
+# DWUG EN 2.0.1 (Schlechtweg et al.), unzipped as the release ships it:
+# dwug_en/data/<word>/uses.csv.
+dwug_en:
+  path: data/external/dwug_en_2.0.1
+  format: tsv

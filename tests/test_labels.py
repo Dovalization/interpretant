@@ -26,7 +26,7 @@ from interpretant.drift.labels import (
     shown,
     single_label,
 )
-from interpretant.drift.pairs import Usage
+from interpretant.embeddings.encoders import Usage
 
 SENSES = SenseList(
     "attention",

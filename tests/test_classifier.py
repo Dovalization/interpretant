@@ -13,7 +13,7 @@ from interpretant.drift.classifier import (
     out_of_scope,
     sqrt_balanced,
 )
-from interpretant.drift.pairs import Usage
+from interpretant.embeddings.encoders import Usage
 
 CUES = {"aircraft": ["pilot", "landed"], "surface": ["inclined", "horizontal"]}
 

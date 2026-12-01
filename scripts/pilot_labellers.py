@@ -40,7 +40,7 @@ from interpretant.drift.labels import (
     load_sense_lists,
     shown,
 )
-from interpretant.drift.pairs import Usage
+from interpretant.embeddings.encoders import Usage
 
 KEY = Path("curated/gold_pairs_key.tsv")
 JUDGED = Path("curated/gold_pairs.tsv")

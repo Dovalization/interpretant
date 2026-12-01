@@ -19,8 +19,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import score_pairs_known as round_x
 
-from interpretant.drift.pairs import Usage, XLLexeme, across_minus_within
+from interpretant.drift.pairs import across_minus_within
 from interpretant.drift.senses import Sampling, cased_abstracts, sample_occurrences
+from interpretant.embeddings.encoders import Usage, XLLexeme
 from interpretant.predictions import report
 
 CACHE = Path("data/drift/planted_attention.npz")

@@ -31,8 +31,8 @@ import numpy as np
 
 from interpretant.corpus import quality
 from interpretant.drift.classifier import tidy_usage
-from interpretant.drift.pairs import Usage
 from interpretant.drift.senses import Sampling, cased_abstracts, sample_many
+from interpretant.embeddings.encoders import Usage
 from interpretant.usages.identifiers import build_content_key
 
 GRID = Path("data/raw/openalex")
@@ -157,9 +157,10 @@ def _start_tokenizer(kind: str) -> None:
     from transformers import AutoTokenizer
 
     from interpretant.drift import pairs
+    from interpretant.embeddings import encoders
 
     name, revision = (
-        (pairs.XL_LEXEME, pairs.XL_LEXEME_REVISION)
+        (encoders.XL_LEXEME, encoders.XL_LEXEME_REVISION)
         if kind == "xl-lexeme"
         else (pairs.DEBERTA, pairs.DEBERTA_REVISION)
     )
@@ -170,10 +171,11 @@ def _start_tokenizer(kind: str) -> None:
 def _prepare(rows: list[tuple[str, int, int]]) -> list[object]:
     """Token ids (XL-LEXEME) or ids with the target's token span (DeBERTa) for each row."""
     from interpretant.drift import pairs
+    from interpretant.embeddings import encoders
 
     usages = [Usage(text, start, end) for text, start, end in rows]
     if _KIND == "xl-lexeme":
-        return [pairs.usage_input_ids(_TOKENIZER, usage) for usage in usages]
+        return [encoders.usage_input_ids(_TOKENIZER, usage) for usage in usages]
     prepare = pairs.TargetTokenEncoder.prepared
     holder = type("Holder", (), {"tokenizer": _TOKENIZER})()
     return [prepare(holder, usage) for usage in usages]
@@ -196,7 +198,8 @@ def encode(kind: str = "xl-lexeme", which: str = "main") -> None:
     cover every usage of the manifest, so each store is complete and built in one pass."""
     from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 
-    from interpretant.drift.pairs import TargetTokenEncoder, XLLexeme
+    from interpretant.drift.pairs import TargetTokenEncoder
+    from interpretant.embeddings.encoders import XLLexeme
 
     manifest, shards, _ = store_paths(kind, which)
     with gzip.open(manifest, "rt", encoding="utf-8") as source:

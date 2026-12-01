@@ -14,13 +14,9 @@ from pathlib import Path
 
 import numpy as np
 
-from interpretant.drift.pairs import (
-    Usage,
-    XLLexeme,
-    across_minus_within,
-    average_pairwise_distance,
-)
+from interpretant.drift.pairs import across_minus_within, average_pairwise_distance
 from interpretant.drift.senses import Sampling, cased_abstracts, drop_shared, sample_occurrences
+from interpretant.embeddings.encoders import Usage, XLLexeme
 from interpretant.predictions import report
 
 GRID = Path("data/raw/openalex")

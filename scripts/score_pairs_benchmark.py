@@ -15,13 +15,12 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from interpretant.drift.pairs import (
-    XLLexeme,
     across_minus_within,
     average_pairwise_distance,
-    dwug_graded_change,
-    dwug_usages,
     prototype_distance,
 )
+from interpretant.embeddings.encoders import XLLexeme
+from interpretant.evaluation.benchmarks import dwug_graded_change, dwug_usages
 from interpretant.predictions import report
 
 ROOT = Path("data/external/dwug_en_2.0.1/dwug_en")

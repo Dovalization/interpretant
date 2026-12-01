@@ -26,7 +26,7 @@ import numpy as np
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from scipy.spatial.distance import jensenshannon
 
-from interpretant.drift.pairs import Usage, centred
+from interpretant.embeddings.encoders import Usage, centred
 
 OTHER = "other"
 UNCLEAR = "unclear"

@@ -92,6 +92,11 @@ class CatalogConfig(BaseModel):
     download_pubmed: DatasetEntry
     download_plans: DatasetEntry
     held_out_download_plans: DatasetEntry
+    samples: DatasetEntry
+    samples_metrics: DatasetEntry
+    vectors: DatasetEntry
+    benchmark_vectors: DatasetEntry
+    dwug_en: DatasetEntry
 
 
 def read_catalog(catalog_file: Path = CATALOG_FILE) -> CatalogConfig:

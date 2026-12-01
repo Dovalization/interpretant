@@ -10,7 +10,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_predict
 from sklearn.metrics import roc_auc_score
 
-from interpretant.drift.pairs import dwug_graded_change
+from interpretant.evaluation.benchmarks import dwug_graded_change
 
 ROOT = Path("data/external/dwug_en_2.0.1/dwug_en")
 stored = np.load("data/drift/pairs_dwug_en_2.0.1.npz")
