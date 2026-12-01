@@ -208,3 +208,28 @@ bar is 18), and all 22 held-out stable words.
   with controls carefully (I6, I7).
 - **What the audit did not find:** a large shift in field labels between the periods of the
   development comparisons.
+
+**Correction to the coverage result (2026-11-30, the same day).** The sentence above on the two
+publishers reads the counts wrongly. The coverage counts list each cell's ten largest publishers,
+once for all works and once for works with an abstract. A publisher missing from the second list
+is not among the ten largest there; it does not have zero abstracts. Exact counts, asked from
+OpenAlex for two fields (works with an abstract of all the publisher's works):
+
+| Field, decade | Elsevier | Springer Nature | Springer Science+Business Media |
+|---|---|---|---|
+| AI, 1980s | 51 of 4,435 (1.1%) | 1 of 2,589 (0.0%) | 24 of 1,772 (1.4%) |
+| AI, 1990s | 253 of 13,299 (1.9%) | 7 of 6,723 (0.1%) | 138 of 11,871 (1.2%) |
+| AI, 2000s | 366 of 15,961 (2.3%) | 65 of 15,029 (0.4%) | 1,089 of 40,997 (2.7%) |
+| AI, 2010s | 4,528 of 29,926 (15.1%) | 865 of 20,506 (4.2%) | 2,511 of 63,205 (4.0%) |
+| AI, 2020s | 17,773 of 61,171 (29.1%) | 4,476 of 23,719 (18.9%) | 11,853 of 81,533 (14.5%) |
+| Psychology, 1980s | 228 of 15,778 (1.4%) | 2 of 7,796 (0.0%) | 8 of 7,615 (0.1%) |
+| Psychology, 1990s | 1,030 of 22,958 (4.5%) | 6 of 6,677 (0.1%) | 46 of 10,362 (0.4%) |
+| Psychology, 2000s | 520 of 39,336 (1.3%) | 41 of 6,999 (0.6%) | 755 of 19,132 (3.9%) |
+| Psychology, 2010s | 9,620 of 77,620 (12.4%) | 793 of 20,206 (3.9%) | 4,553 of 42,753 (10.6%) |
+| Psychology, 2020s | 29,299 of 79,025 (37.1%) | 2,990 of 23,037 (13.0%) | 19,553 of 53,606 (36.5%) |
+
+So these publishers are almost absent, not wholly absent: under 5% of their works have an abstract
+through the 2000s, 4% to 15% in the 2010s and 13% to 37% in the 2020s, where all works reach 59%
+to 78%. Together they publish 21% of AI's works of the 2010s (113,637 of 543,238). The conclusion
+stands: the corpus holds very little from them, and their share of it rises in the 2020s.
+
