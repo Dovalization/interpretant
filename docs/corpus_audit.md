@@ -233,3 +233,63 @@ through the 2000s, 4% to 15% in the 2010s and 13% to 37% in the 2020s, where all
 to 78%. Together they publish 21% of AI's works of the 2010s (113,637 of 543,238). The conclusion
 stands: the corpus holds very little from them, and their share of it rises in the 2020s.
 
+## Other sources of abstracts (probe, 2026-11-30)
+
+**The question.** Could Track B's new sample fill OpenAlex's gaps from other open sources?
+
+**The probe** (`scripts/evidence/abstract_sources_probe.py`, `656a220`; counts in
+`data/review/abstract_sources_probe.json`, `e939072`):
+- It drew works that OpenAlex lists with no abstract: 10 per stratum, seed 20261415.
+- The strata were four fields (AI, psychology, sociology, philosophy) and four decades (1980s,
+  2000s, 2010s, 2020s), crossed with Elsevier, Springer Nature, Springer Science+Business Media
+  and all publishers together. That makes 640 works.
+- It asked Crossref, PubMed, Europe PMC and Semantic Scholar for each work's abstract by its DOI.
+  A text of at least 200 characters counts as an abstract.
+- No abstract's text was kept. Every source answered for all 594 works with a DOI; no request
+  failed.
+
+| Group | Works | With a DOI | An abstract in any source | Crossref | PubMed | Europe PMC | Semantic Scholar |
+|---|---|---|---|---|---|---|---|
+| All | 640 | 594 | 109 (17%) | 2 | 86 | 69 | 41 |
+| Elsevier | 160 | 156 | 53 (33%) | 1 | 38 | 38 | 26 |
+| Springer Nature | 160 | 155 | 7 (4%) | 0 | 7 | 2 | 0 |
+| Springer Science+Business Media | 160 | 158 | 32 (20%) | 0 | 27 | 20 | 11 |
+| All publishers | 160 | 125 | 17 (11%) | 1 | 14 | 9 | 4 |
+| 1980s | 160 | 145 | 12 (8%) | 0 | 11 | 4 | 1 |
+| 2000s | 160 | 141 | 34 (21%) | 2 | 29 | 22 | 4 |
+| 2010s | 160 | 151 | 29 (18%) | 0 | 21 | 20 | 10 |
+| 2020s | 160 | 157 | 34 (21%) | 0 | 25 | 23 | 26 |
+| AI | 160 | 147 | 20 (13%) | 0 | 13 | 4 | 9 |
+| Philosophy | 160 | 151 | 23 (14%) | 0 | 20 | 17 | 8 |
+| Psychology | 160 | 151 | 38 (24%) | 0 | 33 | 31 | 13 |
+| Sociology | 160 | 145 | 28 (18%) | 2 | 20 | 17 | 11 |
+
+The strata are of equal size, so the rows are not weighted by how many works each stratum holds.
+The row for all publishers is the nearest to the corpus's own population: 11%.
+
+**What it shows.**
+- **The other sources fill about one gap in six,** and unevenly. Most of what they hold comes
+  from PubMed and Europe PMC, which index biomedical and psychological journals. Psychology gets
+  back 24% of its missing abstracts and AI 13%. The 1980s get back 8%.
+- **Crossref holds almost none (2 of 594).** That is expected: OpenAlex already takes Crossref's
+  abstracts, so a work missing from OpenAlex is usually missing from Crossref too.
+- **Springer Nature stays almost absent (7 of 160).** Elsevier gets back a third, most of it
+  through PubMed.
+- **Semantic Scholar** holds 1 of 145 works of the 1980s and 26 of 157 of the 2020s.
+
+**What the probe cannot show.** It asked by DOI only (46 works had none). It did not ask arXiv,
+CORE or the publishers' own pages. It did not check that a text of 200 characters is the work's
+own abstract.
+
+**What follows for Track B's sample** (a proposal for its own plan; nothing is decided here).
+- Filling the gaps would add a new shift of its own. The abstracts it recovers come mostly from
+  journals PubMed indexes, and more often in recent decades. So the recovered works would change
+  the journal mix between periods, which is the confound Track B exists to remove.
+- **The proposal: hold the mix fixed by the choice of journals, not by repairing coverage.**
+  Track B's list of journals per field would take only journals whose works have an abstract in
+  OpenAlex at a share above a floor in both periods of a comparison. Then the sample is drawn from
+  those journals' works with an abstract, the same way for targets and controls.
+- The cost is coverage: the large publishers that OpenAlex lacks stay out of both tracks. Track B
+  then answers a narrower question (change within a fixed set of journals) more cleanly. Its plan
+  must state that.
+
