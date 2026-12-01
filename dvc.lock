@@ -2027,8 +2027,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 04fe33e6fb23cd740f6bb45d550efad7
-      size: 3472
+      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
+      size: 3612
     - path: src/interpretant/catalog/gap_report_tables.py
       hash: md5
       md5: 569e0f6cd483fcc5607b22f985c848f4
@@ -2071,8 +2071,8 @@ stages:
       size: 4811
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: ff48606b18918290aec3ad26eb2a0939
-      size: 4914
+      md5: 46bf191118270e70afbb5af450f9e734
+      size: 5865
     outs:
     - path: data/processed/usage_pools.parquet
       hash: md5
