@@ -2203,3 +2203,207 @@ stages:
       hash: md5
       md5: f407a049eeb0d191ea2947d0f8ac4de4
       size: 733
+  audit_corpus:
+    cmd: interpretant audit-corpus
+    deps:
+    - path: curated/comparisons.tsv
+      hash: md5
+      md5: 8dfa69bcfce44e18f7eb6e43b7d97d9f
+      size: 2406
+    - path: curated/held_out.tsv
+      hash: md5
+      md5: a011e1e692b0a5a7a31cf172a8d4d575
+      size: 2470
+    - path: curated/held_out_comparisons.tsv
+      hash: md5
+      md5: eea1efb8db8e1130faa6f19e15f0d64d
+      size: 5916
+    - path: curated/words.tsv
+      hash: md5
+      md5: 86f4549e0974b939b4dd6cb2b37385ce
+      size: 2459
+    - path: data/processed/abstracts
+      hash: md5
+      md5: edd570017fe2f2b465978435cbc31441.dir
+      size: 296469979
+      nfiles: 104
+    - path: data/processed/junk_gate/usage_damage_scores.parquet
+      hash: md5
+      md5: 0c5607609b1a324935337dbf53dd38c8
+      size: 18436158
+    - path: data/processed/usages
+      hash: md5
+      md5: fc47874e241619f05fe0eeeb5b0dfced.dir
+      size: 123873168
+      nfiles: 104
+    - path: data/raw/coverage_counts
+      hash: md5
+      md5: 3a774aedfc3cfd2f17e7df53f338a7c8.dir
+      size: 392884
+      nfiles: 1
+    - path: data/raw/openalex_downloads_metadata
+      hash: md5
+      md5: 85f07e3ed45ac821514a96e864994d01.dir
+      size: 16593044
+      nfiles: 16
+    - path: data/raw/openalex_metadata
+      hash: md5
+      md5: edda602f82c1254c4f857f845f249ea5.dir
+      size: 631283086
+      nfiles: 88
+    - path: data/review/junk_gate/exclusions.parquet
+      hash: md5
+      md5: 57135093590f3a0f56d12d48d6157b4c
+      size: 113003
+    - path: data/review/junk_gate/exclusions_topups
+      hash: md5
+      md5: 985f3b37663b93900a5bc42d8c2ceea3.dir
+      size: 1702
+      nfiles: 1
+    - path: src/interpretant/catalog/abstracts.py
+      hash: md5
+      md5: a96b4f1a2380be67a9eac4dc4d52d3ef
+      size: 4649
+    - path: src/interpretant/catalog/comparisons.py
+      hash: md5
+      md5: f96d5b788644995f360e4715803beb70
+      size: 8086
+    - path: src/interpretant/catalog/config.py
+      hash: md5
+      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
+      size: 3612
+    - path: src/interpretant/catalog/corpus_audit_tables.py
+      hash: md5
+      md5: be2e688aeb0652b6383aa06fe9a2fdb5
+      size: 7112
+    - path: src/interpretant/catalog/curated.py
+      hash: md5
+      md5: f8f421d986229c8be503688b79f5089d
+      size: 11084
+    - path: src/interpretant/catalog/gap_report_tables.py
+      hash: md5
+      md5: 569e0f6cd483fcc5607b22f985c848f4
+      size: 5461
+    - path: src/interpretant/catalog/json_lines.py
+      hash: md5
+      md5: b30ace4c30cbe7450a8c785ea87a23eb
+      size: 1764
+    - path: src/interpretant/catalog/junk_gate_tables.py
+      hash: md5
+      md5: 1fc5d56a0fb917b18e76fbd74ef948b4
+      size: 9334
+    - path: src/interpretant/catalog/metadata.py
+      hash: md5
+      md5: 6fdb7c726e5e6d4f35b7a805663b5311
+      size: 4357
+    - path: src/interpretant/catalog/parts.py
+      hash: md5
+      md5: 96f4d16e543fe2c0fb59a990a73c82c0
+      size: 3660
+    - path: src/interpretant/catalog/raw.py
+      hash: md5
+      md5: acaec8d373cd64b6a027956316e54f49
+      size: 3353
+    - path: src/interpretant/catalog/schemas.py
+      hash: md5
+      md5: 710987f427c34a378079ff53cf823cce
+      size: 7809
+    - path: src/interpretant/catalog/usage_damage.py
+      hash: md5
+      md5: 1043c74fb54298a2ff0e70a54d610533
+      size: 5813
+    - path: src/interpretant/catalog/usages.py
+      hash: md5
+      md5: 330449528dd2b8f1494b6a9634a2f437
+      size: 8267
+    - path: src/interpretant/catalog/words.py
+      hash: md5
+      md5: d93b8e07313518d7dd13c2908a461345
+      size: 6903
+    - path: src/interpretant/cli/audit_corpus.py
+      hash: md5
+      md5: 24d71666d1c4fc05f87eaa14316eefea
+      size: 2153
+    - path: src/interpretant/corpus/bibliographic.py
+      hash: md5
+      md5: 52093d502f981b1eb653dee8ce79766a
+      size: 1847
+    - path: src/interpretant/corpus/cleaning.py
+      hash: md5
+      md5: f8b7bfc3f57f323bce83370ed0dea98f
+      size: 10039
+    - path: src/interpretant/corpus/work_metadata.py
+      hash: md5
+      md5: e8118d949fb446537868a9d8d0619be6
+      size: 10380
+    - path: src/interpretant/pipelines/audit_corpus.py
+      hash: md5
+      md5: f0a591532ed13b404886b65937863cf1
+      size: 6948
+    - path: src/interpretant/pipelines/count_usage_pools.py
+      hash: md5
+      md5: 232c08446c27f98067e7ffe2ec9bf941
+      size: 4261
+    - path: src/interpretant/pipelines/params.py
+      hash: md5
+      md5: cce6a0d4365a6d876bd325acfadfd0d2
+      size: 3773
+    - path: src/interpretant/pipelines/progress.py
+      hash: md5
+      md5: f268ab869f3c4e662d3609408619c2ff
+      size: 4811
+    - path: src/interpretant/review/corpus_audit.py
+      hash: md5
+      md5: c56b8c5aefe0c605c87964ddaa7400bf
+      size: 27848
+    - path: src/interpretant/usages/usage_pools.py
+      hash: md5
+      md5: 46bf191118270e70afbb5af450f9e734
+      size: 5865
+    params:
+      params.yaml:
+        audit_corpus:
+          development_minimum: 500
+          held_out_minimum: 50
+          development_to_keep: 8
+          held_out_to_keep: 18
+          home_share: 0.25
+          at_home_flag: 0.15
+          abstract_share_flag: 0.2
+          score_threshold: 0.9
+        corpus:
+          fields:
+          - ai
+          - cogpsych
+          - communication
+          - compsci
+          - hci
+          - histphilsci
+          - linguistics
+          - neuroscience
+          - philosophy
+          - psychology
+          - sociology
+          decades:
+          - 1950
+          - 1960
+          - 1970
+          - 1980
+          - 1990
+          - 2000
+          - 2010
+          - 2020
+    outs:
+    - path: data/processed/corpus_audit
+      hash: md5
+      md5: ade39dfc3d8db0df944241f0d2cb87c3.dir
+      size: 45123
+      nfiles: 6
+    - path: data/processed/corpus_audit.md
+      hash: md5
+      md5: f45d1f970df256b9f103a6b0019e2fee
+      size: 29295
+    - path: metrics/corpus_audit.json
+      hash: md5
+      md5: 7aa154e4a686e427a38e7340f11abbc1
+      size: 4041
