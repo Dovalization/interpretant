@@ -168,6 +168,25 @@ OpenAlex holds an abstract for very few works of two large publishers (under 5% 
 - **Bar.** A trial first. Encoding twice gives the same vectors. DWUG EN's usages encoded by the
   new stage reproduce round U (J 0.54, APD 0.864, within 0.01).
 
+**Result (2026-12-01).** The bar is met. Code `b0cef98`, `9bfbbd0`, `01a3b9b`; the check
+`scripts/evidence/check_benchmark_store.py` (`6a7aacf`), its record
+`data/review/benchmark_store_check.json` (`7387cf0`).
+- **The finished stages.** The 16 stages whose only change was code added to shared modules were
+  recorded with `dvc commit`, not rerun (`820efb2`). All 17 stages in the lock kept their recorded
+  outputs.
+- **The trials.** 50 usages of each store were encoded first (`2cda78e`, `43c4f59`).
+- **The samples** (`2646178`, `metrics/samples.json`). Every development comparison draws 500
+  usages per period in both versions. The tightest pool is *platform* in communication in the
+  2000s: 508 usages in the main version.
+- **The stores.** DWUG EN has 9,107 usages over 46 words, encoded in 42 seconds (`25e272c`). The
+  samples have 10,853 content keys over 8 words, encoded in 48 seconds (`d0dccbf`).
+- **Round U reproduced.** The agreements with the graded change score are APD 0.864, PRT 0.650 and
+  J 0.539. They are equal to round U's to the third decimal, and to the computation on round U's
+  own vectors to 16 digits. The 16-bit store changes no word's rank.
+- **Against round U's vectors:** the lowest cosine similarity over the 9,107 usages is 0.9999998.
+- **Encoding twice.** 200 usages encoded again: 118 identical, and the lowest cosine similarity is
+  0.9999999. The others differ in the last bits of the 16-bit floats, by at most 0.002.
+
 ## I3: the measures on the benchmark (no corpus data)
 
 - `src/interpretant/detection/contextual.py`: J from sums of unit vectors, APD, the distance

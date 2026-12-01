@@ -15,8 +15,8 @@ steps:
   - {n: "8", name: "Gap report", status: done}
   - {n: "I0", name: "Records", status: done}
   - {n: "I1", name: "Corpus audit", status: done}
-  - {n: "I2", name: "Vector store and encoding", status: now}
-  - {n: "I3", name: "Measures on the benchmark", status: next}
+  - {n: "I2", name: "Vector store and encoding", status: done}
+  - {n: "I3", name: "Measures on the benchmark", status: now}
   - {n: "I4", name: "Control usages", status: next}
   - {n: "I5", name: "Junk gate's checks", status: next}
   - {n: "I6", name: "Control sets", status: next}
