@@ -22,7 +22,7 @@ from interpretant.catalog.junk_gate_tables import (
     load_junk_exclusions,
 )
 from interpretant.catalog.metadata import load_work_metadata_table
-from interpretant.catalog.parts import DOWNLOAD_SOURCE_PREFIX, REGULAR_SOURCE, parse_part
+from interpretant.catalog.parts import DOWNLOAD_SOURCE_PREFIX, REGULAR_SOURCE
 from interpretant.catalog.usage_damage import USAGE_KEY, load_usage_damage_scores
 from interpretant.catalog.usages import load_usages_part
 from interpretant.catalog.words import load_words
@@ -96,12 +96,17 @@ def audit_corpus(
     regular_works = kept.filter(pl.col("source") == REGULAR_SOURCE).select(
         "work_id", "year", "decade", "fields"
     )
-    download_works = kept.filter(pl.col("source") != REGULAR_SOURCE).select(
-        pl.col("source").str.strip_prefix(DOWNLOAD_SOURCE_PREFIX).alias("token"),
-        pl.col("part_field").alias("field"),
-        "decade",
-        "work_id",
-        "year",
+    # A download's work counts in every field it was downloaded for, as a regular work does
+    download_works = (
+        kept.filter(pl.col("source") != REGULAR_SOURCE)
+        .explode("fields")
+        .select(
+            pl.col("source").str.strip_prefix(DOWNLOAD_SOURCE_PREFIX).alias("token"),
+            pl.col("fields").alias("field"),
+            "decade",
+            "work_id",
+            "year",
+        )
     )
     home_fields = compute_home_fields(regular_works, works, home_share=settings.home_share)
     periods, compared = build_comparison_tables(
@@ -141,7 +146,7 @@ def _read_parts(
     download_sources: dict[str, str],
     progress: Progress,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Every part's pooled usages, and its kept works with the part's field (``part_field``)."""
+    """Every part's pooled usages, and its kept works."""
     exclusions = load_junk_exclusions(catalog)
     damage = load_usage_damage_scores(catalog).select(*USAGE_KEY, "ocr_heavy")
     progress.stage("reading the parts", total=len(parts))
@@ -159,9 +164,7 @@ def _read_parts(
             )
         )
         kept_works.append(
-            abstracts.filter(pl.col("dropped_reason").is_null())
-            .drop("dropped_reason")
-            .with_columns(pl.lit(parse_part(part).field).alias("part_field"))
+            abstracts.filter(pl.col("dropped_reason").is_null()).drop("dropped_reason")
         )
         progress.advance()
     return pl.concat(pool_usages), pl.concat(kept_works)

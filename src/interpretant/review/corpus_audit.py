@@ -232,8 +232,9 @@ def build_download_audit(
     """Each download cell against the regular cell of its field and decade (item 4).
 
     ``download_works`` holds the downloads' kept works (``token``, ``field``, ``decade``,
-    ``work_id``, ``year``), the field being the download part's; ``regular_works`` the kept regular
-    works (``work_id``, ``year``, ``decade``, ``fields``). Works are counted, not usages. The
+    ``work_id``, ``year``), a work once for each field it was downloaded for; ``regular_works`` the
+    kept regular works (``work_id``, ``year``, ``decade``, ``fields``). Works are counted, not
+    usages. The
     reference divergence is the regular cell's first five years against its last five; a download
     is flagged when it diverges from its regular cell by more than that.
     """
