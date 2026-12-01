@@ -14,8 +14,8 @@ stages:
       size: 3310
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -70,8 +70,8 @@ stages:
       size: 7360
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -157,8 +157,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 04fe33e6fb23cd740f6bb45d550efad7
-      size: 3472
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -221,8 +221,8 @@ stages:
       size: 10875
     - path: src/interpretant/corpus/work_metadata.py
       hash: md5
-      md5: 8e8b4ebaff533c2b5f62e5f4632e23a4
-      size: 8668
+      md5: e8118d949fb446537868a9d8d0619be6
+      size: 10380
     - path: src/interpretant/corpus/works.py
       hash: md5
       md5: c4a97f7d0484dcd331505542be27fecc
@@ -237,8 +237,8 @@ stages:
       size: 7360
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: d0dd90761e281898d925dcf070450742
-      size: 3138
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -301,8 +301,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 04fe33e6fb23cd740f6bb45d550efad7
-      size: 3472
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -349,8 +349,8 @@ stages:
       size: 10039
     - path: src/interpretant/corpus/work_metadata.py
       hash: md5
-      md5: 8e8b4ebaff533c2b5f62e5f4632e23a4
-      size: 8668
+      md5: e8118d949fb446537868a9d8d0619be6
+      size: 10380
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -387,8 +387,8 @@ stages:
       nfiles: 104
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -439,8 +439,8 @@ stages:
       size: 6241
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -553,8 +553,8 @@ stages:
       size: 3310
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 04fe33e6fb23cd740f6bb45d550efad7
-      size: 3472
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -613,8 +613,8 @@ stages:
       size: 7360
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: d0dd90761e281898d925dcf070450742
-      size: 3138
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -694,8 +694,8 @@ stages:
       nfiles: 16
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -806,8 +806,8 @@ stages:
       nfiles: 88
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -886,8 +886,8 @@ stages:
       size: 14738
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -983,8 +983,8 @@ stages:
       size: 4157
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -1051,8 +1051,8 @@ stages:
       size: 7360
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -1105,8 +1105,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/parts.py
       hash: md5
       md5: 96f4d16e543fe2c0fb59a990a73c82c0
@@ -1202,8 +1202,8 @@ stages:
       size: 3310
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/json_lines.py
       hash: md5
       md5: b30ace4c30cbe7450a8c785ea87a23eb
@@ -1294,8 +1294,8 @@ stages:
       size: 7360
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -1503,8 +1503,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -1587,8 +1587,8 @@ stages:
       size: 30039
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -1698,8 +1698,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -1774,8 +1774,8 @@ stages:
       size: 23480
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -1859,8 +1859,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/curated.py
       hash: md5
       md5: f8f421d986229c8be503688b79f5089d
@@ -1935,8 +1935,8 @@ stages:
       size: 23480
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -2027,8 +2027,8 @@ stages:
       size: 4649
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/gap_report_tables.py
       hash: md5
       md5: 569e0f6cd483fcc5607b22f985c848f4
@@ -2071,8 +2071,8 @@ stages:
       size: 4811
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: 46bf191118270e70afbb5af450f9e734
-      size: 5865
+      md5: 5b0dead4396a2a364c6988afcecae0d1
+      size: 8439
     outs:
     - path: data/processed/usage_pools.parquet
       hash: md5
@@ -2112,8 +2112,8 @@ stages:
       size: 8086
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/gap_report_tables.py
       hash: md5
       md5: 569e0f6cd483fcc5607b22f985c848f4
@@ -2136,8 +2136,8 @@ stages:
       size: 1838
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -2152,8 +2152,8 @@ stages:
       size: 6625
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: 46bf191118270e70afbb5af450f9e734
-      size: 5865
+      md5: 5b0dead4396a2a364c6988afcecae0d1
+      size: 8439
     params:
       params.yaml:
         corpus:
@@ -2270,8 +2270,8 @@ stages:
       size: 8086
     - path: src/interpretant/catalog/config.py
       hash: md5
-      md5: 1bf7a5ab1cec08cddbc204e923b0ad68
-      size: 3612
+      md5: a71288dcd3e47495891637d92e031b88
+      size: 3760
     - path: src/interpretant/catalog/corpus_audit_tables.py
       hash: md5
       md5: be2e688aeb0652b6383aa06fe9a2fdb5
@@ -2346,8 +2346,8 @@ stages:
       size: 4261
     - path: src/interpretant/pipelines/params.py
       hash: md5
-      md5: cce6a0d4365a6d876bd325acfadfd0d2
-      size: 3773
+      md5: 9cc52c8bd35bd3927a6606e6abbf75b7
+      size: 4541
     - path: src/interpretant/pipelines/progress.py
       hash: md5
       md5: f268ab869f3c4e662d3609408619c2ff
@@ -2358,8 +2358,8 @@ stages:
       size: 27848
     - path: src/interpretant/usages/usage_pools.py
       hash: md5
-      md5: 46bf191118270e70afbb5af450f9e734
-      size: 5865
+      md5: 5b0dead4396a2a364c6988afcecae0d1
+      size: 8439
     params:
       params.yaml:
         audit_corpus:
