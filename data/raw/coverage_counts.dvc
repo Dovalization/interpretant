@@ -1,0 +1,6 @@
+outs:
+- md5: 3a774aedfc3cfd2f17e7df53f338a7c8.dir
+  size: 392884
+  nfiles: 1
+  hash: md5
+  path: coverage_counts
