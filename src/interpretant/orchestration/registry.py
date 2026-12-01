@@ -66,6 +66,9 @@ JOBS: dict[str, Job] = {
             stage="score_usage_damage",
             tracked_outputs=("metrics/damage_detector.json",),
         ),
+        # The encoders resume where they stopped: the samples take minutes on the GPU, DWUG EN less
+        Job("encode-usages", 2 * HOUR, stage="encode_usages"),
+        Job("encode-benchmarks", 1 * HOUR, stage="encode_benchmarks"),
         # The fetchers resume where they stopped, so a failed run (an API outage, a rate limit)
         # is retried twice, ten minutes apart
         Job(

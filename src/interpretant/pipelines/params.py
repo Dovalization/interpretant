@@ -7,6 +7,7 @@ environment variables never change them.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_settings import (
@@ -93,6 +94,21 @@ class DetectChangeSettings(ParamsSettings):
     model_config = SettingsConfigDict(yaml_config_section="detect_change")
 
     sample_seed: int
+
+
+class EncodeUsagesSettings(ParamsSettings):
+    """The ``encode_usages`` section of ``params.yaml``: the encoder and how it is run.
+
+    ``batch_size`` and ``half`` are the encoder's (``XLLexeme``); ``chunk_size`` is the usages
+    encoded between two saved parts, the most a stopped run loses.
+    """
+
+    model_config = SettingsConfigDict(yaml_config_section="encode_usages")
+
+    encoder: Literal["xl-lexeme"]
+    batch_size: int = Field(gt=0)
+    half: bool
+    chunk_size: int = Field(gt=0)
 
 
 class DamageSettings(ParamsSettings):

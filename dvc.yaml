@@ -596,6 +596,58 @@ stages:
       - ${samples_metrics.path}:
           cache: false
 
+  # The samples' usages encoded into the vector store (inference step I2; decision agenda 4.4 and
+  # 4.6), on the runner's GPU: each content key's raw sentence, the target marked by its offsets.
+  # The store persists between runs, so only the keys it lacks are encoded and a stopped run
+  # resumes; its manifest refuses another encoder or text policy.
+  encode_usages:
+    cmd: interpretant encode-usages
+    deps:
+      - src/interpretant/catalog/abstracts.py
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/samples.py
+      - src/interpretant/catalog/schemas.py
+      - src/interpretant/catalog/vectors.py
+      - src/interpretant/catalog/words.py
+      - src/interpretant/cli/encode_usages.py
+      - src/interpretant/embeddings/encoders.py
+      - src/interpretant/pipelines/encode_usages.py
+      - src/interpretant/pipelines/encoding.py
+      - src/interpretant/pipelines/progress.py
+      - src/interpretant/usages/identifiers.py
+      - ${samples.path}
+      - ${abstracts.path}
+      - ${words.path}
+      - ${held_out_words.path}
+    params:
+      - encode_usages
+    outs:
+      - ${vectors.path}:
+          persist: true
+
+  # DWUG EN's usages encoded into the benchmarks' store (inference step I2), keyed by DWUG's own
+  # identifiers, for the measures on the benchmark (step I3). The release is unzipped by hand
+  # under data/external; the store persists between runs, as the corpus's does.
+  encode_benchmarks:
+    cmd: interpretant encode-benchmarks
+    deps:
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/vectors.py
+      - src/interpretant/cli/encode_benchmarks.py
+      - src/interpretant/embeddings/encoders.py
+      - src/interpretant/evaluation/benchmarks.py
+      - src/interpretant/pipelines/encode_benchmarks.py
+      - src/interpretant/pipelines/encoding.py
+      - src/interpretant/pipelines/progress.py
+      - ${dwug_en.path}
+    params:
+      - encode_usages
+    outs:
+      - ${benchmark_vectors.path}:
+          persist: true
+
   clean_corpus:
     cmd: interpretant clean-corpus
     deps:

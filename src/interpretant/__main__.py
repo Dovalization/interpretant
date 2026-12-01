@@ -24,6 +24,8 @@ from interpretant.cli.download_abstracts import download_abstracts_command
 from interpretant.cli.draw_junk_gate import draw_junk_gate_command
 from interpretant.cli.draw_samples import draw_samples_command
 from interpretant.cli.draw_usages_audit import draw_usages_audit_command
+from interpretant.cli.encode_benchmarks import encode_benchmarks_command
+from interpretant.cli.encode_usages import encode_usages_command
 from interpretant.cli.fetch_coverage_counts import fetch_coverage_counts_command
 from interpretant.cli.fetch_linked_sources import fetch_linked_sources_command
 from interpretant.cli.fetch_metadata import fetch_metadata_command
@@ -70,6 +72,8 @@ cli.add_command(fetch_coverage_counts_command)
 cli.add_command(report_gaps_command)
 cli.add_command(audit_corpus_command)
 cli.add_command(draw_samples_command)
+cli.add_command(encode_usages_command)
+cli.add_command(encode_benchmarks_command)
 cli.add_command(build_junk_gate_command)
 cli.add_command(report_corpus_command)
 cli.add_command(compare_corpus_command)

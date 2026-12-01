@@ -103,6 +103,16 @@ deployments:
     <<: *runner
 
   - name: runner
+    description: "Encode the samples' usages the vector store lacks with XL-LEXEME on the GPU, on the runner, from the submitted commit"
+    entrypoint: src/interpretant/orchestration/flows.py:encode_usages
+    <<: *runner
+
+  - name: runner
+    description: "Encode DWUG EN's usages the benchmarks' vector store lacks with XL-LEXEME on the GPU, on the runner, from the submitted commit"
+    entrypoint: src/interpretant/orchestration/flows.py:encode_benchmarks
+    <<: *runner
+
+  - name: runner
     description: "Fetch OpenAlex's record of every raw work, resuming where it stopped, on the runner, from the submitted commit"
     entrypoint: src/interpretant/orchestration/flows.py:fetch_metadata
     <<: *runner

@@ -158,6 +158,17 @@ audit_corpus:
 detect_change:
   sample_seed: 20261414
 
+# The vector store's encoding (step I2; decision agenda 4.4 and 4.6): encode-usages encodes the
+# samples' usages and encode-benchmarks DWUG EN's, the keys the store lacks only. The encoder's
+# model, revision and window are its spec (embeddings/encoders.py). half runs the model under
+# float16 autocast on CUDA; it is off, as in round U, since the samples take seconds either way.
+# batch_size only trades speed; chunk_size is the usages encoded between two saved parts.
+encode_usages:
+  encoder: xl-lexeme
+  batch_size: 128
+  half: false
+  chunk_size: 2000
+
 # The junk gate (phase step 7; docs/junk_gate.md).
 junk_gate:
   # The decision models behind the gate's call (score-records, build-junk-gate; the deviation of

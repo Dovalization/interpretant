@@ -25,6 +25,8 @@ from interpretant.cli.count_word_repairs import count_word_repairs_command
 from interpretant.cli.detect_languages import detect_languages_command
 from interpretant.cli.draw_junk_gate import draw_junk_gate_command
 from interpretant.cli.draw_usages_audit import draw_usages_audit_command
+from interpretant.cli.encode_benchmarks import encode_benchmarks_command
+from interpretant.cli.encode_usages import encode_usages_command
 from interpretant.cli.fetch_linked_sources import fetch_linked_sources_command
 from interpretant.cli.fetch_metadata import fetch_metadata_command
 from interpretant.cli.judge_api import judge_api_command
@@ -51,6 +53,8 @@ JOB_COMMANDS: tuple[click.Command, ...] = (
     score_records_command,
     build_junk_gate_command,
     score_usage_damage_command,
+    encode_usages_command,
+    encode_benchmarks_command,
     fetch_metadata_command,
     fetch_linked_sources_command,
     draw_usages_audit_command,

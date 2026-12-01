@@ -28,6 +28,8 @@ from interpretant.cli.count_word_repairs import run_count_word_repairs
 from interpretant.cli.detect_languages import run_detect_languages
 from interpretant.cli.draw_junk_gate import run_draw_junk_gate
 from interpretant.cli.draw_usages_audit import run_draw_usages_audit
+from interpretant.cli.encode_benchmarks import run_encode_benchmarks
+from interpretant.cli.encode_usages import run_encode_usages
 from interpretant.cli.fetch_linked_sources import run_fetch_linked_sources
 from interpretant.cli.fetch_metadata import run_fetch_metadata
 from interpretant.cli.judge_api import build_record_name, run_judge_api
@@ -326,6 +328,30 @@ def score_usage_damage(
         JOBS["score-usage-damage"],
         lambda catalog, progress, console: run_score_usage_damage(
             catalog, host, limit, out, progress=progress, console=console
+        ),
+        pull=pull,
+    )
+
+
+@flow(name="encode-usages", timeout_seconds=JOBS["encode-usages"].timeout_seconds)
+def encode_usages(limit: int | None = None, *, pull: list[str] | None = None) -> None:
+    """Encode the samples' usages the vector store lacks."""
+    run_job(
+        JOBS["encode-usages"],
+        lambda catalog, progress, console: run_encode_usages(
+            catalog, limit, progress=progress, console=console
+        ),
+        pull=pull,
+    )
+
+
+@flow(name="encode-benchmarks", timeout_seconds=JOBS["encode-benchmarks"].timeout_seconds)
+def encode_benchmarks(limit: int | None = None, *, pull: list[str] | None = None) -> None:
+    """Encode DWUG EN's usages the benchmarks' vector store lacks."""
+    run_job(
+        JOBS["encode-benchmarks"],
+        lambda catalog, progress, console: run_encode_benchmarks(
+            catalog, limit, progress=progress, console=console
         ),
         pull=pull,
     )
