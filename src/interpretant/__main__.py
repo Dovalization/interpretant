@@ -23,6 +23,7 @@ from interpretant.cli.detect_languages import detect_languages_command
 from interpretant.cli.download_abstracts import download_abstracts_command
 from interpretant.cli.draw_junk_gate import draw_junk_gate_command
 from interpretant.cli.draw_usages_audit import draw_usages_audit_command
+from interpretant.cli.fetch_coverage_counts import fetch_coverage_counts_command
 from interpretant.cli.fetch_linked_sources import fetch_linked_sources_command
 from interpretant.cli.fetch_metadata import fetch_metadata_command
 from interpretant.cli.fetch_word_totals import fetch_word_totals_command
@@ -64,6 +65,7 @@ cli.add_command(score_usage_damage_command)
 cli.add_command(count_usage_pools_command)
 cli.add_command(download_abstracts_command)
 cli.add_command(fetch_word_totals_command)
+cli.add_command(fetch_coverage_counts_command)
 cli.add_command(report_gaps_command)
 cli.add_command(audit_corpus_command)
 cli.add_command(build_junk_gate_command)

@@ -240,6 +240,17 @@ def cell_filter(field: str, decade: int) -> str:
     return period_filter(field, decade, decade + 9)
 
 
+def works_filter(field: str, decade: int) -> str:
+    """The cell's filter less ``has_abstract``: a field's research prose in English in a decade.
+
+    What OpenAlex holds with or without an abstract, for the coverage counts (the corpus audit).
+    """
+    return (
+        f"{FIELDS[field]},publication_year:{decade}-{decade + 9},language:en,"
+        f"type:{'|'.join(RESEARCH_TYPES)}"
+    )
+
+
 def period_filter(field: str, first_year: int, last_year: int) -> str:
     """The filter of a field's research prose with abstracts, in English, over a span of years."""
     return (
@@ -330,6 +341,17 @@ class OpenAlexClient:
 
     def count(self, filters: str) -> int:
         return int(self._get({"filter": filters, "per-page": 1, "select": "id"})["meta"]["count"])
+
+    def group_counts(self, filters: str, group_by: str) -> list[tuple[str, int]]:
+        """Return OpenAlex's count of matching works per value of ``group_by``, by display name.
+
+        Only the groups of the first page come back (``PAGE_SIZE``), OpenAlex's largest first.
+        """
+        params = {"filter": filters, "group_by": group_by, "per-page": PAGE_SIZE}
+        return [
+            (str(group["key_display_name"]), int(group["count"]))
+            for group in self._get(params)["group_by"]
+        ]
 
     def sample_page(
         self, filters: str, sample: int, seed: int, page: int, select: str = WORK_SELECT
