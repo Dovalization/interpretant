@@ -1,0 +1,38 @@
+{
+ "words": 46,
+ "usages": 9107,
+ "agreements": {
+  "APD": 0.8640612484192032,
+  "PRT": 0.6502360101626732,
+  "J": 0.5390049355589446
+ },
+ "round_u_reference": {
+  "APD": 0.864,
+  "PRT": 0.65,
+  "J": 0.539
+ },
+ "tolerance": 0.01,
+ "bar_met": true,
+ "reencoded": {
+  "seed": 20261416,
+  "vectors": 200,
+  "identical": 118,
+  "min_cosine": 0.9999998807907104,
+  "median_cosine": 1.0,
+  "max_absolute_difference": 0.001953125,
+  "same": true
+ },
+ "round_u": {
+  "agreements": {
+   "APD": 0.8640612484192032,
+   "PRT": 0.6502360101626732,
+   "J": 0.5390049355589446
+  },
+  "vectors": 9107,
+  "identical": 0,
+  "min_cosine": 0.9999998211860657,
+  "median_cosine": 1.0,
+  "max_absolute_difference": 0.003907203674316406,
+  "same": true
+ }
+}
