@@ -107,3 +107,104 @@ Reported with no bar, and flagged for the author when crossed:
 4. The journal mix diverges more between the 2010s and the 2020s than between earlier pairs of
    decades in the same field.
 5. Every download diverges from its regular cell by more than the cell's two halves do.
+
+## Results (2026-11-30)
+
+Run once, from the pre-registration `0580faf` (`audit_corpus`, `001c319`; the coverage counts,
+`c21c109`, fetched on the runner on 2026-12-01 UTC). Tables in `data/processed/corpus_audit/`,
+counts in `metrics/corpus_audit.json`.
+
+**The bar: Track B gets a new sample.** 4 of the 10 development comparisons keep 500 usages in
+both periods of the re-cut (the bar is 8). 20 of the 21 measurable held-out changes keep 50 (the
+bar is 18), and all 22 held-out stable words.
+
+| Comparison | Pool, early / late | Re-cut pool | Journal divergence | At home, early / late | Open access, early / late | Keeps its sample |
+|---|---|---|---|---|---|---|
+| attention-ai-2010 | 1,260 / 922 | 637 / 510 | 0.643 | 63% / 68% | 36% / 53% | yes |
+| alignment-ai-2010 | 1,215 / 902 | 645 / 582 | 0.590 | 66% / 67% | 43% / 58% | yes |
+| network-ai-1980 | 1,098 / 2,208 | 888 / 1,239 | 0.442 | 76% / 77% | 15% / 14% | yes |
+| platform-communication-2000 | 508 / 1,292 | 331 / 639 | 0.624 | 50% / 44% | 29% / 39% | no |
+| embedding-ai-2010 | 613 / 755 | 425 / 402 | 0.612 | 81% / 66% | 52% / 58% | no |
+| attention-ai-1990 | 889 / 1,217 | 534 / 502 | 0.638 | 63% / 63% | 17% / 19% | yes |
+| attention-psychology-2010 | 533 / 597 | 253 / 216 | 0.797 | 34% / 39% | 43% / 72% | no |
+| component-ai-2010 | 632 / 656 | 289 / 342 | 0.720 | 59% / 60% | 37% / 60% | no |
+| consciousness-philosophy-2010 | 621 / 640 | 388 / 413 | 0.647 | 56% / 46% | 33% / 64% | no |
+| representation-ai-1980 | 1,020 / 672 | 577 / 128 | 0.836 | 69% / 76% | 19% / 38% | no |
+
+**1. The journal mix.**
+- **Usages are spread over very many journals.** A pool of 500 to 1,300 usages comes from 250 to
+  750 journals, and the five largest hold 6% to 36% of it. So the regular samples (at most 10,000
+  works a cell) hold a given journal in both periods only by luck: the re-cut keeps about half of
+  each pool.
+- **The divergence is mostly this spread, not a shift.** Two periods' journal mixes diverge by
+  0.44 to 0.84 bits. But the two halves of one regular cell (its first five years against its last
+  five) already diverge by 0.36 to 0.59 bits. Divergence between two small samples over hundreds of
+  journals is high even with no shift, so its level says little; the comparison with the halves
+  says the shift between decades is real but moderate.
+- **No journal:** 2% to 9% of a pool in the 2000s to 2020s, 12% to 19% in the 1980s and 1990s.
+- **Held-out comparisons** (wide windows): a median divergence of 0.80 bits.
+
+**2. Field labels.**
+- **The share at home is far from 100%:** 34% to 39% for *attention* in psychology, 44% to 50% for
+  *platform* in communication, 56% to 81% in AI and philosophy. Psychology's journals are shared
+  with cognitive psychology and neuroscience, so few have psychology as a home field alone.
+- **It moves little between periods,** by 0 to 7 points, except *embedding* in AI (81% to 66%)
+  and *consciousness* in philosophy (56% to 46%). No development comparison passes the flag of 15
+  points; four held-out comparisons do.
+- **The classifier's score:** a median of 0.94 to 0.99, with 25% to 44% of usages under 0.9 in
+  most pools, and 57% to 62% in communication.
+
+**3. Coverage** (OpenAlex's counts under the corpus's filters, the 11 fields added up):
+
+| Decade | Works | With an abstract | Share |
+|---|---|---|---|
+| 1950s | 161,733 | 36,162 | 22% |
+| 1960s | 329,061 | 91,262 | 28% |
+| 1970s | 638,613 | 205,445 | 32% |
+| 1980s | 1,031,145 | 397,242 | 39% |
+| 1990s | 1,856,287 | 860,811 | 46% |
+| 2000s | 4,270,862 | 2,502,932 | 59% |
+| 2010s | 8,151,371 | 5,308,547 | 65% |
+| 2020s | 8,322,478 | 6,447,568 | 78% |
+
+- **Two of the largest publishers are almost absent.** Among each cell's ten largest publishers,
+  OpenAlex holds an abstract for none of Springer Nature's works in any decade, and for none of
+  Elsevier's before the 1990s; for 2% in the 1990s, none in the 2000s, 11% in the 2010s and 32% in
+  the 2020s. Springer Science+Business Media has 0% to 3% until the 2010s and 18% in the 2020s.
+  The corpus samples works with an abstract, so it holds almost nothing from these publishers.
+  This is the withdrawal Kramer (2024) describes, measured in our fields.
+- **Open access decides coverage.** In the 2010s and 2020s, 85% to 92% of open-access works have
+  an abstract, against 55% to 60% of the others. In the pools, the open-access share rises by 15
+  to 30 points from the 2010s to the 2020s.
+- **Every held-out comparison passes the flag of 20 points** on the share of works with an
+  abstract (a median difference of 35 points), since each sets old decades against recent ones.
+  One development comparison does (*representation* in AI, the 1980s against the 2010s).
+
+**4. Downloads against their regular cells.**
+- **13 of the 16 downloads** diverge from their regular cell by more than the cell's two halves
+  do, by small margins (for example 0.578 against 0.527 bits).
+- **Downloads are less at home:** 35% to 72% of a download's works sit in home journals, against
+  54% to 77% of the regular cell's. Works found by a word come more often from journals outside
+  the field's core.
+- A download shares 7 to 174 works with its regular cell.
+
+**The bets.** Two of five held.
+1. Held: 4 comparisons keep their sample (bet: 3 to 6).
+2. Held: 20 of 21 held-out changes keep 50 (bet: at least 18).
+3. Lost: usages with no journal are under 10% of the recent pools (bet: 10% to 30%); only the
+   1980s and 1990s reach 12% to 19%.
+4. Not shown: in AI the divergence is 0.59 to 0.72 from the 2010s to the 2020s, 0.64 from the
+   1990s to the 2000s and 0.44 from the 1980s to the 1990s, on different words and pool sizes.
+5. Lost: 13 of the 16 downloads diverge more than their cell's halves, not all.
+
+**What follows.**
+- **Track B gets a new sample,** planned on its own (`docs/inference_phase.md`).
+- **A fixed list of journals is not enough.** OpenAlex holds no abstract for most of two large
+  publishers, so a new sample drawn from OpenAlex alone would miss them again. Track B's plan must
+  decide whether abstracts come from other sources too.
+- **For both tracks:** the open-access share, the share at home and the share with no journal
+  join the confound checks of I7, and a shifted journal mix is one of its distractors. The
+  difference between downloads and regular cells is the reason to compare a downloaded target
+  with controls carefully (I6, I7).
+- **What the audit did not find:** a large shift in field labels between the periods of the
+  development comparisons.
