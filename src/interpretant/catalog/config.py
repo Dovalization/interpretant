@@ -82,6 +82,10 @@ class CatalogConfig(BaseModel):
     gap_report: DatasetEntry
     gap_report_cells: DatasetEntry
     gap_report_metrics: DatasetEntry
+    coverage_counts: DatasetEntry
+    corpus_audit: DatasetEntry
+    corpus_audit_page: DatasetEntry
+    corpus_audit_metrics: DatasetEntry
     raw_downloads: DatasetEntry
     download_metadata: DatasetEntry
     download_crossref: DatasetEntry

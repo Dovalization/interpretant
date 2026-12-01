@@ -316,6 +316,29 @@ gap_report_metrics:
   path: metrics/gap_report.json
   format: json
 
+# OpenAlex's counts of works under the corpus's own filters, per field and decade, with and
+# without an abstract, by publisher and by open access (fetch-coverage-counts, by hand), one file
+# per fetch date, registered with dvc add (docs/corpus_audit.md).
+coverage_counts:
+  path: data/raw/coverage_counts
+  format: json
+
+# The corpus audit (inference step I1; docs/corpus_audit.md): a folder of tables (each comparison
+# period, each comparison, the downloads against their regular cells, the coverage counts), a
+# page, and its counts and the verdict on Track B's sample in git, held-out comparisons under
+# their sealed names.
+corpus_audit:
+  path: data/processed/corpus_audit
+  format: parquet
+
+corpus_audit_page:
+  path: data/processed/corpus_audit.md
+  format: markdown
+
+corpus_audit_metrics:
+  path: metrics/corpus_audit.json
+  format: json
+
 # The word downloads (agenda 4.8; preprocessing step 8): <token>/<field>/<decade>.jsonl.gz, written
 # by download-abstracts from an approved plan with each work's metadata beside it, registered with
 # dvc add and never regenerated. A token is the word's lemma, or h- and a held-out word's sealed hex.

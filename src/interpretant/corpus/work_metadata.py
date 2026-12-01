@@ -74,6 +74,22 @@ OPENALEX_METADATA_SCHEMA = pl.Schema(
         "is_retracted": _FLAG,
     }
 )
+# The fields of a stored metadata record the corpus audit reads (docs/corpus_audit.md).
+AUDIT_METADATA_SCHEMA = pl.Schema(
+    {
+        "id": _TEXT,
+        "type": _TEXT,
+        "primary_location": pl.Struct(
+            {
+                "is_oa": _FLAG,
+                "source": pl.Struct(
+                    {"display_name": _TEXT, "issn_l": _TEXT, "host_organization_name": _TEXT}
+                ),
+            }
+        ),
+        "primary_topic": pl.Struct({"score": pl.Float64()}),
+    }
+)
 NOT_IN_OPENALEX = "not_in_openalex"
 PARATEXT = "paratext"
 RETRACTED = "retracted"
@@ -177,6 +193,29 @@ def build_openalex_works(
         pl.col("indexed_in").fill_null(pl.lit([], dtype=_TEXTS)),
         pl.col("is_paratext").fill_null(value=False),
         pl.col("is_retracted").fill_null(value=False),
+    )
+
+
+def build_audit_works(metadata: pl.DataFrame) -> pl.DataFrame:
+    """One row per work from metadata read with ``AUDIT_METADATA_SCHEMA``, its first record kept.
+
+    The columns: ``work_id``; ``journal``, the primary source's ISSN-L, or its name when it has
+    none, null when the work has no source (docs/corpus_audit.md, definitions); ``publisher``,
+    the source's host organisation; ``is_open_access``, whether the primary copy is open;
+    ``topic_score``, the topic classifier's score on the primary topic; ``openalex_type``. A
+    record OpenAlex no longer returns has nulls in all but its id.
+    """
+    location = pl.col("primary_location")
+    source = location.struct.field("source")
+    return metadata.unique("id", keep="first", maintain_order=True).select(
+        pl.col("id").alias("work_id"),
+        pl.coalesce(source.struct.field("issn_l"), source.struct.field("display_name")).alias(
+            "journal"
+        ),
+        source.struct.field("host_organization_name").alias("publisher"),
+        location.struct.field("is_oa").alias("is_open_access"),
+        pl.col("primary_topic").struct.field("score").alias("topic_score"),
+        pl.col("type").alias("openalex_type"),
     )
 
 

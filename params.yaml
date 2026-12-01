@@ -133,6 +133,25 @@ report_gaps:
     - {word: platform, field: communication}
     - {word: alignment, field: ai}
 
+# The corpus audit (inference step I1; docs/corpus_audit.md, fixed there before any count). Track B
+# re-cuts the current corpus when at least development_to_keep development comparisons hold
+# development_minimum usages in both periods of the re-cut pool (usages from journals present in
+# both periods), and at least held_out_to_keep measurable held-out changes hold held_out_minimum,
+# the held-out floor (a held-out change is measurable when its pool holds the floor in both
+# periods). A journal's home fields are those at least home_share of its kept regular works list.
+# Flagged for the author, with no bar: shares at home or shares of works with an abstract that
+# differ between the periods by more than at_home_flag or abstract_share_flag; reported: the share
+# of usages whose topic score is under score_threshold.
+audit_corpus:
+  development_minimum: 500
+  held_out_minimum: 50
+  development_to_keep: 8
+  held_out_to_keep: 18
+  home_share: 0.25
+  at_home_flag: 0.15
+  abstract_share_flag: 0.20
+  score_threshold: 0.9
+
 # The junk gate (phase step 7; docs/junk_gate.md).
 junk_gate:
   # The decision models behind the gate's call (score-records, build-junk-gate; the deviation of

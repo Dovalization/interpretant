@@ -8,6 +8,7 @@ import click
 from rich.console import Console
 
 from interpretant.cli.annotate_corpus import annotate_corpus_command
+from interpretant.cli.audit_corpus import audit_corpus_command
 from interpretant.cli.build_corpus import build_corpus_command
 from interpretant.cli.build_junk_gate import build_junk_gate_command
 from interpretant.cli.build_linked_tables import build_linked_tables_command
@@ -64,6 +65,7 @@ cli.add_command(count_usage_pools_command)
 cli.add_command(download_abstracts_command)
 cli.add_command(fetch_word_totals_command)
 cli.add_command(report_gaps_command)
+cli.add_command(audit_corpus_command)
 cli.add_command(build_junk_gate_command)
 cli.add_command(report_corpus_command)
 cli.add_command(compare_corpus_command)

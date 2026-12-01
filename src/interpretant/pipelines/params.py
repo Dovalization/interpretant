@@ -69,6 +69,24 @@ class ReportGapsSettings(ParamsSettings):
     yearly_words: tuple[YearlyWord, ...]
 
 
+class AuditCorpusSettings(ParamsSettings):
+    """The ``audit_corpus`` section of ``params.yaml``: the bar that sizes Track B and the flags.
+
+    Fixed by docs/corpus_audit.md before the audit runs.
+    """
+
+    model_config = SettingsConfigDict(yaml_config_section="audit_corpus")
+
+    development_minimum: int = Field(gt=0)
+    held_out_minimum: int = Field(gt=0)
+    development_to_keep: int = Field(gt=0)
+    held_out_to_keep: int = Field(gt=0)
+    home_share: float = Field(gt=0, le=1)
+    at_home_flag: float = Field(gt=0, le=1)
+    abstract_share_flag: float = Field(gt=0, le=1)
+    score_threshold: float = Field(gt=0, le=1)
+
+
 class DamageSettings(ParamsSettings):
     """The ``junk_gate.damage`` section of ``params.yaml``: the damage detector and its cut."""
 

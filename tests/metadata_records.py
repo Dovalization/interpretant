@@ -13,11 +13,29 @@ FETCHED = "2026-11-13"
 
 
 def metadata_record(
-    work: int, *, source_type: str | None = "journal", indexed_in: Sequence[str] = ("crossref",)
+    work: int,
+    *,
+    source_type: str | None = "journal",
+    indexed_in: Sequence[str] = ("crossref",),
+    issn_l: str | None = None,
+    publisher: str | None = None,
+    is_open_access: bool | None = None,
+    topic_score: float | None = None,
 ) -> dict[str, Any]:
-    """A found work's record: its primary source's type and the indexes that list it."""
-    location = {"source": {"display_name": "A source", "type": source_type}}
-    return {
+    """A found work's record: its primary source's type and the indexes that list it.
+
+    The source's ISSN-L and publisher, the open-access flag and the primary topic's score are
+    added when given.
+    """
+    source: dict[str, Any] = {"display_name": "A source", "type": source_type}
+    if issn_l is not None:
+        source["issn_l"] = issn_l
+    if publisher is not None:
+        source["host_organization_name"] = publisher
+    location: dict[str, Any] = {"source": source}
+    if is_open_access is not None:
+        location["is_oa"] = is_open_access
+    record = {
         "id": f"https://openalex.org/W{work}",
         "fetched": FETCHED,
         "doi": None,
@@ -26,6 +44,9 @@ def metadata_record(
         "is_paratext": False,
         "is_retracted": False,
     }
+    if topic_score is not None:
+        record["primary_topic"] = {"score": topic_score}
+    return record
 
 
 def missing_record(work: int) -> dict[str, Any]:

@@ -496,6 +496,61 @@ stages:
       - ${gap_report_metrics.path}:
           cache: false
 
+  # The corpus audit (inference step I1; docs/corpus_audit.md): each comparison's journal mix, field
+  # labels and coverage, the downloads against their regular cells, and the verdict on Track B's
+  # sample. Metadata and counts only; the coverage counts come from fetch-coverage-counts, by hand,
+  # registered with dvc add.
+  audit_corpus:
+    cmd: interpretant audit-corpus
+    deps:
+      - src/interpretant/catalog/abstracts.py
+      - src/interpretant/catalog/comparisons.py
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/corpus_audit_tables.py
+      - src/interpretant/catalog/curated.py
+      - src/interpretant/catalog/gap_report_tables.py
+      - src/interpretant/catalog/json_lines.py
+      - src/interpretant/catalog/junk_gate_tables.py
+      - src/interpretant/catalog/metadata.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/raw.py
+      - src/interpretant/catalog/schemas.py
+      - src/interpretant/catalog/usage_damage.py
+      - src/interpretant/catalog/usages.py
+      - src/interpretant/catalog/words.py
+      - src/interpretant/cli/audit_corpus.py
+      - src/interpretant/corpus/bibliographic.py
+      - src/interpretant/corpus/cleaning.py
+      - src/interpretant/corpus/work_metadata.py
+      - src/interpretant/pipelines/audit_corpus.py
+      - src/interpretant/pipelines/count_usage_pools.py
+      - src/interpretant/pipelines/params.py
+      - src/interpretant/pipelines/progress.py
+      - src/interpretant/review/corpus_audit.py
+      - src/interpretant/usages/usage_pools.py
+      - ${usages.path}
+      - ${abstracts.path}
+      - ${junk_exclusions.path}
+      - ${junk_exclusions_topups.path}
+      - ${usage_damage_scores.path}
+      - ${comparisons.path}
+      - ${held_out_comparisons.path}
+      - ${words.path}
+      - ${held_out_words.path}
+      - ${work_metadata.path}
+      - ${download_metadata.path}
+      - ${coverage_counts.path}
+    params:
+      - corpus
+      - audit_corpus
+    outs:
+      - ${corpus_audit.path}
+      - ${corpus_audit_page.path}
+    metrics:
+      # Kept in git, held-out comparisons under their sealed names
+      - ${corpus_audit_metrics.path}:
+          cache: false
+
   clean_corpus:
     cmd: interpretant clean-corpus
     deps:
