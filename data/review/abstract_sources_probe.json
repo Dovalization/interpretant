@@ -1,0 +1,251 @@
+{
+ "fetched": "2026-12-01",
+ "seed": 20261415,
+ "fields": [
+  "ai",
+  "psychology",
+  "sociology",
+  "philosophy"
+ ],
+ "decades": [
+  1980,
+  2000,
+  2010,
+  2020
+ ],
+ "publishers": [
+  "Elsevier BV",
+  "Springer Nature",
+  "Springer Science+Business Media",
+  "any publisher"
+ ],
+ "works_per_stratum": 10,
+ "min_characters": 200,
+ "all": {
+  "works": 640,
+  "with_doi": 594,
+  "asked": {
+   "crossref": 594,
+   "pubmed": 594,
+   "europe_pmc": 594,
+   "semantic_scholar": 594
+  },
+  "with_abstract": {
+   "crossref": 2,
+   "pubmed": 86,
+   "europe_pmc": 69,
+   "semantic_scholar": 41
+  },
+  "with_abstract_anywhere": 109
+ },
+ "by_publisher": {
+  "Elsevier BV": {
+   "works": 160,
+   "with_doi": 156,
+   "asked": {
+    "crossref": 156,
+    "pubmed": 156,
+    "europe_pmc": 156,
+    "semantic_scholar": 156
+   },
+   "with_abstract": {
+    "crossref": 1,
+    "pubmed": 38,
+    "europe_pmc": 38,
+    "semantic_scholar": 26
+   },
+   "with_abstract_anywhere": 53
+  },
+  "Springer Nature": {
+   "works": 160,
+   "with_doi": 155,
+   "asked": {
+    "crossref": 155,
+    "pubmed": 155,
+    "europe_pmc": 155,
+    "semantic_scholar": 155
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 7,
+    "europe_pmc": 2,
+    "semantic_scholar": 0
+   },
+   "with_abstract_anywhere": 7
+  },
+  "Springer Science+Business Media": {
+   "works": 160,
+   "with_doi": 158,
+   "asked": {
+    "crossref": 158,
+    "pubmed": 158,
+    "europe_pmc": 158,
+    "semantic_scholar": 158
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 27,
+    "europe_pmc": 20,
+    "semantic_scholar": 11
+   },
+   "with_abstract_anywhere": 32
+  },
+  "any publisher": {
+   "works": 160,
+   "with_doi": 125,
+   "asked": {
+    "crossref": 125,
+    "pubmed": 125,
+    "europe_pmc": 125,
+    "semantic_scholar": 125
+   },
+   "with_abstract": {
+    "crossref": 1,
+    "pubmed": 14,
+    "europe_pmc": 9,
+    "semantic_scholar": 4
+   },
+   "with_abstract_anywhere": 17
+  }
+ },
+ "by_decade": {
+  "1980": {
+   "works": 160,
+   "with_doi": 145,
+   "asked": {
+    "crossref": 145,
+    "pubmed": 145,
+    "europe_pmc": 145,
+    "semantic_scholar": 145
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 11,
+    "europe_pmc": 4,
+    "semantic_scholar": 1
+   },
+   "with_abstract_anywhere": 12
+  },
+  "2000": {
+   "works": 160,
+   "with_doi": 141,
+   "asked": {
+    "crossref": 141,
+    "pubmed": 141,
+    "europe_pmc": 141,
+    "semantic_scholar": 141
+   },
+   "with_abstract": {
+    "crossref": 2,
+    "pubmed": 29,
+    "europe_pmc": 22,
+    "semantic_scholar": 4
+   },
+   "with_abstract_anywhere": 34
+  },
+  "2010": {
+   "works": 160,
+   "with_doi": 151,
+   "asked": {
+    "crossref": 151,
+    "pubmed": 151,
+    "europe_pmc": 151,
+    "semantic_scholar": 151
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 21,
+    "europe_pmc": 20,
+    "semantic_scholar": 10
+   },
+   "with_abstract_anywhere": 29
+  },
+  "2020": {
+   "works": 160,
+   "with_doi": 157,
+   "asked": {
+    "crossref": 157,
+    "pubmed": 157,
+    "europe_pmc": 157,
+    "semantic_scholar": 157
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 25,
+    "europe_pmc": 23,
+    "semantic_scholar": 26
+   },
+   "with_abstract_anywhere": 34
+  }
+ },
+ "by_field": {
+  "ai": {
+   "works": 160,
+   "with_doi": 147,
+   "asked": {
+    "crossref": 147,
+    "pubmed": 147,
+    "europe_pmc": 147,
+    "semantic_scholar": 147
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 13,
+    "europe_pmc": 4,
+    "semantic_scholar": 9
+   },
+   "with_abstract_anywhere": 20
+  },
+  "philosophy": {
+   "works": 160,
+   "with_doi": 151,
+   "asked": {
+    "crossref": 151,
+    "pubmed": 151,
+    "europe_pmc": 151,
+    "semantic_scholar": 151
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 20,
+    "europe_pmc": 17,
+    "semantic_scholar": 8
+   },
+   "with_abstract_anywhere": 23
+  },
+  "psychology": {
+   "works": 160,
+   "with_doi": 151,
+   "asked": {
+    "crossref": 151,
+    "pubmed": 151,
+    "europe_pmc": 151,
+    "semantic_scholar": 151
+   },
+   "with_abstract": {
+    "crossref": 0,
+    "pubmed": 33,
+    "europe_pmc": 31,
+    "semantic_scholar": 13
+   },
+   "with_abstract_anywhere": 38
+  },
+  "sociology": {
+   "works": 160,
+   "with_doi": 145,
+   "asked": {
+    "crossref": 145,
+    "pubmed": 145,
+    "europe_pmc": 145,
+    "semantic_scholar": 145
+   },
+   "with_abstract": {
+    "crossref": 2,
+    "pubmed": 20,
+    "europe_pmc": 17,
+    "semantic_scholar": 11
+   },
+   "with_abstract_anywhere": 28
+  }
+ }
+}
