@@ -142,6 +142,12 @@ with thresholds that flag a comparison for the author.
 a table and `metrics/corpus_audit.json`. It reuses the staging tables
 (`catalog/staging.py`), `catalog/comparisons.py` and `usages/usage_pools.py`.
 
+**Result (2026-11-30)** (`docs/corpus_audit.md`, "Results"; `001c319`). The bar fails: 4 of the 10
+development comparisons keep 500 usages in the re-cut, and 20 of the 21 measurable held-out
+changes keep 50. **Track B gets a new sample,** planned on its own. The audit also found that
+OpenAlex holds an abstract for very few works of two large publishers (under 5% through the 2000s,
+13% to 37% in the 2020s), so that plan must decide whether abstracts come from other sources too.
+
 ## I2: the vector store and the encoding stage
 
 - `src/interpretant/embeddings/encoders.py`: the `XLLexeme` encoder and its input preparation,
