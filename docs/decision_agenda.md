@@ -782,6 +782,8 @@ content key), so abstracts stay independent observations, so one abstract's draw
 other abstracts or on row order
 (hash-based assignment: Kohavi et al. 2009; Kohavi, Tang and Xu 2020; their experiments found
 only cryptographic hashes free of correlations).
+*Amended 2026-11-30 (the author):* the draw key also hashes the word: sha256 of (seed, work id,
+word, content key) (`usages/identifiers.py`).
 
 *Why one, and not the first:* in abstracts with several mentions (15–44% of them), the first lands
 in the opening sentence about twice as often as a random one (*network* 49% against 23%,
@@ -873,6 +875,9 @@ Data", 2014: "each type of observational unit forms a table"):
 gain `exploratory`, for past rounds' predictions that are not validation), and the held-out ones
 are in `curated/held_out_comparisons.tsv`, tracked by DVC. n is one parameter for every comparison
 (500), not a column. Decisions and counts: `docs/preprocessing_phase.md`, step 8.
+*Amended 2026-11-30 (the author):* 10 development comparisons remain since *having* was dropped on
+2026-11-29, and n is a column of the comparisons table (500 for the development comparisons, 50 to
+500 for the held-out ones, `docs/held_out.md`).
 
 Roles follow from the data: a target heads a comparison, a control is listed under one; *attention*
 has three comparisons (AI 2010s→2020s, AI 1990s→2000s, psychology 2010s→2020s), each with its own
@@ -889,6 +894,8 @@ noun accepts `PROPN`, with real names left to entity recognition (4.1), and *lea
 readings stay out (*control* and *experience* as verbs, *medium* as an adjective, *prompt* as a
 verb). The sets are checked again after the model comparison (4.9). The held-out column is filled
 before stage 7 (6.2).
+*Amended 2026-11-30 (the author):* the held-out column is not in `words.tsv`; the held-out words
+live in `curated/held_out.tsv`, tracked by DVC under sealed names (`docs/held_out.md`).
 Candidates come from the long list (`data/discovery/longlist.json`, kept as data;
 `scripts/discovery/` deleted; the list regenerated from the rebuilt static grid later). Caps by
 role: targets and their controls share one, so they stay comparable; candidates keep a lower one
@@ -1242,6 +1249,12 @@ vectors and the existing cells' counts (`second_review/control_matching.py`,
   spread band covers how varied a word's uses are. Rounds X and A judged *prompt*'s downloaded
   cells against regular-cell controls the same way. These controls are far more frequent than
   the target, beyond the range where J was found independent of frequency (an open question).
+
+  *Amended 2026-11-30 (the author):* control words are not in the usages table, which holds the
+  target words only. Their usages, junk calls and damage flags are built in new tables by the
+  targets' own code, then encoded (I4); the junk gate's checks (I5) fix the exclusions before
+  eligibility (I6) (`docs/inference_phase.md`). Part-of-speech matching is kept, but the
+  literature review found it adds little beside frequency (Umarova, Lee and Kim 2025).
 - **Controls are never replaced on their change score.** Replacing the controls that changed most
   lowers the bar, an outcome-driven exclusion of the kind that inflates false positives (Simmons,
   Nelson and Simonsohn 2011); controls that change a lot measure the method's background change
@@ -1296,6 +1309,26 @@ exploratory ones after (the author):
 | 5 | Same-abstract controls, aimed at topic change | Exploratory: no method separates topic shift from semantic change (Kutuzov et al. 2022 call the two inseparable in the data; Hengchen et al. 2021 note that methods conflate meaning with topical information; partial precedents: Perrone et al. 2019 for genre, Card 2023 for frequency-matched background terms) | The abstracts table |
 | 6 | Removing the era signal from the vectors (concept erasure, LEACE), the eraser always fitted on words other than the one it is applied to | Exploratory | Last, since it alters every vector; `concept-erasure` (EleutherAI, last release January 2024) or LEACE's closed form written with numpy and scipy, decided then |
 
+*Amended 2026-11-30 (the author):* experiment 0a also runs on DWUG EN's newer, denser version,
+asked before download. It reports J, APD, the distance between mean vectors and within-period
+spread side by side, with bootstrap intervals over words, a leave-one-word-out check, a baseline
+from the frequency ratio alone and shuffled periods, at 50 and 100 usages per period
+(`docs/inference_phase.md`, I3).
+*Noted 2026-11-30 (the literature review, `docs/review_inference_literature_2026-11-30.md`):*
+the benchmark is a sanity check, not a bar. With 37 to 46 targets it cannot rank measures: on 37
+English targets a rank correlation of 0.5 has a 95% interval of 0.21 to 0.71 (Phan-Tat et al.
+2026), and no method comparison was significant (Aida and Bollegala 2024).
+
+*Amended 2026-11-30 (the author):* experiment 0b's synthetic set is rebuilt. Changes are planted
+in graded steps from real related senses: DWUG EN's human sense clusters reweighted between two
+artificial periods, and a control word's usages mixed across fields. A spread-only case is added,
+and distractors: injected OCR noise, a one-year spike, short sentences, a shifted journal mix
+(`docs/inference_phase.md`, I3 and I7).
+*Noted 2026-11-30 (the literature review, `docs/review_inference_literature_2026-11-30.md`):*
+pseudowords and unrelated replacements are too easy to detect (Schlechtweg and Schulte im Walde
+2020; Periti et al. 2024). Contextual BERT missed a planted word-form swap, so a check that J
+responds at all comes before any tuning (Hoeken et al. 2023).
+
 *Why experiment 3's design:* usages per year in the existing store, before 2020, are about 20 for
 *attention* in AI, 4–16 for *alignment*, 2–57 for *platform* in communication and 150–320 for
 *network*; with no change at all, J's 95th percentile is 0.016 for 20 usages against 20 and
@@ -1321,6 +1354,11 @@ the standard split of exploratory and confirmatory analysis, against the "garden
 paths" (Gelman and Loken 2013). Development material is not the project's domain (synthetic
 changes; historical general English), so the held-out set from the project's fields is the test
 that counts.
+*Amended 2026-11-30 (the author):* two tracks. Track A is this design on the version of record and
+is the main analysis. Track B is a redesign from the literature review's findings: its sample is
+decided by the corpus audit (I1), and its measure is chosen on practice material among three
+candidates fixed in `docs/inference_phase.md`. Both are frozen in the confirmation plan before the
+held-out run. The pass rule applies to Track A; Track B is reported beside it.
 
 **6.2 The held-out set.** All known cases were used in round X, and four are too few to split, so
 a fresh set is built and held back:
@@ -1352,6 +1390,12 @@ a fresh set is built and held back:
   their floor is 50 usages per period; each stable word takes a measurable change's periods and
   n. On the usage pools 21 of the 24 changes are measurable (`docs/held_out.md`, "The
   comparisons").
+- *Amended 2026-11-30 (the author):* the example pass rule above (16 of 20 changes found, at most
+  2 of 20 stable words flagged) predates the set, which holds 24 changes, 21 of them measurable,
+  and 22 stable words; the rule is set in the confirmation plan from the power table (I7, I9). The
+  literature review advises a partial-conjunction test (Dror et al. 2017). That test is for claims
+  about how many screened words changed; the pass rule is about the method's two error rates on
+  words whose status is documented, so counts with Wilson intervals stay.
 
 **6.3 The statistics.** All the rules for measuring and judging change, in one place.
 
@@ -1372,6 +1416,17 @@ a fresh set is built and held back:
   Gaussian-kernel discrepancy (0.33), J divided by the within-period distance (0.29), a period
   classifier's AUC (0.40). J grows with the square of a shift in sense shares, so sizes are
   compared on its square root where a scale matters.
+  *Noted 2026-11-30 (the literature review, `docs/review_inference_literature_2026-11-30.md`):*
+  no published evaluation of J, an energy distance or a linear-kernel maximum mean discrepancy
+  exists on DWUG EN, SemEval-2020 or the LSCD benchmark. Direct evidence now supports leaving APD:
+  with XL-LEXEME, yearly APD and within-year spread correlated at r = .995 while sense shares
+  stayed stable (Baes and Haslam 2026). Mean-shift measures followed frequency in two studies
+  (Baes and Haslam 2026; Liu, Gerdes and Deltorn 2026).
+  *Amended 2026-11-30 (the author):* J is validated before any target is read (I3, I7): on the
+  benchmark, on planted changes, against frequency and other confounds, with a power table by
+  sample size (`docs/inference_phase.md`). J tests a shift of the mean only (Song and Chen 2021
+  frame location against scale): the within-period spread is reported beside it and nothing is
+  claimed from it. One revision of J is allowed if a validation bar fails.
 - **Computation.** From sums of unit vectors, with no usage-by-usage similarity matrix (the
   pairwise and mean-vector forms agree to 1e-7 on DWUG; 100,000 shuffles of 1,000 usages take
   about a second); vectors cast from 16-bit to 32-bit floats first. APD, when reported beside J,
@@ -1403,6 +1458,10 @@ a fresh set is built and held back:
   interval rule and has rank p = 0.067; leaving one control out moves that percentile between
   0.0014 and 0.0025. Precedent for a quantile bar of frequency-matched background terms: Card
   2023.
+  *Noted 2026-11-30 (the literature review, `docs/review_inference_literature_2026-11-30.md`):*
+  when whole vocabularies were ranked, a permutation test alone missed four known changes on one
+  dataset, and frequency scaling helped most (Umarova, Lee and Kim 2025). The matched-control
+  rank test stays the criterion and the shuffles the floor.
 - **The size: a BCa bootstrap interval**, reported beside the test, resampling abstracts and never
   pairing a usage with its own copy (which would bias J upwards); scipy's default BCa (second-order
   accurate where the percentile interval is first-order: Efron 1987; DiCiccio and Efron 1996; its
@@ -1516,6 +1575,11 @@ are not compared directly.
 - **7a.3** Scored by agreement with DWUG's human clusters (adjusted Rand index) on the openly
   published DWUG datasets (English, German, Swedish and others), the hand-written lists by the
   same measure, and on the corpus by the author's labels (step 7). Round Y's bar is 0.273.
+- *Noted 2026-11-30 (the literature review, `docs/review_inference_literature_2026-11-30.md`):*
+  to weigh when the senses are planned. On DWUG DE Sense, spectral clustering reached ARI 0.771
+  and a weighted stochastic block model 0.710, against 0.622 for correlation clustering
+  (Schlechtweg et al. 2025). In AXOLOTL-24, the top system on ARI and F1 predicted no new senses
+  (Fedorova et al. 2024), so recall of new senses needs its own metric.
 - **7a.4 The lists are frozen before labelling.** The aids run on the rebuilt store, the author
   reviews the proposed senses, the lists are frozen as a numbered version, and only then does the
   author label. A gap found after the freeze (for example among usages a counter puts under "no
@@ -1579,6 +1643,9 @@ by form (its reading: verb or auxiliary); *network* gains its own actor-network 
 Callon, Law; 214 uses), identified by the compound and kept separable, added to
 `corpus_v4_draft.toml` with the social sense excluding its cues (the frozen version 2 is
 unchanged).
+*Amended 2026-11-30 (the author):* *having* is no longer a comparison (dropped 2026-11-29,
+`docs/preprocessing_phase.md`, step 8); whether it stays a sense-counting word is decided when
+senses are planned.
 
 **7.2 The author's labels.** They train counter 1b, build counter 2's sense vectors, set the "no
 sense fits" cut-off, measure each counter's error rates for the correction, choose the counting
@@ -1638,6 +1705,8 @@ unclear" items); is evaluated out of fold; is scored per period, with sense vect
 examples balanced across periods; and must pass two hard tests, anachronism (no language-model
 *prompt* before about 2020, no AI *hallucination* before the late 2010s) and stability (no
 invented change in *component* and *having*).
+*Amended 2026-11-30 (the author):* *having* is no longer a comparison (2026-11-29); whether the
+stability test keeps it is decided when senses are planned (7.1).
 
 **7.4 Proportions.** Each cell's sense shares, estimated two ways:
 
@@ -1704,6 +1773,12 @@ invented change in *component* and *having*).
   that the precision cannot beat what the labels alone allow. Where a key word's interval is too
   wide, more labels for that word only. Reference: *Learning to Quantify* (Esuli, Fabris, Moreo
   and Sebastiani 2023, open access).
+- *Noted 2026-11-30 (the literature review, `docs/review_inference_literature_2026-11-30.md`):*
+  to weigh when the senses are planned. Over 40 datasets, adjusted classify and count did not beat
+  plain counting with three or more classes, where EM and energy-distance quantifiers did best
+  (Schumacher et al. 2025); in LeQua 2024, EM and PACC had the lowest relative error (Esuli et al.
+  2024). Bootstrap intervals for quantifiers covered 0.56 to 0.87 at a nominal 95% (Moreo and
+  Salvati 2025).
 
 *Why weights and the stratified reference* (simulated: three senses, 1,000 usages per cell, 30
 labels per cell stratified by predicted sense, `second_review/share_estimators.py`): with the
@@ -1743,6 +1818,10 @@ bottom; the job packages side by side, none importing another (`corpus/`, `embed
 `detection/`, `senses/`, `evaluation/`, `review/`); `pipelines/` composing them; `cli/` on top,
 thin. `experiments/` sits outside the package; `common/` at the bottom only for helpers needed in
 three or more places.
+*Amended 2026-11-30 (the author):* the import contracts in `pyproject.toml` are the rule in force:
+one layers contract (`__main__ > cli > pipelines > review > usages > corpus > catalog`), so a job
+package may import the ones below it. The inference packages (`embeddings`, `detection`,
+`evaluation`) enter between `pipelines` and `usages`.
 
 ```
 src/interpretant/
@@ -1852,6 +1931,9 @@ ZenML, scikit-learn), chosen over `workflows/` (collides with `.github/workflows
 - `scripts/` disappears once its contents are rebuilt (the evidence scripts with it; git keeps
   them). The layout is not a separate refactor but the shape the rebuild builds into, phase by
   phase, a commit per phase.
+- *Amended 2026-11-30 (the author):* the inference phase's experiment runners live in
+  `experiments/` as planned here; the audits' scorers stay in `scripts/review/`
+  (`docs/inference_phase.md`).
 - `docs/` is reorganised into `docs/reference/` (living documentation such as `spacy.md`,
   `methods.md`, `related_work.md`, `architecture.md`, `datasheet.md`), `docs/records/` (the
   predictions files, diagnostics, `experiments.md`) and `docs/design/` (drafts and this agenda),
@@ -1968,6 +2050,9 @@ and nothing waits on work that comes later:
    before step 6's locked run and before any record is judged: `docs/junk_gate.md`).
 8. The gap report; a top-up download if a cell is under the floor, after which stages 2–7 run for
    the new abstracts and the corpus-level rules rerun in full (4.8).
+   *Amended 2026-11-30 (the author):* the corpus-level rules do not rerun in full after a
+   download; the regular corpus's decisions are frozen and applied to the downloads (4.8's
+   amendment of 2026-11-29).
 9. Control candidates generated and approved (step 5); encoding of targets, controls, sense-list
    examples and definitions (4.6, 8.2).
 10. The static models (step 6b), beside stage 9.
@@ -2039,6 +2124,8 @@ Everything the author does by hand, in stage order (9.1). Sittings are about 15 
 | In reserve: verify Claude's development labels | 7.2 | Only for uncertain words | About 30 blind, then the rest | About 30 minutes |
 
 The sized tasks come to about 4 hours; three are not yet sized.
+*Amended 2026-11-30 (the author):* the held-out set was reviewed on 2026-11-19 (`docs/held_out.md`),
+so that task is done.
 
 ## Tests the rebuild must include
 
@@ -2083,6 +2170,10 @@ The sized tasks come to about 4 hours; three are not yet sized.
   more frequent than it (5% or more of abstracts against about 0.15% for *prompt*), beyond the
   range checked (words in at least 100 abstracts per cell); experiment 2 tests it on the words
   already downloaded (step 5).
+- *Amended 2026-11-30 (the author):* Track B's sample: a re-cut of the current corpus or a new
+  sample, decided by the corpus audit's bar (I1, `docs/inference_phase.md`).
+- *Amended 2026-11-30 (the author):* whether J passes its validation (I3, I7), with one revision
+  allowed.
 - `concept-erasure` or LEACE's closed form, at experiment 6.
 - Dependencies agreed but not installed, each installed when its step starts and after the
   author's yes on the stack: DVC, QuaPy, `correlation-clustering`,

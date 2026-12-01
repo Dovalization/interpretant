@@ -83,6 +83,44 @@ the direction of HCI's change.
   wrong in many of the same places. No published use for word senses was found; this project's
   comparison is in [`labellers.md`](labellers.md).
 
+## 5. Added before the inference phase (2026-11-30)
+
+A second review, made before the inference phase was planned, is recorded whole in
+[`review_inference_literature_2026-11-30.md`](review_inference_literature_2026-11-30.md): 83
+findings from 66 sources, each checked against its source, and each source marked as read in full
+or by abstract only. Its sources are listed there and not repeated below. What it changes:
+
+- **APD follows a word's variety of uses.** With XL-LEXEME, yearly APD and within-year spread
+  correlated at r = .995 while sense shares stayed stable (Baes and Haslam 2026). This supports
+  measuring change with J, which subtracts the within-period distances.
+- **No paper evaluates J,** an energy distance or a linear-kernel maximum mean discrepancy on DWUG
+  EN, SemEval-2020 or the LSCD benchmark. The nearest relatives subtract the distance left after
+  usages are swapped between periods (Aida and Bollegala 2023) or compare the within-period and
+  cross-period blocks of the similarity matrix (Aida et al. 2026). J is validated here first.
+- **J's three risks.** Mean-shift measures followed frequency in two studies (Baes and Haslam
+  2026; Liu, Gerdes and Deltorn 2026). A measure of the mean's shift cannot see a word that only
+  broadens (Song and Chen 2021 frame location against scale). Detection weakens fast at small
+  samples (Ehrenworth and Keith 2023, abstract only).
+- **XL-LEXEME stays the English encoder** (Lietard and Loiseau 2026).
+- **Benchmark correlations cannot rank measures:** with 37 English targets, a rank correlation of
+  0.5 has a 95% interval of 0.21 to 0.71 (Phan-Tat et al. 2026).
+- **The matched-control rank test is supported:** over whole vocabularies, a permutation test
+  alone missed four known changes on one dataset, and frequency scaling helped most (Umarova, Lee
+  and Kim 2025).
+- **Planted changes must be graded and built from real related senses** (Schlechtweg and Schulte
+  im Walde 2020; Periti et al. 2024; Hoeken et al. 2023).
+- **The corpus carries its own confounds:** which abstracts OpenAlex holds depends on the
+  publisher and the snapshot's date (Kramer 2024; Culbert et al. 2025; Dehdarirad and Thomas
+  2024), and its topic classifier is right about half the time at its finest level (Li et al.
+  2024).
+- **For the sense stage:** spectral clustering and block models beat correlation clustering
+  (Schlechtweg et al. 2025); adjusted counting does not help with three or more senses
+  (Schumacher et al. 2025); quantifier intervals cover less than they claim (Moreo and Salvati
+  2025).
+
+The design that follows is in [`inference_phase.md`](inference_phase.md): two tracks, the current
+design as the main analysis and a redesign from these findings beside it.
+
 ## Sources
 
 - Cassotti, Siciliani, de Gemmis, Semeraro and Basile (2023). XL-LEXEME: WiC Pretrained Model
