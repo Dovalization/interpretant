@@ -13,8 +13,8 @@ steps:
   - {n: "6", name: "Matching and usages table", status: done}
   - {n: "7", name: "Junk gate", status: done}
   - {n: "8", name: "Gap report", status: done}
-  - {n: "I0", name: "Records", status: now}
-  - {n: "I1", name: "Corpus audit", status: next}
+  - {n: "I0", name: "Records", status: done}
+  - {n: "I1", name: "Corpus audit", status: now}
   - {n: "I2", name: "Vector store and encoding", status: next}
   - {n: "I3", name: "Measures on the benchmark", status: next}
   - {n: "I4", name: "Control usages", status: next}
