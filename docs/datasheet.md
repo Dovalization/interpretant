@@ -261,6 +261,14 @@ added or sent back rules are recorded there with their records.
   function words counts, so a sentence of an abstract read as English is not checked on its own
   (`corpus/language.py`). Not fixed, since cleaning stopped (rounds S1 and S1b); the stage-7 gate
   on target usages covers what reaches the measures.
+- **Two large publishers are almost absent** (`docs/corpus_audit.md`, "Results", 2026-11-30).
+  OpenAlex holds an abstract for under 5% of Elsevier's and Springer's works in our fields through
+  the 2000s, 4% to 15% in the 2010s and 13% to 37% in the 2020s, since both had the abstracts of
+  closed articles withdrawn (Kramer 2024). Together they publish 21% of AI's works of the 2010s.
+  Open access decides coverage: in the pools, the open-access share rises by 15 to 30 points from
+  the 2010s to the 2020s. So the corpus stands for what OpenAlex holds, not for each field's whole
+  literature, and the open-access share is one of the confounds checked at inference (step I7 of
+  `docs/inference_phase.md`).
 
 ## Uses
 

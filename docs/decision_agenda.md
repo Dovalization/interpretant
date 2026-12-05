@@ -1314,6 +1314,8 @@ asked before download. It reports J, APD, the distance between mean vectors and 
 spread side by side, with bootstrap intervals over words, a leave-one-word-out check, a baseline
 from the frequency ratio alone and shuffled periods, at 50 and 100 usages per period
 (`docs/inference_phase.md`, I3).
+*Noted 2026-12-05:* DWUG EN 3.0.0 is fetched. It holds the same usages as 2.0.1, with 68,887
+judgments against 46,454 (`docs/inference_phase.md`, I3).
 *Noted 2026-11-30 (the literature review, `docs/review_inference_literature_2026-11-30.md`):*
 the benchmark is a sanity check, not a bar. With 37 to 46 targets it cannot rank measures: on 37
 English targets a rank correlation of 0.5 has a 95% interval of 0.21 to 0.71 (Phan-Tat et al.
@@ -1359,6 +1361,10 @@ is the main analysis. Track B is a redesign from the literature review's finding
 decided by the corpus audit (I1), and its measure is chosen on practice material among three
 candidates fixed in `docs/inference_phase.md`. Both are frozen in the confirmation plan before the
 held-out run. The pass rule applies to Track A; Track B is reported beside it.
+*Amended 2026-12-05 (the author):* the audit gave Track B a new sample. Its journals are chosen by
+a floor on OpenAlex's abstract coverage in both periods, with Springer Nature's journals added
+through the publisher's API if a probe passes; no gaps are filled from other sources
+(`docs/inference_phase.md`, "The two tracks"; `docs/corpus_audit.md`, "Track B's sources").
 
 **6.2 The held-out set.** All known cases were used in round X, and four are too few to split, so
 a fresh set is built and held back:

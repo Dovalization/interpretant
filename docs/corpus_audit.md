@@ -293,3 +293,39 @@ own abstract.
   then answers a narrower question (change within a fixed set of journals) more cleanly. Its plan
   must state that.
 
+## Track B's sources (the author's decision, 2026-12-05)
+
+**Why the two publishers' abstracts are missing.** They are free to read on the publishers' pages,
+but the publishers do not release them as open data. Springer Nature deposits abstracts in
+Crossref only for its open-access articles, and in November 2022 OpenAlex removed the abstracts of
+its closed articles. Elsevier deposits none in Crossref, and in November 2024 it appears to have
+had the abstracts of its closed articles removed from OpenAlex, which until then held an abstract
+for 82% of its articles (Kramer 2024). Copying them from the publishers' pages would break the
+publishers' terms; both offer APIs for text and data mining instead.
+
+**The routes checked** (from the publishers' documentation; nothing was fetched):
+- **Springer Nature's Meta API.** A free key; it returns abstracts. The basic plan allows 100
+  requests a minute and 500 a day, of at most 25 records each. Its terms allow personal,
+  non-commercial use, within the limits, and no redistribution. Not known: whether the basic plan
+  returns the abstracts of closed articles.
+- **Elsevier's APIs.** A free key for non-commercial use, but full access only for researchers
+  at institutions that subscribe to the product; other access is decided case by case.
+- **Scopus and Web of Science** hold both publishers' abstracts, but they need an institution's
+  subscription, and others could not rebuild the sample.
+
+**The decision.** The proposal above: Track B's journals are chosen by a floor on OpenAlex's
+coverage in both periods of a comparison, and no gaps are filled from other sources. Springer
+Nature's journals are added through its own API only if a probe shows that it returns the
+abstracts of closed articles evenly across decades. Elsevier's journals stay out unless an
+entitled route is found. The floor's value, the probe and its bar are fixed in Track B's own plan
+before the probe runs (`docs/inference_phase.md`, amendment of 2026-12-05).
+
+Sources: Springer Nature, "Managing rate limits" and "Pagination and limits"
+(https://dev.springernature.com/docs/rate-limit-details/rate-limits,
+https://dev.springernature.com/docs/advanced-querying/pagination-limits) and "Additional terms for
+API users" (https://datasolutions.springernature.com/terms-conditions/); Elsevier, "Text and data
+mining" (https://www.elsevier.com/about/policies/text-and-data-mining) and its developer portal
+(https://dev.elsevier.com/about.html). Checked on 2026-12-05 through a web search's summaries of
+these pages, not read in full (the rate-limit page did not render without a browser); the probe
+confirms what matters before anything depends on it.
+

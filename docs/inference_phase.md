@@ -62,6 +62,26 @@ words and their controls, drawn year by year from a fixed list of journals per f
 for targets and controls, sized by the power table. They run through the existing download path
 (step 8's). This gets a short plan of its own when the audit's result is known.
 
+*Amended 2026-12-05 (the author):* the audit gave Track B a new sample (I1, "Result"). Its
+journals are chosen by coverage, not repaired from other sources:
+- **The list.** A field's list takes only journals whose works have an abstract in OpenAlex at a
+  share above a floor in both periods of a comparison. The sample is drawn from those journals'
+  works with an abstract, the same way for targets and controls.
+- **Springer Nature** is added through the publisher's own API only if a probe shows that it
+  returns the abstracts of closed articles evenly across decades. A journal taken this way takes
+  all its years from the API, never some years from each source. **Elsevier** stays out unless an
+  entitled route to its abstracts is found.
+- **Not chosen: filling gaps** from Crossref, PubMed, Europe PMC and Semantic Scholar. They return
+  about one missing abstract in six, mostly from journals PubMed indexes and more often in recent
+  decades, so they would shift the mix again (`docs/corpus_audit.md`, "Other sources of
+  abstracts" and "Track B's sources").
+- **What Track B then answers:** change within journals whose abstracts are evenly available, a
+  narrower question than Track A's, and its report says so. A comparison whose periods leave too
+  few journals above the floor is reported as not measurable by Track B; Track A still measures
+  it.
+- **Fixed in Track B's own plan,** before the probe runs and before any vector of its sample is
+  read: the floor's value, the probe and its bar, and the sample's size from the power table.
+
 **Track B's measure,** chosen on practice material only, among three candidates fixed now:
 1. **A whole-distribution measure,** sensitive to a change of spread as well as of place: the
    energy distance with plain distances (Székely and Rizzo). It answers J's blind spot.
@@ -209,6 +229,14 @@ OpenAlex holds an abstract for very few works of two large publishers (under 5% 
 - **Stopping rule.** If J does not detect the largest planted change in 90% of repeats at 100
   usages, stop and plan again.
 
+*Noted 2026-12-05:* DWUG EN 3.0.0 is fetched (the author's yes; Zenodo, md5 checked; under
+`data/external` on the runner and never in git, since its licence forbids redistribution). It
+holds the same 46 words and the same 9,107 usages as 2.0.1 (identifier, text, target position and
+period identical) and 68,887 judgments against 46,454, so only the sense clusters and the graded
+change differ. The stored vectors serve both versions. The benchmark scores against 3.0.0; 2.0.1
+stays for the comparison with round U. No change score of 3.0.0 is read before the benchmark's
+bets are committed.
+
 ## I4 to I6: the controls
 
 **The problem.** Control words are not in the usages table, which holds only the 99 target
@@ -254,6 +282,12 @@ Its outcomes fix what the main measure leaves out, for targets and controls alik
 - **If a bar fails for J:** one revision before any target is read, chosen by the author from a
   list fixed in the document. Track B does not replace it.
 
+*Amended 2026-12-05 (the author):* two additions from the audit (`docs/corpus_audit.md`, "What
+follows"), fixed with the confound bars (pre-registration 6). The shifted journal mix is built at
+the size the audit measured: a control's late sample re-weighted so that its open-access share
+rises by 15 to 30 points. And the change of the open-access share between periods joins the
+confound checks across controls, with the share in home journals and the share with no journal.
+
 ## I8 to I10, in brief
 
 - **I8 Development.** Claude's bets first. Then the 10 comparisons by both tracks and the two
@@ -289,8 +323,11 @@ Approving this plan settles the first three. The rest come up at their step.
    dependencies changed; the stages are then recorded with `dvc commit`, never rerun.
 3. **Sentence scores are reused.** A control usage in a sentence the damage detector already
    scored takes that score.
-4. **Track B's sample,** after the audit: the re-cut or a new sample, by the bar.
+4. **Track B's sample,** after the audit: the re-cut or a new sample, by the bar. *Settled
+   2026-12-05:* a new sample, its journals chosen by a coverage floor, with Springer Nature added
+   through its API if a probe passes (amendment under "The two tracks").
 5. **Downloading DWUG EN's newer version** (a public dataset, for I3): asked before it is fetched.
+   *Settled 2026-12-05:* fetched (I3, note of that date).
 6. **Fewer than 40 eligible controls** for a comparison: accept fewer, widen the band, or lower n.
 7. **An I5 outcome may take a development period under 500 usages** (*platform* in communication
    in the 2000s holds 508): n falls to the pool, or the author decides.
@@ -309,6 +346,8 @@ Approving this plan settles the first three. The rest come up at their step.
 - I10: 12 to 20 hours on the runner.
 - API spend: none planned. Every model runs on the runner. A new sample for Track B would add
   OpenAlex downloads and a few dollars of judging for its gate top-up; its own plan prices it.
+  *Amended 2026-12-05:* also a Springer Nature probe and, if it passes, Springer downloads, on a
+  free key (the basic plan allows 500 requests a day, of at most 25 records each).
 
 ## Verification
 
