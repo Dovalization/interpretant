@@ -237,8 +237,8 @@ change differ. The stored vectors serve both versions. The benchmark scores agai
 stays for the comparison with round U. No change score of 3.0.0 is read before the benchmark's
 bets are committed.
 
-*Pre-registered 2026-12-05:* `docs/benchmark_measures.md` (pre-registrations 2 and 3). It proposes
-one deviation, for the author's yes: the stopping rule applies at 50 usages per period, since two
+*Pre-registered 2026-12-05:* `docs/benchmark_measures.md` (pre-registrations 2 and 3).
+*Amended 2026-12-05 (the author):* the stopping rule applies at 50 usages per period, since two
 artificial periods of 100 usages would need a word's whole pool of 200.
 
 ## I4 to I6: the controls

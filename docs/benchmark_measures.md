@@ -148,12 +148,12 @@ over the cases. Outside that range the run stops and the code is fixed.
 **The stopping rule (the step's bar).** If J's shuffle test detects the rises at s = 0.5 in fewer than
 90% of draws, pooled over the cases, at n = 50, I3 stops and the plan is made again.
 
-**A deviation from the plan, proposed for the author's yes.** The plan applies the stopping rule at
-100 usages per period. That cannot be drawn: two artificial periods of 100 usages need 200 usages,
-the whole pool of 42 of the 46 words, and leave nothing to move between them. So the rule applies at
-50 usages, where detection is harder, which makes the bar stricter, not looser. 100 usages enter I3
-only through the benchmark's small samples of real periods, and I7 measures power at 100 to 500
-usages on the corpus. Planted power at 100 is not reported.
+**A deviation from the plan** (*approved by the author on 2026-12-05*). The plan applies the
+stopping rule at 100 usages per period. That cannot be drawn: two artificial periods of 100 usages
+need 200 usages, the whole pool of 42 of the 46 words, and leave nothing to move between them. So
+the rule applies at 50 usages, where detection is harder, which makes the bar stricter, not looser.
+100 usages enter I3 only through the benchmark's small samples of real periods, and I7 measures
+power at 100 to 500 usages on the corpus. Planted power at 100 is not reported.
 
 **Bets (Claude's, before any draw), with the odds given:**
 
