@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import click
@@ -33,13 +34,20 @@ _TRIAL_METRICS = "planted_changes.json"
     help="A trial: this many draws per case and share instead of params.yaml's.",
 )
 @click.option(
+    "--workers",
+    type=click.IntRange(min=1),
+    default=max(1, (os.cpu_count() or 1) - 2),
+    show_default="the CPUs less two",
+    help="Processes drawing the cases, each on one thread; the results do not depend on it.",
+)
+@click.option(
     "--trial-folder",
     type=click.Path(file_okay=False, path_type=Path),
     default=None,
     help="A trial: write the table and summary here instead of the catalog's outputs.",
 )
 def plant_benchmark_changes_command(
-    catalog_file: Path, repeats: int | None, trial_folder: Path | None
+    catalog_file: Path, repeats: int | None, workers: int, trial_folder: Path | None
 ) -> None:
     """Plant changes in sense shares from DWUG EN 3.0.0's clusters and score them (step I3).
 
@@ -52,7 +60,7 @@ def plant_benchmark_changes_command(
         "plant-benchmark-changes",
         catalog_file,
         lambda catalog, progress, console: run_plant_benchmark_changes(
-            catalog, repeats, trial_folder, progress=progress, console=console
+            catalog, repeats, trial_folder, workers=workers, progress=progress, console=console
         ),
     )
 
@@ -62,6 +70,7 @@ def run_plant_benchmark_changes(
     repeats: int | None,
     trial_folder: Path | None,
     *,
+    workers: int,
     progress: Progress,
     console: Console,
 ) -> dict[str, int]:
@@ -73,7 +82,12 @@ def run_plant_benchmark_changes(
     if trial_folder is not None:
         table_path, metrics_path = trial_folder / _TRIAL_TABLE, trial_folder / _TRIAL_METRICS
     result = plant_benchmark_changes(
-        catalog, settings, table_path=table_path, metrics_path=metrics_path, progress=progress
+        catalog,
+        settings,
+        table_path=table_path,
+        metrics_path=metrics_path,
+        workers=workers,
+        progress=progress,
     )
     console.print(
         f"{result.cases} planted cases, {result.draws:,} draws; J's false alarms with nothing "

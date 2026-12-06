@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import polars as pl
 import pytest
 from scipy.stats import spearmanr
 
@@ -176,3 +177,21 @@ def test_plant_benchmark_changes_stops_on_false_alarms_and_writes_nothing(
         )
 
     assert not (tmp_path / "m.json").exists()
+
+
+def test_the_planted_draws_do_not_depend_on_the_number_of_workers(
+    benchmark: CatalogConfig, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(planting, "FALSE_ALARM_RANGE", (0.0, 1.0))
+    tables = {}
+    for workers in (1, 2):
+        planting.plant_benchmark_changes(
+            benchmark,
+            SETTINGS,
+            table_path=tmp_path / f"draws_{workers}.parquet",
+            metrics_path=tmp_path / f"summary_{workers}.json",
+            workers=workers,
+        )
+        tables[workers] = pl.read_parquet(tmp_path / f"draws_{workers}.parquet")
+
+    assert tables[1].equals(tables[2])

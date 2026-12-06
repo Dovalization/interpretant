@@ -10,7 +10,9 @@ largest share in at least 90% of draws, is the step's bar and is reported, not r
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import multiprocessing
+from collections.abc import Callable, Mapping
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -18,6 +20,7 @@ from typing import Any
 import numpy as np
 import polars as pl
 from numpy.typing import NDArray
+from threadpoolctl import threadpool_limits
 
 from interpretant.catalog.benchmark_tables import save_benchmark_outputs
 from interpretant.catalog.config import CatalogConfig
@@ -85,14 +88,39 @@ def plant_benchmark_changes(
     *,
     table_path: Path,
     metrics_path: Path,
+    workers: int = 1,
     progress: Progress = SILENT,
 ) -> PlantedChangesResult:
     """Draw and score every planted case and spread-only case, then write the table and summary.
+
+    The cases are drawn by ``workers`` processes, each on one thread: on many small matrices that
+    is several times faster than the numerical libraries' thread pools. Every draw has its own
+    seed, so the number of workers changes no result.
 
     Raises:
         FalseAlarmCheckError: if J's false alarms with nothing planted fall outside 3% to 7%.
         ReleaseMismatchError: if 3.0.0's usages are not 2.0.1's.
     """
+    with threadpool_limits(limits=1):
+        return _plant_benchmark_changes(
+            catalog,
+            settings,
+            table_path=table_path,
+            metrics_path=metrics_path,
+            workers=workers,
+            progress=progress,
+        )
+
+
+def _plant_benchmark_changes(
+    catalog: CatalogConfig,
+    settings: BenchmarkMeasuresSettings,
+    *,
+    table_path: Path,
+    metrics_path: Path,
+    workers: int,
+    progress: Progress,
+) -> PlantedChangesResult:
     progress.stage("reading DWUG EN")
     vectors = load_dwug_vectors(catalog)
     root = find_dwug_root(catalog.dwug_en_3.path)
@@ -121,18 +149,23 @@ def plant_benchmark_changes(
     total = len(cases) * len(spec.shares) * spec.repeats
     total += len(spread_words) * len(settings.spread_rises) * spec.repeats
     progress.stage("planted draws", total=total)
-    tables = []
-    for case in cases:
-        pool = pools[case.word]
-        half = halves.get(case.name, UNSPLIT)
-        tables.append(run_planted_case(case, pool, vectors[case.word], spec, half))
-        progress.advance(len(spec.shares) * spec.repeats)
-    for word in spread_words:
-        for rise in settings.spread_rises:
-            scale = noise_scales[word][f"{rise:.2f}"]
-            tables.append(run_spread_case(pools[word], vectors[word], rise, scale, spec))
-            progress.advance(spec.repeats)
-    draws = add_rank_p_values(pl.concat(tables))
+    tasks: list[tuple[Callable[..., pl.DataFrame], tuple[Any, ...], int]] = [
+        (
+            _draw_planted_case,
+            (case, pools[case.word], vectors[case.word], spec, halves.get(case.name, UNSPLIT)),
+            len(spec.shares) * spec.repeats,
+        )
+        for case in cases
+    ] + [
+        (
+            _draw_spread_case,
+            (pools[word], vectors[word], rise, noise_scales[word][f"{rise:.2f}"], spec),
+            spec.repeats,
+        )
+        for word in spread_words
+        for rise in settings.spread_rises
+    ]
+    draws = add_rank_p_values(pl.concat(_run_tasks(tasks, workers, progress)))
 
     false_alarms = summarise_rate(_rise_p_values(draws, 0.0), settings.level)
     if not FALSE_ALARM_RANGE[0] <= false_alarms["rate"] <= FALSE_ALARM_RANGE[1]:
@@ -224,3 +257,52 @@ def _noise_scales(
 def _rise_p_values(draws: pl.DataFrame, share: float) -> pl.Series:
     """J's shuffle p-values over the rises' draws at one share."""
     return draws.filter((pl.col("design") == "rise") & (pl.col("share") == share))["j_p"]
+
+
+def _run_tasks(
+    tasks: list[tuple[Callable[..., pl.DataFrame], tuple[Any, ...], int]],
+    workers: int,
+    progress: Progress,
+) -> list[pl.DataFrame]:
+    """Each task's table, in the tasks' order, run here or by a pool of spawned processes."""
+    if workers == 1:
+        tables = []
+        for function, arguments, draws in tasks:
+            tables.append(function(*arguments))
+            progress.advance(draws)
+        return tables
+    results: dict[int, pl.DataFrame] = {}
+    # Spawned, not forked: a fork would inherit the parent's numerical thread pools
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=workers, mp_context=context) as executor:
+        futures = {
+            executor.submit(function, *arguments): (index, draws)
+            for index, (function, arguments, draws) in enumerate(tasks)
+        }
+        for future in as_completed(futures):
+            index, draws = futures[future]
+            results[index] = future.result()
+            progress.advance(draws)
+    return [results[index] for index in range(len(tasks))]
+
+
+def _draw_planted_case(
+    case: PlantedCase,
+    pool: SensePool,
+    vectors: Mapping[str, NDArray[np.float32]],
+    spec: PlantedSpec,
+    half: str,
+) -> pl.DataFrame:
+    with threadpool_limits(limits=1):
+        return run_planted_case(case, pool, vectors, spec, half)
+
+
+def _draw_spread_case(
+    pool: SensePool,
+    vectors: Mapping[str, NDArray[np.float32]],
+    spread_rise: float,
+    noise_scale: float,
+    spec: PlantedSpec,
+) -> pl.DataFrame:
+    with threadpool_limits(limits=1):
+        return run_spread_case(pool, vectors, spread_rise, noise_scale, spec)

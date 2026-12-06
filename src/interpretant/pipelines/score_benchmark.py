@@ -17,6 +17,7 @@ from typing import Any
 
 import polars as pl
 from scipy.stats import spearmanr
+from threadpoolctl import threadpool_limits
 
 from interpretant.catalog.benchmark_tables import save_benchmark_outputs
 from interpretant.catalog.config import CatalogConfig
@@ -70,10 +71,27 @@ def score_benchmark(
 ) -> ScoreBenchmarkResult:
     """Score every measure against the graded change and write the table and its summary.
 
+    The numerical libraries run on one thread: on many small matrices that is several times
+    faster than their thread pools, which contend for the cores.
+
     Raises:
         RoundUCheckError: if J, APD or PRT miss round U's agreement on 2.0.1 by more than 0.001.
         ReleaseMismatchError: if 3.0.0's usages are not 2.0.1's.
     """
+    with threadpool_limits(limits=1):
+        return _score_benchmark(
+            catalog, settings, table_path=table_path, metrics_path=metrics_path, progress=progress
+        )
+
+
+def _score_benchmark(
+    catalog: CatalogConfig,
+    settings: BenchmarkMeasuresSettings,
+    *,
+    table_path: Path,
+    metrics_path: Path,
+    progress: Progress,
+) -> ScoreBenchmarkResult:
     progress.stage("reading DWUG EN")
     vectors = load_dwug_vectors(catalog)
     root = find_dwug_root(catalog.dwug_en_3.path)

@@ -39,6 +39,7 @@ dependencies = [
     "habanero>=2.9.2",
     "mmh3>=5.3.1",
     "symspellpy>=6.10.2",
+    "threadpoolctl>=3.6",
 ]
 
 [project.optional-dependencies]
@@ -93,7 +94,7 @@ namespace_packages = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["gensim.*", "scipy.*", "sklearn.*", "tqdm.*", "networkx.*", "habanero.*"]
+module = ["gensim.*", "scipy.*", "sklearn.*", "threadpoolctl", "tqdm.*", "networkx.*", "habanero.*"]
 ignore_missing_imports = true
 
 # Libraries without type hints and with no stubs package: compiled spaCy modules, srsly,

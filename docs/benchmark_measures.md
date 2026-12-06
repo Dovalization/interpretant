@@ -226,3 +226,14 @@ that the text leaves open. None changes a measure, a bet or a bar.
   scipy's `ConstantInputWarning` is a `DegenerateDataWarning` (the agenda's rule).
 - **Not built:** the false discovery corrections, which no part of I3 uses; they come with the
   screening that does.
+
+*Noted 2026-12-05, after the trials and before the runs (Claude):* two corrections to the code,
+neither touching a measure, a bet or a bar.
+- **Spread change** entered part 1's correlations with its sign, though the note above sets its
+  absolute value against graded change. Fixed; found by reading the code, not from any result.
+- **Speed.** The planting trial ran about 4 draws a second on the runner, since the numerical
+  libraries' thread pools contend over many small matrices (one draw took about 265 ms against 41
+  ms on one thread). Both stages now run on one thread per process, and the planting stage draws
+  its cases in a pool of processes (`--workers`, by default the CPUs less two). Every draw has its
+  own seed, so the number of workers changes no result (tested). The trial was cancelled through
+  Prefect, and its partial output was not read; part 1's trial passed its code check.
