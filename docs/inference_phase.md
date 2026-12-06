@@ -82,6 +82,9 @@ journals are chosen by coverage, not repaired from other sources:
 - **Fixed in Track B's own plan,** before the probe runs and before any vector of its sample is
   read: the floor's value, the probe and its bar, and the sample's size from the power table.
 
+*Approved 2026-12-05 (the author):* Track B's own plan is `docs/track_b_sample.md`. It uses Track
+A's n for each comparison, with I7's power table reading what a smaller supply can show.
+
 **Track B's measure,** chosen on practice material only, among three candidates fixed now:
 1. **A whole-distribution measure,** sensitive to a change of spread as well as of place: the
    energy distance with plain distances (Székely and Rizzo). It answers J's blind spot.
