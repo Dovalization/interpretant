@@ -125,6 +125,7 @@ forbidden_modules = [
     "interpretant.orchestration",
     "interpretant.cli",
     "interpretant.corpus",
+    "interpretant.detection",
     "interpretant.drift",
     "interpretant.embedding",
     "interpretant.embeddings",
@@ -145,6 +146,8 @@ layers = [
     # Independent siblings: neither imports the other. The benchmarks read usages as the
     # encoders take them, so the encoders sit one layer down.
     "interpretant.review | interpretant.evaluation",
+    # The measures and their statistics, on vectors only
+    "interpretant.detection",
     "interpretant.embeddings",
     "interpretant.usages",
     "interpretant.corpus",
@@ -160,6 +163,7 @@ source_modules = [
     "interpretant.catalog",
     "interpretant.cli",
     "interpretant.corpus",
+    "interpretant.detection",
     "interpretant.drift",
     "interpretant.embedding",
     "interpretant.embeddings",

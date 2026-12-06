@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from interpretant.drift.pairs import across_minus_within
+from interpretant.detection.contextual import compute_j
 
 stored = np.load("data/drift/pairs_known.npz")
 controls = {
@@ -48,7 +48,7 @@ for (field, early, late), words in sorted(by_transition.items()):
             n = min(len(cells[early]), len(cells[late]))
             if n < 100:
                 continue
-            scores[word] = across_minus_within(cells[early][:n], cells[late][:n])
+            scores[word] = compute_j(cells[early][:n], cells[late][:n])
     if len(scores) < 20:
         continue
     values = np.array(list(scores.values()))
@@ -62,7 +62,7 @@ for (field, early, late), words in sorted(by_transition.items()):
     for word, cells in words.items():
         if word in TARGETS and early in cells and late in cells:
             n = min(len(cells[early]), len(cells[late]))
-            value = across_minus_within(cells[early][:n], cells[late][:n])
+            value = compute_j(cells[early][:n], cells[late][:n])
             beaten = int((ranked < value).sum())
             print(f"    target {word}: J {value:.4f}, above {beaten} of {len(values)} controls, "
                   f"rank p-value {(len(values) - beaten + 1) / (len(values) + 1):.3f}")

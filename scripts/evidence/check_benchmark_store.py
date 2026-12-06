@@ -6,7 +6,7 @@ The bar, fixed in the plan before the store was built:
 - Encoding twice gives the same vectors.
 
 This script reads the store that ``encode_benchmarks`` wrote and computes APD, PRT and J per word
-with round U's own functions (``interpretant.drift.pairs``). It then encodes a seeded sample of
+with round U's own functions (``interpretant.detection.contextual``). It then encodes a seeded sample of
 usages again, with the encoder settings in params.yaml.
 
 Two vectors count as the same when their cosine similarity is at least ``SAME_VECTOR_COSINE``. A
@@ -36,10 +36,10 @@ from scipy.stats import spearmanr
 
 from interpretant.catalog.config import read_catalog
 from interpretant.catalog.vectors import build_encoder_folder, build_word_folder, load_vectors
-from interpretant.drift.pairs import (
-    across_minus_within,
-    average_pairwise_distance,
-    prototype_distance,
+from interpretant.detection.contextual import (
+    compute_apd,
+    compute_j,
+    compute_prt,
 )
 from interpretant.embeddings.encoders import XL_LEXEME_SPEC, XLLexeme
 from interpretant.evaluation.benchmarks import dwug_graded_change, read_dwug_identified_usages
@@ -55,9 +55,9 @@ SAME_VECTOR_COSINE = 0.9999
 # The release's own folder inside the unzipped archive
 DWUG_EN_FOLDER = "dwug_en"
 MEASURES: dict[str, Callable[[np.ndarray, np.ndarray], float]] = {
-    "APD": average_pairwise_distance,
-    "PRT": prototype_distance,
-    "J": across_minus_within,
+    "APD": compute_apd,
+    "PRT": compute_prt,
+    "J": compute_j,
 }
 
 Vectors = NDArray[np.float32]

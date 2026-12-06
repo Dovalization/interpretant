@@ -1,11 +1,7 @@
-"""Meaning by usage pairs: how far apart a word's usages are, judged pair by pair.
+"""The DeBERTa target-token encoder of the usage-pair rounds, with its target window.
 
-The sense rounds clustered usages into senses and failed calibration; the literature ranks that
-configuration, a general encoder and clustering, the weakest (docs/related_work.md). Here a
-word's usages are encoded by XL-LEXEME (Cassotti et al. 2023; ``embeddings.encoders``), an encoder
-trained on word-in-context judgements, and two sets of usages are compared by the average cosine
-distance over all pairs drawn across them (APD; Periti and Tahmasebi 2024), with no clustering
-step.
+Round U compared a word's periods by APD, J and PRT over XL-LEXEME's vectors; those measures are
+now ``detection.contextual``'s, and XL-LEXEME is ``embeddings.encoders``'s.
 """
 
 from __future__ import annotations
@@ -111,32 +107,3 @@ class TargetTokenEncoder:
 
     def encode(self, usages: Sequence[Usage]) -> np.ndarray:
         return self.encode_prepared([self.prepared(usage) for usage in usages])
-
-
-def average_pairwise_distance(first: np.ndarray, second: np.ndarray) -> float:
-    """The mean cosine distance over every pair of one vector from ``first`` and one from
-    ``second``."""
-    first = first / np.linalg.norm(first, axis=1, keepdims=True)
-    second = second / np.linalg.norm(second, axis=1, keepdims=True)
-    return float(1 - (first @ second.T).mean())
-
-
-def within_pairwise_distance(vectors: np.ndarray) -> float:
-    """The mean cosine distance over every pair of distinct vectors in one set."""
-    unit = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
-    similarities = unit @ unit.T
-    count = len(unit)
-    return float(1 - (similarities.sum() - np.trace(similarities)) / (count * (count - 1)))
-
-
-def across_minus_within(first: np.ndarray, second: np.ndarray) -> float:
-    """APD between the two sets minus the mean of their within-set APDs: distance that the
-    sets' own variety of usages does not explain."""
-    within = (within_pairwise_distance(first) + within_pairwise_distance(second)) / 2
-    return average_pairwise_distance(first, second) - within
-
-
-def prototype_distance(first: np.ndarray, second: np.ndarray) -> float:
-    """The cosine distance between the mean vectors of ``first`` and ``second``."""
-    a, b = first.mean(axis=0), second.mean(axis=0)
-    return float(1 - a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))

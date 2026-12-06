@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from interpretant.drift.pairs import across_minus_within, average_pairwise_distance
+from interpretant.detection.contextual import compute_apd, compute_j
 from interpretant.drift.senses import Sampling, cased_abstracts, drop_shared, sample_occurrences
 from interpretant.embeddings.encoders import Usage, XLLexeme
 from interpretant.predictions import report
@@ -25,7 +25,7 @@ CACHE = Path("data/drift/pairs_known.npz")
 SAMPLING = Sampling(cap=150, plural=True, quality=True)
 MIN_USAGES = 100
 SHUFFLES = 200
-MEASURES = {"APD": average_pairwise_distance, "J": across_minus_within}
+MEASURES = {"APD": compute_apd, "J": compute_j}
 CONTROLS = [
     line.split()[0]
     for line in Path("data/control_words_senses.txt").read_text(encoding="utf-8").splitlines()

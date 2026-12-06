@@ -78,7 +78,7 @@ analysis: predictions first, in their own commit.
   (`pipelines/params.py`; `.env` for the OpenAlex key); `pipelines/corpus.py` holds what the
   two corpus stages share.
   Import contracts: `__main__` → `orchestration` → `cli` → `pipelines` → `review` | `evaluation`
-  → `embeddings` → `usages` → `corpus` → `catalog`; only `orchestration` may import Prefect.
+  → `detection` → `embeddings` → `usages` → `corpus` → `catalog`; only `orchestration` may import Prefect.
   Each job's command module has a `run_<job>` function doing its work (options to pipeline call,
   printed result, counts for the run log); the command runs it through `cli/jobs.py`
   (`run_on_command_line`) and a Prefect flow runs the same function.
@@ -130,10 +130,13 @@ analysis: predictions first, in their own commit.
   enumeration, `measure_grid`; the constants `MEASURE_MIN`, `NEIGHBOUR_MIN`, `NEIGHBOURS`,
   `FLOOR_QUANTILE`), `metrics.py` (cosine distance, batched neighbourhood shift),
   `senses.py` (the cased abstracts behind the cells and seeded samples of a word's occurrences,
-  used by the contextual scripts), `pairs.py` (APD, J and PRT; the DeBERTa encoder), `labels.py`
+  used by the contextual scripts), `pairs.py` (the DeBERTa encoder), `labels.py`
   and `classifier.py` (sense labelling).
 - `embeddings/` (inference): `encoders.py` (each encoder's `EncoderSpec`, the `Encoder` protocol
   the encoding pipelines take, and `XLLexeme` with its input preparation and pinned revision).
+- `detection/` (inference): `contextual.py` (the change measures between two periods' vectors:
+  APD, J, PRT, spread and Track B's candidates, for one split or many splits of pooled usages)
+  and `significance.py` (the shuffle test, the rank test, the BCa and Wilson intervals).
 - `evaluation/` (inference): `benchmarks.py` (the DWUG readers).
 - `predictions.py`: `report`, shared by the remaining scorers.
 

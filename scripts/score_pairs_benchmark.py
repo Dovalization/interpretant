@@ -14,10 +14,10 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import spearmanr
 
-from interpretant.drift.pairs import (
-    across_minus_within,
-    average_pairwise_distance,
-    prototype_distance,
+from interpretant.detection.contextual import (
+    compute_apd,
+    compute_j,
+    compute_prt,
 )
 from interpretant.embeddings.encoders import XLLexeme
 from interpretant.evaluation.benchmarks import dwug_graded_change, dwug_usages
@@ -57,9 +57,9 @@ def main() -> None:
     gold = dwug_graded_change(ROOT)
     encoded = vectors()
     measures = {
-        "APD": average_pairwise_distance,
-        "PRT": prototype_distance,
-        "J": across_minus_within,
+        "APD": compute_apd,
+        "PRT": compute_prt,
+        "J": compute_j,
     }
     scores = {
         name: {word: measure(encoded[word][1], encoded[word][2]) for word in gold}
@@ -78,8 +78,8 @@ def main() -> None:
             order = rng.permutation(len(pooled))
             first = pooled[order[: len(encoded[word][1])]]
             second = pooled[order[len(encoded[word][1]) :]]
-            values["APD"][word] = average_pairwise_distance(first, second)
-            values["J"][word] = across_minus_within(first, second)
+            values["APD"][word] = compute_apd(first, second)
+            values["J"][word] = compute_j(first, second)
         for name in shuffled:
             shuffled[name].append(agreement(values[name], gold))
     mean_shuffled = {name: statistics.mean(values) for name, values in shuffled.items()}

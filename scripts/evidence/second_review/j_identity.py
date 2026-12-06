@@ -8,10 +8,10 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from interpretant.drift.pairs import (
-    across_minus_within,
-    average_pairwise_distance,
-    prototype_distance,
+from interpretant.detection.contextual import (
+    compute_apd,
+    compute_j,
+    compute_prt,
 )
 from interpretant.evaluation.benchmarks import dwug_graded_change
 
@@ -46,9 +46,9 @@ for word in words:
     rows.append(
         (
             gold[word],
-            average_pairwise_distance(first, second),
-            prototype_distance(first, second),
-            across_minus_within(first, second),
+            compute_apd(first, second),
+            compute_prt(first, second),
+            compute_j(first, second),
             j_from_means(first, second),
             half_squared_centroid_distance(first, second),
         )

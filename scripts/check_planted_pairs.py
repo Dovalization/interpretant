@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import score_pairs_known as round_x
 
-from interpretant.drift.pairs import across_minus_within
+from interpretant.detection.contextual import compute_j
 from interpretant.drift.senses import Sampling, cased_abstracts, sample_occurrences
 from interpretant.embeddings.encoders import Usage, XLLexeme
 from interpretant.predictions import report
@@ -61,7 +61,7 @@ def planting_pool() -> dict[str, np.ndarray]:
 
 def judged(early: np.ndarray, late: np.ndarray, control_bar: float, seed: int) -> bool:
     """Round X's rule for J: above its shuffles' 95th percentile and the controls' 90th."""
-    value = across_minus_within(early, late)
+    value = compute_j(early, late)
     shuffle_bar = float(np.percentile(round_x.shuffled(early, late, seed)["J"], 95))
     return value > shuffle_bar and value > control_bar
 
@@ -81,7 +81,7 @@ def main() -> None:
     assert base is not None
     early, late = base
     controls = [
-        across_minus_within(*measured)
+        compute_j(*measured)
         for word in round_x.CONTROLS
         for measured in [round_x.pair(vectors, round_x.GRID, "psychology", 2010, 2020, word)]
         if measured is not None
