@@ -9,6 +9,7 @@ import pytest
 
 from interpretant.detection.contextual import compute_j, compute_prt
 from interpretant.evaluation.agreement import (
+    build_agreement_values,
     compute_agreement,
     compute_frequency_changes,
     compute_sample_agreements,
@@ -90,3 +91,23 @@ def test_frequency_tokens_counts_and_changes() -> None:
     assert changes["attack_nn"] == pytest.approx(np.log(2))
     assert changes["bit_nn"] == pytest.approx(np.log(2))
     assert "gone_nn" not in changes
+
+
+def test_spread_change_meets_graded_change_by_its_size() -> None:
+    rng = np.random.default_rng(9)
+    periods, gold = {}, {}
+    for index in range(12):
+        centre = rng.normal(0, 1, 10)
+        narrow, wide = 0.2, 0.2 + 0.1 * index
+        widening = index % 2 == 0
+        early = centre + rng.normal(0, narrow if widening else wide, (40, 10))
+        late = centre + rng.normal(0, wide if widening else narrow, (40, 10))
+        periods[f"word{index}"] = (early, late)
+        gold[f"word{index}"] = float(index)
+
+    values = build_agreement_values(compute_word_measures(periods))
+    shuffled = compute_sample_agreements(periods, gold, size=40, repeats=1, seed=1)
+
+    assert min(values["spread_change"].values()) >= 0
+    assert compute_agreement(values["spread_change"], gold, resamples=200, seed=2).rho > 0.8
+    assert shuffled["spread_change"][0] > 0.8

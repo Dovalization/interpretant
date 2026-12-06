@@ -28,6 +28,9 @@ from interpretant.detection.significance import compute_bca_interval, draw_split
 from interpretant.evaluation.seeds import build_seed
 
 Periods = tuple[NDArray[np.floating[Any]], NDArray[np.floating[Any]]]
+# Graded change has no direction, so a measure with a sign (the late spread less the early one) is
+# set against it by its size (docs/benchmark_measures.md, the note of 2026-12-05)
+UNSIGNED_MEASURES = frozenset({"spread_change"})
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,22 @@ class AgreementResult:
 def compute_word_measures(periods_by_word: Mapping[str, Periods]) -> dict[str, dict[str, float]]:
     """Every measure for each word, early period against late."""
     return {word: _measure(early, late) for word, (early, late) in periods_by_word.items()}
+
+
+def build_agreement_values(
+    measures_by_word: Mapping[str, Mapping[str, float]],
+) -> dict[str, dict[str, float]]:
+    """Each measure's values by word as they are set against graded change.
+
+    A signed measure (``UNSIGNED_MEASURES``) enters by its absolute value.
+    """
+    return {
+        name: {
+            word: abs(measures[name]) if name in UNSIGNED_MEASURES else measures[name]
+            for word, measures in measures_by_word.items()
+        }
+        for name in MEASURES
+    }
 
 
 def compute_agreement(
@@ -193,5 +212,7 @@ def _rhos_by_draw(
     rhos = {}
     for name, by_word in values.items():
         draws = np.vstack(by_word)
+        if name in UNSIGNED_MEASURES:
+            draws = np.abs(draws)
         rhos[name] = np.array([_rho(draws[:, index], gold) for index in range(draws.shape[1])])
     return rhos

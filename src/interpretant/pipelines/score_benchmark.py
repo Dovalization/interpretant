@@ -22,6 +22,7 @@ from interpretant.catalog.benchmark_tables import save_benchmark_outputs
 from interpretant.catalog.config import CatalogConfig
 from interpretant.detection.contextual import MEASURES
 from interpretant.evaluation.agreement import (
+    build_agreement_values,
     compute_agreement,
     compute_frequency_changes,
     compute_sample_agreements,
@@ -88,9 +89,7 @@ def score_benchmark(
     frequencies, bare_lemma_words = _frequency_changes(catalog.semeval_en.path, sorted(periods))
 
     progress.stage("agreements and intervals")
-    values_by_measure = {
-        name: {word: measures[word][name] for word in measures} for name in MEASURES
-    } | {FREQUENCY: frequencies}
+    values_by_measure = build_agreement_values(measures) | {FREQUENCY: frequencies}
     agreements = {
         name: compute_agreement(
             values,
