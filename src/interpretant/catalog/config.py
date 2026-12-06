@@ -17,7 +17,9 @@ class DatasetEntry(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     path: Path
-    format: Literal["parquet", "yaml", "json", "jsonl", "jsonl.gz", "docbin", "markdown", "tsv"]
+    format: Literal[
+        "parquet", "yaml", "json", "jsonl", "jsonl.gz", "docbin", "markdown", "tsv", "text.gz"
+    ]
 
 
 class CatalogConfig(BaseModel):
@@ -97,6 +99,12 @@ class CatalogConfig(BaseModel):
     vectors: DatasetEntry
     benchmark_vectors: DatasetEntry
     dwug_en: DatasetEntry
+    dwug_en_3: DatasetEntry
+    semeval_en: DatasetEntry
+    benchmark_measures: DatasetEntry
+    benchmark_measures_metrics: DatasetEntry
+    planted_changes: DatasetEntry
+    planted_changes_metrics: DatasetEntry
 
 
 def read_catalog(catalog_file: Path = CATALOG_FILE) -> CatalogConfig:

@@ -196,3 +196,33 @@ power at 100 to 500 usages on the corpus. Planted power at 100 is not reported.
   and `metrics/planted_changes.json`. They run once, on the runner, after a small trial, from a
   checkout that holds this document and the code. CPU only, minutes to an hour. The results are
   appended here.
+
+*Noted 2026-12-05, with the code and before any run (Claude):* how the code reads the points above
+that the text leaves open. None changes a measure, a bet or a bar.
+- **The vectors.** The benchmarks' store keeps vectors under the folder of the release they were
+  encoded from (`dwug_en_2.0.1`), not under DWUG's identifiers alone. So `dwug_en` stays at 2.0.1,
+  a new entry `dwug_en_3` names 3.0.0, and 3.0.0's usages take 2.0.1's stored vectors once every
+  usage's identifier, context and target span is checked identical (the run stops otherwise).
+  Nothing is encoded again, so `encode_benchmarks` does not rerun.
+- **The runs.** The stages `score_benchmark` and `plant_benchmark_changes` run through
+  `interpretant submit command` with `dvc repro --single-item`, as I2's stages did. They are not
+  runner jobs of their own: each takes minutes. The trial uses `--repeats` and `--trial-folder`.
+- **The code checks raise before anything is written.** Part 1's runs before any measure of 3.0.0
+  is computed. Part 2's runs after the draws, before the table and the summary exist.
+- **PRT** uses the vectors as stored, as round U did, except in the spread-only case. There both
+  periods are normalised to unit length, since B's noise is added to unit vectors.
+- **Sense clusters** are fitted once on each draw's pooled usages and kept through its shuffles.
+  For the shuffled periods of part 1, they are fitted once per word.
+- **Novelty** reads the late period as the new one. **Spread change** is the late spread less the
+  early one; part 1 sets its absolute value against graded change.
+- **Planted counts** use Python's `round` (halves to even), as the count before this document did.
+- **The relatedness halves** are split within each design. A case exactly at the median (with an
+  odd count) is in neither half.
+- **The rank test's controls** are the share-0 draws of the other words' rises at the same repeat
+  index.
+- **The frequency baseline.** A word that one corpus never holds is left out and listed. DWUG words
+  outside SemEval's 37 targets are counted by bare lemma, and listed.
+- **Degenerate data.** A resample where a measure is constant stops the BCa interval, since
+  scipy's `ConstantInputWarning` is a `DegenerateDataWarning` (the agenda's rule).
+- **Not built:** the false discovery corrections, which no part of I3 uses; they come with the
+  screening that does.

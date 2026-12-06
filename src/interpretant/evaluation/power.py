@@ -134,7 +134,8 @@ def summarise_detection(
         }
         summary.setdefault(design, {})[f"{share:.2f}"] = {
             half: {
-                measure: _rate(rows[f"{measure}{P_VALUE_SUFFIX}"], level) for measure in measures
+                measure: summarise_rate(rows[f"{measure}{P_VALUE_SUFFIX}"], level)
+                for measure in measures
             }
             for half, rows in halves.items()
             if len(rows)
@@ -146,7 +147,7 @@ def summarise_rank_detection(draws: pl.DataFrame, level: float) -> dict[str, Any
     """The rank test's detection rate of J with its Wilson interval, by design and share."""
     summary: dict[str, Any] = {}
     for (design, share), group in _groups(draws):
-        summary.setdefault(design, {})[f"{share:.2f}"] = _rate(group["j_rank_p"], level)
+        summary.setdefault(design, {})[f"{share:.2f}"] = summarise_rate(group["j_rank_p"], level)
     return summary
 
 
@@ -167,6 +168,13 @@ def summarise_case_means(draws: pl.DataFrame, measure: str = "j") -> dict[str, d
     for case, share, mean in means.iter_rows():
         summary.setdefault(case, {})[f"{share:.2f}"] = float(mean)
     return summary
+
+
+def summarise_rate(p_values: pl.Series, level: float) -> dict[str, Any]:
+    """The share of p-values at or under the level, with its Wilson interval and the draws."""
+    detected = int((p_values <= level).sum())
+    low, high = compute_wilson_interval(detected, len(p_values))
+    return {"rate": detected / len(p_values), "interval": [low, high], "draws": len(p_values)}
 
 
 def _score_draw(
@@ -193,9 +201,3 @@ def _groups(draws: pl.DataFrame) -> list[tuple[tuple[str, float], pl.DataFrame]]
         ((design, share), draws.filter((pl.col("design") == design) & (pl.col("share") == share)))
         for design, share in keys
     ]
-
-
-def _rate(p_values: pl.Series, level: float) -> dict[str, Any]:
-    detected = int((p_values <= level).sum())
-    low, high = compute_wilson_interval(detected, len(p_values))
-    return {"rate": detected / len(p_values), "interval": [low, high], "draws": len(p_values)}

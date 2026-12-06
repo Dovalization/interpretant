@@ -96,6 +96,26 @@ class DetectChangeSettings(ParamsSettings):
     sample_seed: int
 
 
+class BenchmarkMeasuresSettings(ParamsSettings):
+    """The ``benchmark_measures`` section of ``params.yaml``: step I3's draws and statistics.
+
+    ``repeats`` serves the shuffled periods, the small samples and each planted share alike;
+    ``planted_usages`` is the size of each artificial period.
+    """
+
+    model_config = SettingsConfigDict(yaml_config_section="benchmark_measures")
+
+    seed: int
+    level: float = Field(gt=0, lt=1)
+    shuffles: int = Field(gt=0)
+    bootstrap_resamples: int = Field(gt=0)
+    repeats: int = Field(gt=0)
+    sample_sizes: list[int] = Field(min_length=1)
+    planted_usages: int = Field(gt=0)
+    planted_shares: list[float] = Field(min_length=1)
+    spread_rises: list[float] = Field(min_length=1)
+
+
 class EncodeUsagesSettings(ParamsSettings):
     """The ``encode_usages`` section of ``params.yaml``: the encoder and how it is run.
 

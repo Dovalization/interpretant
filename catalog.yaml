@@ -397,3 +397,35 @@ benchmark_vectors:
 dwug_en:
   path: data/external/dwug_en_2.0.1
   format: tsv
+
+# DWUG EN 3.0.0 (Zenodo 10.5281/zenodo.14028531): the same usages as 2.0.1 with more judgments,
+# unzipped as the release ships it. Its licence forbids redistribution, so it stays here and never
+# in git. Step I3 reads its sense clusters, judgments and graded change; its usages' vectors are
+# 2.0.1's in the benchmarks' store, once the usages are checked identical.
+dwug_en_3:
+  path: data/external/dwug_en_3.0.0
+  format: tsv
+
+# SemEval-2020 Task 1's English corpus (CCOHA, 1810-1860 and 1960-2010, gzipped lemma and token
+# files), for step I3's frequency baseline; never in git.
+semeval_en:
+  path: data/external/semeval2020_ulscd_eng
+  format: text.gz
+
+# Step I3 (docs/benchmark_measures.md): each word's measures against DWUG EN's graded change, and
+# the planted draws with every measure and its shuffle test; their summaries are kept in git.
+benchmark_measures:
+  path: data/processed/benchmark_measures.parquet
+  format: parquet
+
+benchmark_measures_metrics:
+  path: metrics/benchmark_measures.json
+  format: json
+
+planted_changes:
+  path: data/processed/planted_changes.parquet
+  format: parquet
+
+planted_changes_metrics:
+  path: metrics/planted_changes.json
+  format: json

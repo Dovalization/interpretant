@@ -648,6 +648,79 @@ stages:
       - ${benchmark_vectors.path}:
           persist: true
 
+  # Step I3, part 1 (docs/benchmark_measures.md, pre-registration 2): each measure against DWUG EN
+  # 3.0.0's graded change, with intervals, shuffled periods, small samples and a frequency baseline.
+  # 3.0.0's usages take the vectors stored for 2.0.1 once they are checked identical; the code
+  # check on round U's agreement runs first.
+  score_benchmark:
+    cmd: interpretant score-benchmark
+    deps:
+      - src/interpretant/catalog/benchmark_tables.py
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/vectors.py
+      - src/interpretant/cli/score_benchmark.py
+      - src/interpretant/detection/contextual.py
+      - src/interpretant/detection/significance.py
+      - src/interpretant/embeddings/encoders.py
+      - src/interpretant/evaluation/agreement.py
+      - src/interpretant/evaluation/benchmarks.py
+      - src/interpretant/evaluation/seeds.py
+      - src/interpretant/pipelines/benchmark_inputs.py
+      - src/interpretant/pipelines/encode_benchmarks.py
+      - src/interpretant/pipelines/encoding.py
+      - src/interpretant/pipelines/params.py
+      - src/interpretant/pipelines/progress.py
+      - src/interpretant/pipelines/score_benchmark.py
+      - ${dwug_en.path}
+      - ${dwug_en_3.path}
+      - ${semeval_en.path}
+      - ${benchmark_vectors.path}
+    params:
+      - benchmark_measures
+    outs:
+      - ${benchmark_measures.path}
+    metrics:
+      # Kept in git
+      - ${benchmark_measures_metrics.path}:
+          cache: false
+
+  # Step I3, part 2 (pre-registration 3): sense shares planted from DWUG EN 3.0.0's clusters with
+  # the real periods matched, and the spread-only case, each draw scored by every measure and its
+  # shuffle test. The false-alarm check runs first; the stopping rule is reported in the metrics.
+  plant_benchmark_changes:
+    cmd: interpretant plant-benchmark-changes
+    deps:
+      - src/interpretant/catalog/benchmark_tables.py
+      - src/interpretant/catalog/config.py
+      - src/interpretant/catalog/parts.py
+      - src/interpretant/catalog/vectors.py
+      - src/interpretant/cli/plant_benchmark_changes.py
+      - src/interpretant/detection/contextual.py
+      - src/interpretant/detection/significance.py
+      - src/interpretant/embeddings/encoders.py
+      - src/interpretant/evaluation/benchmarks.py
+      - src/interpretant/evaluation/planted.py
+      - src/interpretant/evaluation/power.py
+      - src/interpretant/evaluation/seeds.py
+      - src/interpretant/pipelines/benchmark_inputs.py
+      - src/interpretant/pipelines/encode_benchmarks.py
+      - src/interpretant/pipelines/encoding.py
+      - src/interpretant/pipelines/params.py
+      - src/interpretant/pipelines/plant_benchmark_changes.py
+      - src/interpretant/pipelines/progress.py
+      - ${dwug_en.path}
+      - ${dwug_en_3.path}
+      - ${benchmark_vectors.path}
+    params:
+      - benchmark_measures
+    outs:
+      - ${planted_changes.path}
+    metrics:
+      # Kept in git
+      - ${planted_changes_metrics.path}:
+          cache: false
+
   clean_corpus:
     cmd: interpretant clean-corpus
     deps:

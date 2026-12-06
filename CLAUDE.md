@@ -137,7 +137,10 @@ analysis: predictions first, in their own commit.
 - `detection/` (inference): `contextual.py` (the change measures between two periods' vectors:
   APD, J, PRT, spread and Track B's candidates, for one split or many splits of pooled usages)
   and `significance.py` (the shuffle test, the rank test, the BCa and Wilson intervals).
-- `evaluation/` (inference): `benchmarks.py` (the DWUG readers).
+- `evaluation/` (inference): `benchmarks.py` (the DWUG readers: usages, periods, sense clusters,
+  judgments, graded change), `agreement.py` (the measures against graded change), `planted.py`
+  (sense shares planted from DWUG's clusters, the spread-only noise), `power.py` (the planted
+  draws scored and their detection rates) and `seeds.py` (seeds hashed per draw).
 - `predictions.py`: `report`, shared by the remaining scorers.
 
 `scripts/`: the contextual scripts still in use until the rebuild replaces them, and

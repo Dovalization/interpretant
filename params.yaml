@@ -158,6 +158,22 @@ audit_corpus:
 detect_change:
   sample_seed: 20261414
 
+# Step I3, the measures on the benchmark (docs/benchmark_measures.md, pre-registrations 2 and 3):
+# the seed of every draw, the test's level, the shuffles behind each p-value, the bootstrap's
+# resamples, the repeats of each shuffled, sampled or planted draw, the small samples' sizes, the
+# planted periods' size and shares, and the spread-only case's rises. The pre-registered checks and
+# bars are constants of the two pipelines.
+benchmark_measures:
+  seed: 20261417
+  level: 0.05
+  shuffles: 1000
+  bootstrap_resamples: 10000
+  repeats: 200
+  sample_sizes: [50, 100]
+  planted_usages: 50
+  planted_shares: [0.0, 0.1, 0.2, 0.3, 0.5]
+  spread_rises: [0.05, 0.10]
+
 # The vector store's encoding (step I2; decision agenda 4.4 and 4.6): encode-usages encodes the
 # samples' usages and encode-benchmarks DWUG EN's, the keys the store lacks only. The encoder's
 # model, revision and window are its spec (embeddings/encoders.py). half runs the model under
