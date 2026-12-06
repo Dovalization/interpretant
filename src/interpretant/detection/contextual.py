@@ -60,13 +60,13 @@ class PooledUsages:
 
 def compute_apd(first: FloatVectors, second: FloatVectors) -> float:
     """The mean cosine distance over every pair of one usage from each period (APD)."""
-    first_unit, second_unit = _unit_rows(first), _unit_rows(second)
+    first_unit, second_unit = normalise_rows(first), normalise_rows(second)
     return float(1 - (first_unit @ second_unit.T).mean())
 
 
 def compute_spread(vectors: FloatVectors) -> float:
     """The mean cosine distance over every pair of distinct usages in one period."""
-    unit = _unit_rows(vectors)
+    unit = normalise_rows(vectors)
     similarities = unit @ unit.T
     count = len(unit)
     return float(1 - (similarities.sum() - np.trace(similarities)) / (count * (count - 1)))
@@ -89,7 +89,7 @@ def compute_prt(first: FloatVectors, second: FloatVectors) -> float:
 def build_pooled_usages(vectors: FloatVectors) -> PooledUsages:
     """The similarity and distance matrices of the pooled usages, and their sense clusters."""
     raw = np.asarray(vectors, dtype=np.float64)
-    unit = _unit_rows(raw)
+    unit = normalise_rows(raw)
     unit_similarities = unit @ unit.T
     distances = np.sqrt(np.clip(2 * (1 - unit_similarities), 0, None))
     np.fill_diagonal(distances, 0.0)
@@ -161,7 +161,8 @@ def cluster_senses(similarities: NDArray[np.float64]) -> NDArray[np.int64]:
     return np.asarray(labels, dtype=np.int64)
 
 
-def _unit_rows(vectors: FloatVectors) -> NDArray[np.float64]:
+def normalise_rows(vectors: FloatVectors) -> NDArray[np.float64]:
+    """The vectors scaled to unit length, as 64-bit floats."""
     rows = np.asarray(vectors, dtype=np.float64)
     unit: NDArray[np.float64] = rows / np.linalg.norm(rows, axis=1, keepdims=True)
     return unit

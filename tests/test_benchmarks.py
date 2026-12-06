@@ -10,8 +10,12 @@ from interpretant.embeddings.encoders import Usage
 from interpretant.evaluation.benchmarks import (
     dwug_graded_change,
     dwug_usages,
+    read_dwug_clusters,
+    read_dwug_groupings,
     read_dwug_identified_usages,
+    read_dwug_judgments,
 )
+from tests.dwug_release import write_dwug_release
 
 
 def test_dwug_readers_take_usages_by_period_and_the_graded_change(tmp_path: Path) -> None:
@@ -58,3 +62,20 @@ def test_an_identifier_given_twice_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="the identifier 'fox-a' appears twice"):
         read_dwug_identified_usages(tmp_path)
+
+
+def test_dwug_readers_take_periods_clusters_and_mean_judgments(tmp_path: Path) -> None:
+    vectors = write_dwug_release(tmp_path, {"fox_nn": {0: (2, 1), 1: (1, 2), -1: (1, 0)}})
+
+    groupings = read_dwug_groupings(tmp_path)["fox_nn"]
+    clusters = read_dwug_clusters(tmp_path)["fox_nn"]
+    judgments = read_dwug_judgments(tmp_path)["fox_nn"]
+
+    assert set(groupings) == set(clusters) == set(vectors["fox_nn"])
+    assert sorted(groupings.values()) == [1, 1, 1, 1, 2, 2, 2]
+    assert sorted(clusters.values()) == [-1, 0, 0, 0, 1, 1, 1]
+    assert set(judgments.values()) <= {1.0, 4.0}
+    assert all(first < second for first, second in judgments)
+    # The one "cannot decide" judgment, between the first and the last usage, is left out
+    identifiers = list(groupings)
+    assert tuple(sorted((identifiers[0], identifiers[-1]))) not in judgments
